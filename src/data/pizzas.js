@@ -3,6 +3,7 @@
  * tier → مصفوفة الأسعار في priceTiers.js
  * familyPrice → سعر المقاس العائلي (أوريجينال) لو متاح
  * ingredients → ids من toppings.js
+ * shortName → اسم قصير لشريط "وصفات جاهزة" بس (الأسماء الطويلة المتشابهة بتتقص لنفس الكلام — REVIEW-2 #10)
  */
 
 const p = (id, ar, en, tier, ingredients, extra = {}) => ({
@@ -27,9 +28,9 @@ export const pizzas = [
     familyOnly: true,
     description: { ar: "٤ أنواع في بيتزا عائلية واحدة: تشيكن سوبر بابا، بيبروني، مارجريتا، جاردن سبيشيال", en: "Four pizzas in one family pizza: Chicken Super Papa, Pepperoni, Margherita, Garden Special" },
   }),
-  p("chickenRanchPepperoni", "تشيكن رانش - نكهة البيبروني", "Chicken Ranch – Pepperoni Flavor", 7, ["ranch", "grilledChicken", "tomato", "mushroom"], { familyPrice: 550, isNew: true }),
-  p("chickenRanchSmoky", "تشيكن رانش - نكهة مدخنة", "Chicken Ranch – Smoky Flavor", 7, ["ranch", "grilledChicken", "tomato", "mushroom"], { familyPrice: 550, isNew: true }),
-  p("chickenRanchKorean", "تشيكن رانش - نكهة كورية حارة", "Chicken Ranch – Spicy Korean", 7, ["ranch", "grilledChicken", "tomato", "mushroom"], { familyPrice: 550, isNew: true }),
+  p("chickenRanchPepperoni", "تشيكن رانش - نكهة البيبروني", "Chicken Ranch – Pepperoni Flavor", 7, ["ranch", "grilledChicken", "tomato", "mushroom"], { familyPrice: 550, isNew: true, shortName: { ar: "رانش · بيبروني", en: "Ranch · Pepperoni" } }),
+  p("chickenRanchSmoky", "تشيكن رانش - نكهة مدخنة", "Chicken Ranch – Smoky Flavor", 7, ["ranch", "grilledChicken", "tomato", "mushroom"], { familyPrice: 550, isNew: true, shortName: { ar: "رانش · مدخنة", en: "Ranch · Smoky" } }),
+  p("chickenRanchKorean", "تشيكن رانش - نكهة كورية حارة", "Chicken Ranch – Spicy Korean", 7, ["ranch", "grilledChicken", "tomato", "mushroom"], { familyPrice: 550, isNew: true, shortName: { ar: "رانش · كوري", en: "Ranch · Korean" } }),
   p("margherita", "مارجريتا", "Margherita", 5, ["pizzaSauce", "mozzarella"], { familyPrice: 360 }),
   p("sixCheese", "6 تشيز", "6 Cheese", 2, ["pizzaSauce", "gouda", "cheddar", "mozzarella"], { familyPrice: 500, description: { ar: "جودة، شيدر، رومانو، موزاريلا، إيدام، إيمنتال", en: "Gouda, cheddar, Romano, mozzarella, Edam, Emmental" } }),
   p("smoked", "البيتزا المدخنة", "Smoked Pizza", 2, ["cream", "smokedBeef", "smokedCheese", "onion", "gouda", "cheddar"], { familyPrice: 500 }),

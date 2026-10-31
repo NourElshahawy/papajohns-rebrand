@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
+import { animate, m, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import "./AnimatedNumber.css";
 
 /** رقم بيعدّ للقيمة الجديدة (الإجمالي في كارت الطلب). */
@@ -17,5 +17,5 @@ export default function AnimatedNumber({ value, duration = 0.5 }) {
     return () => controls.stop();
   }, [value, duration, reduce, mv]);
 
-  return <motion.span className="animated-number">{text}</motion.span>;
+  return <m.span className="animated-number">{text}</m.span>;
 }

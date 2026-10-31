@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { contact } from "../../data/contact";
 import { mapsUrl } from "../../data/branches";
@@ -50,7 +50,7 @@ export default function BranchTicket({ area, sheet, onClose }) {
   }, [sheet]);
 
   const card = (
-    <motion.div
+    <m.div
       ref={ref}
       className={`branch-ticket ${sheet ? "branch-ticket--sheet" : ""}`}
       role="dialog"
@@ -92,13 +92,13 @@ export default function BranchTicket({ area, sheet, onClose }) {
       <a className="btn btn--primary branch-ticket__call" href={tel}>
         {t("branches.call").replace("{n}", contact.hotline)}
       </a>
-    </motion.div>
+    </m.div>
   );
 
   if (!sheet) return card;
   return createPortal(
     <>
-      <motion.div
+      <m.div
         className="branch-ticket__scrim"
         aria-hidden
         initial={{ opacity: 0 }}

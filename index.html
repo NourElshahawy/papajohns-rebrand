@@ -50,13 +50,73 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- الخطوط مابتوقفش الرسم (REVIEW-2 #7): preload للـCSS وبيتطبق أول ما يوصل؛ display=swap -->
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Caveat:wght@500;700&family=Poppins:wght@400;600;700;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Caveat:wght@500;700&family=Poppins:wght@400;600;700;800&display=swap"
+      />
+    </noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!--
+        REVIEW-2 #7 — العجينة (LCP) بتترسم من الـHTML على طول قبل الـJS: نفس كلاسات المشهد في idle
+        (الـCSS بيتحمّل قبلها) فمكانها ومقاسها نفس عجينة React بالظبط. React بيستبدل المحتوى ده أول ما يشتغل.
+        من غير أي كلام عشان مايبقاش فيه flash بلغة غلط.
+      -->
+      <main aria-hidden="true">
+        <section class="scene scene--idle">
+          <div class="scene__layout">
+            <div class="scene__side scene__side--start"></div>
+            <div class="scene__stage">
+              <div class="scene__spot-area">
+                <div class="scene__spot">
+                  <div class="scene__shift">
+                    <div class="scene__carrier">
+                      <div class="scene__breathe">
+                        <div class="scene__sizer">
+                          <div class="pizza">
+                            <img
+                              class="pizza__dough"
+                              src="/pizza/dough-raw-600.webp"
+                              srcset="/pizza/dough-raw-600.webp 600w, /pizza/dough-raw-1200.webp 1200w"
+                              sizes="(max-width: 960px) 62vw, 420px"
+                              width="600"
+                              height="600"
+                              alt=""
+                              fetchpriority="high"
+                              style="inset: -3px; width: calc(100% + 6px); height: calc(100% + 6px)"
+                            />
+                            <!-- أعرض 3px من كل ناحية (في الـlayout، الـLCP مابيحسبش الـtransform): كده عجينة React
+                                 مش "أكبر" ومابتبقاش LCP جديد — الـLCP يفضل رسمة الـHTML دي -->
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="scene__slot">
+                <!-- نفس مقاس المقدمة (مخفية) عشان العجينة تقعد في نفس مكانها على الموبايل -->
+                <div class="scene__intro" style="visibility: hidden">
+                  <h1 class="scene__title">اعملها على ذوقك</h1>
+                  <p class="scene__subtitle">مكونات أفضل. بيتزا أفضل.</p>
+                  <span class="btn btn--primary scene__cta">ابدأ طلبك</span>
+                </div>
+              </div>
+            </div>
+            <div class="scene__side scene__side--end"></div>
+          </div>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { crustById, crusts } from "../../data/crusts";
 import { SIZES } from "../../data/priceTiers";
@@ -127,7 +127,7 @@ export default function OrderCard({
 
   const stampEl = (variant) =>
     stamp && (
-      <motion.p
+      <m.p
         key={`${phase}-${variant}`}
         className={`order-card__stamp order-card__stamp--${variant}`}
         role={variant === "peek" ? undefined : "status"}
@@ -137,7 +137,7 @@ export default function OrderCard({
         transition={{ type: "spring", stiffness: 320, damping: 16, delay: phase === "done" ? 2.4 : 0.3 }}
       >
         {stamp}
-      </motion.p>
+      </m.p>
     );
 
   return (
@@ -266,7 +266,7 @@ export default function OrderCard({
           )}
           <AnimatePresence initial={false} custom={{ generation, empty: totals.lines.length === 0 }}>
             {totals.lines.map((l) => (
-              <motion.li
+              <m.li
                 key={`${generation}-${l.id}`}
                 layout="position"
                 className="order-card__line"
@@ -297,7 +297,7 @@ export default function OrderCard({
                   )}
                 </span>
                 <span className="order-card__price">{l.price === 0 ? "—" : `+${l.price}`}</span>
-              </motion.li>
+              </m.li>
             ))}
           </AnimatePresence>
         </ul>
@@ -420,7 +420,7 @@ export default function OrderCard({
             </button>
           ))}
         {phase === "done" && (
-          <motion.button
+          <m.button
             type="button"
             className="btn btn--ghost order-card__cta"
             onClick={onReset}
@@ -429,7 +429,7 @@ export default function OrderCard({
             transition={{ delay: 2.4 }}
           >
             {againLabel ?? t("builder.orderAgain")}
-          </motion.button>
+          </m.button>
         )}
       </div>
 

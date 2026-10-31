@@ -27,32 +27,34 @@
 }
 
 /* المعالم مرسومة مرتين: ظل غامق عريض تحت، وطباشير 3px فوق */
+/* الحافة الغامقة 7px تحت الطباشير 3px (≥ 3:1 على الرخامة، REVIEW-2 #5) — ÷k عشان المعالم متصغّرة/متكبّرة بـk */
 .delivery-journey__halo {
   stroke: var(--route-halo);
-  stroke-width: 6;
+  stroke-width: calc(7px / var(--k, 1));
 }
 
 .delivery-journey__chalk {
   stroke: var(--route-chalk);
-  stroke-width: 3;
+  stroke-width: calc(3px / var(--k, 1));
 }
 
 .delivery-journey__thin {
   opacity: 0.75;
 }
 
+/* الكلام 1.3× (REVIEW-2 #5) */
 .delivery-journey__label {
   font-family: var(--font-hand);
-  font-size: 22px;
+  font-size: 29px;
   text-anchor: middle;
   fill: var(--route-chalk);
   stroke: var(--route-halo);
-  stroke-width: 4px;
+  stroke-width: 5px;
   paint-order: stroke;
 }
 
 .delivery-journey__label--home {
-  font-size: 28px;
+  font-size: 36px;
 }
 
 /* الطريق: متقطع 10/8 بيترسم قدام العلبة (mask) */
@@ -64,7 +66,7 @@
 
 .delivery-journey__route--halo {
   stroke: var(--route-halo);
-  stroke-width: 6;
+  stroke-width: 7;
 }
 
 .delivery-journey__reveal {
@@ -137,18 +139,26 @@
   pointer-events: none;
 }
 
+/* "وصلت!" فوق سقف البيت (left/top من الـJS بالبكسل زي الخريطة)، ضعف المقاس القديم، بحافة غامقة زي الطباشير */
 .delivery-journey__delivered {
   position: absolute;
-  inset-inline: 0;
+  margin: 0;
   font-family: var(--font-hand);
-  font-size: clamp(2rem, 5vw, 3.25rem);
+  font-size: calc(2 * clamp(2rem, 5vw, 3.25rem));
   line-height: 1;
-  text-align: center;
+  white-space: nowrap;
   color: var(--route-chalk);
+  transform: translate(-50%, -100%);
   text-shadow:
-    0 0 1px var(--chalk-glow),
-    0 0 3px var(--route-halo),
-    0 2px 8px var(--route-halo);
+    2px 0 0 var(--route-halo),
+    -2px 0 0 var(--route-halo),
+    0 2px 0 var(--route-halo),
+    0 -2px 0 var(--route-halo),
+    1.5px 1.5px 0 var(--route-halo),
+    -1.5px 1.5px 0 var(--route-halo),
+    1.5px -1.5px 0 var(--route-halo),
+    -1.5px -1.5px 0 var(--route-halo),
+    0 4px 12px var(--route-halo);
 }
 
 /* تاج كرافت: اطلب تاني + الطلب الحقيقي */
@@ -169,7 +179,8 @@
   clip-path: polygon(0 4%, 4% 0, 50% 3%, 96% 0, 100% 6%, 98% 50%, 100% 94%, 95% 100%, 50% 97%, 4% 100%, 0 95%, 2% 50%);
   filter: drop-shadow(0 6px 10px var(--scene-shadow));
   pointer-events: auto;
-  transform: rotate(-1deg);
+  transform: rotate(-1deg) scale(var(--tag-scale, 1));
+  transform-origin: 50% 100%;
 }
 
 .delivery-journey__again {
@@ -203,20 +214,12 @@
   }
 
   /* المعالم متصغّرة ×0.62 — الخط والكلام بيكبروا عشان يفضلوا 3px / ~16px */
-  .delivery-journey__halo {
-    stroke-width: 9;
-  }
-
-  .delivery-journey__chalk {
-    stroke-width: 4.8;
-  }
-
   .delivery-journey__label {
-    font-size: 26px;
+    font-size: 34px;
   }
 
   .delivery-journey__label--home {
-    font-size: 32px;
+    font-size: 42px;
   }
 
   .delivery-journey__tag {

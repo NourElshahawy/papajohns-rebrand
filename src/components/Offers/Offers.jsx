@@ -1,14 +1,16 @@
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { Suspense, lazy, useState } from "react";
+import { AnimatePresence, m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { offers } from "../../data/offers";
 import { useHorizontalScroller } from "../../hooks/useHorizontalScroller";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
-import { dropProps } from "../../lib/drop";
+import { IN_VIEW, dropProps } from "../../lib/drop";
 import SectionHeading from "../SectionHeading/SectionHeading";
 import StackPage from "../StackPage/StackPage";
 import ScrollArrows from "../ScrollArrows/ScrollArrows";
-import Lightbox from "../Lightbox/Lightbox";
+import { loadLightbox } from "../../lib/lazyChunks";
+
+const Lightbox = lazy(loadLightbox);
 import "./Offers.css";
 
 /** لكل بوستر: ميل ثابت (−6..6°) وحجم (200–240px نسبةً لـ220) — "صور" متلزقة على التلاجة مش grid */
@@ -36,7 +38,7 @@ export default function Offers() {
   const poster = (o, i) => {
     const posterIndex = posters.findIndex((p) => p.id === o.id);
     return (
-      <motion.li
+      <m.li
         key={o.id}
         className="offers__item"
         style={{ "--poster-scale": SIZE[i % SIZE.length] }}
@@ -48,6 +50,8 @@ export default function Offers() {
           type="button"
           className="offers__card"
           onClick={posterIndex > -1 ? () => setOpen(posterIndex) : undefined}
+          onPointerEnter={loadLightbox}
+          onFocus={loadLightbox}
           disabled={posterIndex < 0}
         >
           {o.image && (
@@ -55,17 +59,17 @@ export default function Offers() {
           )}
           <span className="offers__name">{t(o.name)}</span>
         </button>
-      </motion.li>
+      </m.li>
     );
   };
 
   return (
     <StackPage id="offers" className="offers" labelledBy="offers-title">
-      <motion.div
+      <m.div
         className="offers__fridge"
         initial={{ x: isRtl ? "45vw" : "-45vw", opacity: 0 }}
         whileInView={{ x: 0, opacity: 1 }}
-        viewport={{ once: true, amount: 0.25 }}
+        viewport={IN_VIEW}
         transition={{ type: "spring", stiffness: 90, damping: 18 }}
       >
         <SectionHeading id="offers-title" title={t("offers.title")} subtitle={t("offers.subtitle")} />
@@ -86,10 +90,14 @@ export default function Offers() {
             </ul>
           </div>
         )}
-      </motion.div>
+      </m.div>
 
       <AnimatePresence>
-        {open !== null && <Lightbox items={posters} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
+        {open !== null && (
+          <Suspense fallback={null}>
+            <Lightbox items={posters} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
+          </Suspense>
+        )}
       </AnimatePresence>
     </StackPage>
   );

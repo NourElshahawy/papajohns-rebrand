@@ -1,8 +1,11 @@
 import { useLang } from "../../i18n/LangContext";
 import SectionHeading from "../SectionHeading/SectionHeading";
 import StackPage from "../StackPage/StackPage";
-import BranchesMap from "../BranchesMap/BranchesMap";
+import { Suspense, lazy } from "react";
+import { loadBranchesMap } from "../../lib/lazyChunks";
 import "./Branches.css";
+
+const BranchesMap = lazy(loadBranchesMap);
 
 /**
  * الفروع — "خريطة الفوطة" (BranchesMap) بالمناطق من src/data/branches.js.
@@ -14,7 +17,9 @@ export default function Branches({ children }) {
     <StackPage id="branches" className="branches" labelledBy="branches-title">
       <div className="container">
         <SectionHeading id="branches-title" title={t("branches.title")} subtitle={t("branches.subtitle")} />
-        <BranchesMap />
+        <Suspense fallback={<div className="branches__map-placeholder" aria-hidden />}>
+          <BranchesMap />
+        </Suspense>
       </div>
       {children}
     </StackPage>

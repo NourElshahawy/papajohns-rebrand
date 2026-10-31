@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { motion, useMotionValue, useSpring } from "framer-motion";
+import { m, useMotionValue, useSpring } from "framer-motion";
 import CutterIcon from "../CutterIcon/CutterIcon";
 import { CUTTER_TIP } from "../../lib/slices";
 import "./CursorFollower.css";
@@ -38,7 +38,7 @@ export default function CursorFollower({ start, variant = "glove" }) {
   }, [x, y, ox, oy]);
 
   return createPortal(
-    <motion.div className={`cursor-follower cursor-follower--${variant}`} style={{ x: sx, y: sy }} aria-hidden>
+    <m.div className={`cursor-follower cursor-follower--${variant}`} style={{ x: sx, y: sy }} aria-hidden>
       <span className="cursor-follower__shadow" />
       {cutter ? (
         <CutterIcon size={SIZE} className="cursor-follower__cutter" />
@@ -52,7 +52,7 @@ export default function CursorFollower({ start, variant = "glove" }) {
           <path className="cursor-follower__cuff" d="M13 40h25v4a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z" />
         </svg>
       )}
-    </motion.div>,
+    </m.div>,
     document.body,
   );
 }

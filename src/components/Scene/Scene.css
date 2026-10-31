@@ -46,6 +46,24 @@
 }
 
 /* كارت الطلب عمره ما يطلع برّه المشهد: بيصغّر وقائمة المكونات بس هي اللي بتعمل scroll */
+/* مكان رحلة التوصيل لحد ما الـchunk بتاعها يوصل — نفس ارتفاعها (DeliveryJourney.css) عشان العروض ماتتنطش */
+.scene__journey-placeholder {
+  height: 170dvh;
+}
+
+@media (max-width: 960px) {
+  .scene__journey-placeholder {
+    height: 150dvh;
+  }
+}
+
+/* رحلة التوصيل بدأت: الإيصال بيمشي (fade) — بيرجع مع RESET */
+.scene__side--end.is-gone {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s var(--ease-out);
+}
+
 .scene__side--end {
   display: flex;
   flex-direction: column;

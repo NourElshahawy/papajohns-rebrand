@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { parentSector, sectorPolygon, sectorsOf, unit } from "../../lib/slices";
 import "./SlicedPizza.css";
 
@@ -37,7 +37,7 @@ export default function SlicedPizza({ snapshot, cuts, boxing = false, boxDelay =
         const lift = (whole ? 0 : 1) * (i % 2 ? -3 : 3);
 
         return (
-          <motion.div
+          <m.div
             key={s.key}
             className="sliced-pizza__slice"
             initial={last === undefined ? false : startOffset(cuts, s)}
@@ -60,7 +60,7 @@ export default function SlicedPizza({ snapshot, cuts, boxing = false, boxDelay =
             <div className="sliced-pizza__clip" style={{ clipPath: sectorPolygon(s) }}>
               <img className="sliced-pizza__img" src={snapshot} alt="" draggable={false} />
             </div>
-          </motion.div>
+          </m.div>
         );
       })}
     </div>

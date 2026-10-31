@@ -110,6 +110,15 @@ npm run test:pricing   # assertions الأسعار وحالة الطلب
 - زرار "جرّب الإضاءة" في السبورة بيلف: تلقائي → الصبح → الضهر → المغرب → بالليل، والاختيار في `sessionStorage` للـsession.
 - التباين (WCAG AA ≥ 4.5:1) متحسب لكل وضع: عنوان/وصف الـhero، الإيصال، التذاكر، الزراير، السبورة — أقل قيمة 4.69.
 
+## الأداء (REVIEW-2 #7, #11)
+- **العجينة (LCP) في الـHTML:** `index.html` فيه نسخة ثابتة من المشهد في idle (نفس الكلاسات، من غير كلام) بالعجينة،
+  فبتترسم قبل الـJS. `main.jsx` بيستنى لحد ما المتصفح يسجّلها LCP (1.2 ثانية بالكتير) وبعدين React بيستبدلها في نفس المكان.
+  نسخة الـHTML أعرض 3px من كل ناحية عشان عجينة React مايتحسبش LCP جديد.
+- **أول تحميل:** framer-motion عن طريق `LazyMotion` + `m.*` (features بتتحمّل async — `domMax` عشان الـdrag والـlayout).
+  الإيصال وإيد الشيف (prefetch وقت الـidle ومع hover على "ابدأ طلبك")، التقطيع (من أول الفرن)، رحلة التوصيل (من أول التقطيع)،
+  الـLightbox (hover على بوستر) وخريطة الفروع (idle) — كلهم chunks لوحدهم (`lib/lazyChunks.js`).
+- `lib/share.js` لازم يفضل في أول تحميل: `takeIncomingPizza()` بيقرا `?p=` أول ما الموقع يفتح.
+
 ## التنظيم
 ```
 src/
@@ -119,6 +128,8 @@ src/
     pager.js                التنقل بين الصفحات + مزامنة العنوان
     piecePositions.js       أماكن القطع على البيتزا — مشترك مع scripts/optimize-images.mjs
     share.js                "ابعت بيتزاك": encodePizza / decodePizza / shareUrl / takeIncomingPizza
+    lazyChunks.js           الـchunks اللي مش في أول رسمة + الـprefetch (REVIEW-2 #11)
+    motionFeatures.js       features بتوع framer-motion (domMax) بتتحمّل async مع LazyMotion
     whatsappOrder.js        رسالة واتساب جاهزة بالطلب (الإيصال + تاج "وصلت")
     img.js                  responsive() → src/srcSet/sizes للصور اللي ليها نسختين (600/1200)
   hooks/
@@ -139,7 +150,7 @@ src/
   styles/                   tokens.css (الألوان/الخطوط/المسافات/الكيرسر/الفوكس) + base.css
   components/<Name>/<Name>.jsx + <Name>.css
     Header LangToggle Scene Pizza ToppingsPanel ToppingChip PresetsBar OrderCard AnimatedNumber BakingTimer
-    SlicedPizza SliceLayer CutterIcon ChefHand DeliveryJourney Daylight
+    SlicedPizza SliceLayer CutterIcon ChefHand DeliveryJourney Daylight ErrorBoundary
     Peel PizzaBox FlourDust CursorFollower StackPage SectionHeading ScrollArrows Lightbox
     Offers MenuSection Quality Branches BranchesMap BranchTicket Footer
 scripts/

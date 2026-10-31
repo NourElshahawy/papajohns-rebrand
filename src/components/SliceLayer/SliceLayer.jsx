@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { CUTTER_TIP, isNewCut, normalizeCut, unit } from "../../lib/slices";
 import CutterIcon from "../CutterIcon/CutterIcon";
 import CursorFollower from "../CursorFollower/CursorFollower";
@@ -144,7 +144,7 @@ export default function SliceLayer({ pizzaRef, cuts, onCut, onDragging, apiRef }
           />
         )}
         {stroke && (
-          <motion.line
+          <m.line
             key={stroke.id}
             className="slice-layer__cut"
             x1={stroke.x1}
@@ -160,7 +160,7 @@ export default function SliceLayer({ pizzaRef, cuts, onCut, onDragging, apiRef }
 
       <AnimatePresence>
         {stroke && (
-          <motion.div
+          <m.div
             key={stroke.id}
             className="slice-layer__sprite"
             initial={{ x: stroke.x1 - tipX, y: stroke.y1 - tipY, opacity: 1 }}
@@ -169,7 +169,7 @@ export default function SliceLayer({ pizzaRef, cuts, onCut, onDragging, apiRef }
             transition={{ duration: TRAVEL_S, ease: "easeOut" }}
           >
             <CutterIcon size={SPRITE} />
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 

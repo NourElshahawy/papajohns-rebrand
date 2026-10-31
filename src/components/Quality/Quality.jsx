@@ -1,7 +1,7 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { strings } from "../../i18n/strings";
-import { DROP } from "../../lib/drop";
+import { DROP, IN_VIEW } from "../../lib/drop";
 import SectionHeading from "../SectionHeading/SectionHeading";
 import StackPage from "../StackPage/StackPage";
 import "./Quality.css";
@@ -24,11 +24,11 @@ export default function Quality() {
     <StackPage id="quality" className="quality" labelledBy="quality-title">
       <div className="container">
         <SectionHeading id="quality-title" title={t("quality.title")} />
-        <motion.div className="quality__flour" {...DROP}>
-          <motion.ol className="quality__lines" initial="hidden" whileInView="written" viewport={{ once: true, amount: 0.5 }}>
+        <m.div className="quality__flour" {...DROP}>
+          <m.ol className="quality__lines" initial="hidden" whileInView="written" viewport={IN_VIEW}>
             {strings.quality.lines.map((line, i) => (
               <li key={i} className="quality__line">
-                <motion.span
+                <m.span
                   className="quality__text"
                   variants={
                   reduce
@@ -43,7 +43,7 @@ export default function Quality() {
                   }
                 >
                   {t(line)}
-                </motion.span>
+                </m.span>
                 {i === 0 && (
                   <span className="quality__year" aria-hidden>
                     {t("quality.year")}
@@ -54,8 +54,8 @@ export default function Quality() {
                 )}
               </li>
             ))}
-          </motion.ol>
-        </motion.div>
+          </m.ol>
+        </m.div>
       </div>
     </StackPage>
   );

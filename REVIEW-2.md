@@ -23,6 +23,67 @@ Severity:
 
 ---
 
+## Fix status: commit `fix: REVIEW-2 bugs + bundle split` (HASH_PLACEHOLDER)
+
+Every bug was reproduced first (`repro.mjs before`). Each fix was then re-tested on the **production build** (`vite preview`) at 1366×657, 1280×609, 390×844 and 844×390. Evidence: `review-shots/final/R-*`, `F45-*`, `F6-*`, `lighthouse-*-after-*.json`.
+
+| REVIEW-2 | Item | Status | Verified |
+|---|---|---|---|
+| Bug 1 | Replay lock | ✅ The reducer has a `replaying` flag: every user action (START, toppings, presets, clear, size, crust, name, order, cut, finish) is ignored unless the replay itself sends it (`auto`). The scene layout is `inert` during the replay, the keyboard cut returns early, and the pager keys are swallowed. | A recipe click, size click and chip click mid-replay → the replay still ends as the sender's pizza (pepperoni, 5 lines, medium). Assertions 18a–h. |
+| Bug 2 | Crafted link crash | ✅ The throw was `sanitizeName` cutting UTF-16 units (a lone surrogate) → `encodeURIComponent` in `shareUrl` during render. It now cuts by code points, strips lone surrogates, and `encodePizza` never throws. `ErrorBoundary` wraps the Scene ("حصلت مشكلة — اعمل بيتزاك من جديد" + reset). | The crafted link now replays with the emoji intact and no crash. Assertions 17o–r. |
+| Bug 3 | Name used two ways | ✅ The raw name is stored. The lid shows «بيتزا {name}» unless the name already starts with بيتزا/pizza. The card shows «{name} بعتلك بيتزا» for a person, or «حد بعتلك {name}» (new `share.sentPizza`) for a pizza name. | "بيتزا الجمعة" → card "حد بعتلك بيتزا الجمعة", lid "بيتزا الجمعة"; "نور" → "نور بعتلك بيتزا" / "بيتزا نور"; same in EN. Assertion 17s. |
+| Bug 4 | "وصلت!" on the house | ✅ Anchored above the roof (measured and clamped inside the screen), hand font at 2× (104px desktop, 64px phone), chalk halo, `role="status"`. The arrival scene scales with the viewport (`k` = 1 at 1366×657 up to 1.4 at 1920; the tag grows with it). | The arrival scene is 75% of the viewport at 1920×945 (target ≥ 28%), and 56–86% at the other sizes. `F45-*-arrived.png`. |
+| Bug 5 | Chalk contrast | ✅ `--route-halo` at 55% ink; 7px edge under a 3px white stroke on the route and landmarks (kept constant in screen px through `calc(…/var(--k))`); landmark labels 1.3×. | Edge vs marble 3.63:1 (light) / 3.40:1 (veins). |
+| Bug 6 | Landscape entrances | ✅ Every `whileInView` uses `IN_VIEW = { once, amount: "some", margin: "0px 0px -12% 0px" }` (`lib/drop.js`). | At 844×390, العروض, المنيو, الجودة, الفروع and the footer all enter. Posters off-screen in the scrolling row drop in when swiped into view. `F6-*`. |
+| Bug 7 | LCP | ✅ No first-load fade on the dough. The idle dough is a static `<img fetchpriority=high>` shell in `index.html` (pixel-identical: ≤ 1px at all 4 viewports), and `main.jsx` mounts React once the browser has recorded that shell as LCP (≤ 1.2s). The fonts stylesheet no longer blocks render. | Desktop LCP **1.7s → 0.6s**; mobile **5.0s → 2.6–2.7s**. |
+| #12 / polish 3 | Size/crust after ordering | ✅ `SET_SIZE`/`SET_CRUST` only apply in `building`; the receipt shows plain text in later phases. | Assertions 12, 12b: **66/66 pass** (the suite grew from 52). |
+| polish A1 / item 9 | Receipt during the journey | ✅ Fades out (and is `inert`) once the box departs; it comes back only on RESET. | Receipt opacity 0 at p=0.25. |
+| polish 16 / item 10 | Identical Chicken Ranch labels | ✅ `shortName` ("Ranch · Pepperoni / Smoky / Korean", "رانش · بيبروني / مدخنة / كوري") in the strip only; the full name is the item's `title`. | — |
+| §M / item 11 | Bundle split | ✅ See the table below. | The full flow passed on the production build. |
+| polish 22 | "وصلت" not announced | ✅ `role="status"` (part of bug 4). | — |
+
+**Lighthouse before → after** (`vite preview`, Lighthouse 13, two runs each after):
+
+| Preset | Performance | A11y | Best Practices | SEO | LCP | FCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|
+| Desktop before | 91 | 100 | 100 | 100 | 1.7s | 0.8s | 50ms | 0 |
+| Desktop after | **100 / 100** | 100 | 100 | 100 | **0.6s** | 0.2s | 30ms | 0 |
+| Mobile before | 76 | 97 | 100 | 92 | 5.0s | 1.5s | 240ms | 0 |
+| Mobile after | **91 / 90** | 97 | 100 | **100** | **2.7 / 2.6s** | 0.8s | 280–290ms | 0 |
+
+**Bundle, first load** (entry + modulepreloads + CSS; measured from `dist/`):
+
+| | JS raw / gzip | CSS raw / gzip |
+|---|---|---|
+| Before | 505.8 / 161.6 kB (1 chunk) | 79.7 / 16.2 kB |
+| After | **364.5 / 119.4 kB** | **52.4 / 11.8 kB** |
+| Saved | −141.3 / −42.2 kB | −27.3 / −4.4 kB |
+
+Total first-load saving: **≈ 46.6 kB gzip (−26%)**, and the 500 kB chunk warning is gone. The lazy chunks:
+
+| Chunk | Raw / gzip | Loaded when |
+|---|---|---|
+| framer-motion `domMax` features (+ shared motion chunks) | 61.9 / 19.5 kB (+ 47.7 / 18.6) | right after first paint (`LazyMotion`, async) |
+| OrderCard (+ CSS) | 10.8 / 3.8 kB (+ 13.2 / 2.8) | idle, hover/focus on "ابدأ طلبك", or a shared link |
+| ChefHand | 3.5 / 1.7 kB | same as OrderCard |
+| SlicedPizza, SliceLayer, rasterizePizza | 1.1 + 3.1 + 1.5 kB | when the oven starts (or a replay starts) |
+| DeliveryJourney (+ CSS) | 9.3 / 3.7 kB (+ 3.7 / 1.2) | when slicing starts |
+| BranchesMap (+ CSS, branches data) | 6.8 / 2.6 kB (+ 8.1 / 2.1, 5.4 / 2.2) | idle |
+| Lightbox (+ CSS) | 2.1 / 0.9 kB | hover/focus on a poster |
+
+**Notes on the bundle split:**
+- **`domMax`, not `domAnimation`:** the brief asked for `domAnimation`, but it doesn't include `drag` (topping chips) or `layout` (stage, receipt lines), so it would have changed behaviour. `domMax` loads async instead, as in the measured plan.
+- **`lib/share.js` stays in the first load:** it reads `?p=` at startup (about 1 kB).
+- **Sized placeholders:** the journey and branches map render placeholders of the same height, so nothing jumps.
+- **Replay cuts:** if the cutter layer isn't mounted yet, a replay cut falls back to a direct cut instead of being lost.
+
+**Also fixed while re-testing:**
+- **Landscape expanded receipt:** at 844×390 the done CTA overflowed the bottom (76px of content didn't fit in 70dvh). The expanded sheet now takes the full height under the header on short landscape screens.
+
+Still open (unchanged from the lists below): the remaining polish items not named in the table above.
+
+---
+
 ## Executive summary
 
 **No blockers.** The new features (chef's hand, slicing, share and replay, delivery journey, daylight, stacked lid stickers) hold up under hostile testing:
@@ -95,32 +156,32 @@ Format: severity · file:line · what happens · repro · one-line fix.
 
 ### Bugs (7)
 
-1. **bug · B** · `Scene.css:192-195`, `Scene.jsx:205-211`, `usePizzaOrder.js:284`
+1. ✅ **bug · B** · `Scene.css:192-195`, `Scene.jsx:205-211`, `usePizzaOrder.js:284`
    - **What:** the replay lock only puts `pointer-events: none` on the side panels and the slice layer. The presets strip, the toppings on the dough, and every keyboard path stay live. Clicking a recipe mid-replay clears the replay timers and applies the visitor's preset; `builtForReplay` then orders it automatically.
    - **Observed:** the receipt became "6 تشيز", still labelled "نور", and went on to bake (`V-B1-preset-during-replay.png`).
    - **Repro:** open a `?p=` link → شوفها بتتعمل → click any recipe while it builds.
    - **Fix:** while `replaying`, put `inert` on `.scene__layout` (or pass `interactive={false}`/`disabled` to Pizza, PresetsBar and OrderCard).
 
-2. **bug · B** · `lib/share.js:32` (`slice(0, MAX_NAME)` cuts UTF-16 units), `share.js:111`, `Scene.jsx:474`
+2. ✅ **bug · B** · `lib/share.js:32` (`slice(0, MAX_NAME)` cuts UTF-16 units), `share.js:111`, `Scene.jsx:474`
    - **What:** a link whose name is 23 characters plus an emoji decodes to a lone surrogate (the card already shows "abc…w�"). When the replay reaches `done`, `shareUrl → encodeURIComponent` throws "URI malformed" during render. React unmounts the whole app (root children 0, `V-B2-emoji-split.png`).
    - **Not reachable from the UI:** the name input's `maxLength` blocks it; tested.
    - **Repro:** `/?p=v1.13.m.0.0-5.0-90.abcdefghijklmnopqrstuvw%F0%9F%8D%95` → شوفها بتتعمل → تخطي.
    - **Fix:** slice by code points (`Array.from(s).slice(0, 24).join("")`), guard `encodePizza` with try/catch, and add a top-level error boundary (Other-2).
 
-3. **bug · J** · `strings.js:133-134, 143`, `PizzaBox.jsx:71`, `Scene.jsx:371`
+3. ✅ **bug · J** · `strings.js:133-134, 143`, `PizzaBox.jsx:71`, `Scene.jsx:371`
    - **What:** the name field invites a pizza name (placeholder "مثلًا: بيتزا الجمعة"), but `boxName` wraps it in "pizza" again and `sentFrom` treats it as the sender. You get:
      - box sticker: "بيتزا بيتزا الجمعة" / "Friday pizza's pizza";
      - incoming card: "بيتزا الجمعة بعتلك بيتزا 🍕" (confirmed in the browser).
    - **Repro:** name a pizza "بيتزا الجمعة" → box; or open its link.
    - **Fix:** choose one meaning. As a pizza name: `boxName: "{name}"`, `sentFrom: "حد بعتلك {name} 🍕"`. As a person: placeholder "اسمك".
 
-4. **bug · A** · `DeliveryJourney.jsx:362`, `DeliveryJourney.css:140-143`
+4. ✅ **bug · A** · `DeliveryJourney.jsx:362`, `DeliveryJourney.css:140-143`
    - **What:** "وصلت! 🎉" is a full-width centred line placed 270·k px above the door. The house is shifted to the start side, so the label floats beside the house, not on it. At 1920×945 the house (124px) and box are small in a large marble field, and the label reads as unrelated text. It's white chalk, so it's also faint (see 5).
    - **Evidence:** `02-grid-1920.png`, `02-journey-*-arrived.png`.
    - **Repro:** done → scroll to the end at 1920×945.
    - **Fix:** render it as SVG text anchored on the house (x = house, y = `endY − 190·k`) at about 1.6× size with the chalk halo, and scale the landmarks with the viewport (`k = clamp(0.62, W/1366, 1.4)`).
 
-5. **bug · G** · `tokens.css:101-102`, `DeliveryJourney.css:32, 67`
+5. ✅ **bug · G** · `tokens.css:101-102`, `DeliveryJourney.css:32, 67`
    - **What:** chalk on marble is too faint, measured:
      - white core vs marble: 1.40:1;
      - current halo (ink 28%, 6px) vs marble: 1.79:1 light / 1.76:1 on veins;
@@ -128,12 +189,12 @@ Format: severity · file:line · what happens · repro · one-line fix.
      - night mode dims it further (`L-journey-night-arrived.png`).
    - **Fix:** `--route-halo: rgba(30, 27, 27, 0.55)` with a 7px halo stroke, and label `stroke-width: 5px`. That gives 3.63:1 (light) / 3.40:1 (veins), and 4.4–5.0:1 white-on-halo.
 
-6. **bug · E** · `Offers.jsx:68` (`viewport={{ once: true, amount: 0.25 }}`)
+6. ✅ **bug · E** · `Offers.jsx:68` (`viewport={{ once: true, amount: 0.25 }}`)
    - **What:** on a landscape phone (844×390) the fridge is 605px tall and starts translated 380px sideways. At the section's top only about 22% of it intersects the viewport, so the entrance never fires and العروض shows empty marble (`E-844x390-*-offers.png`, `E-offers-probe-844x390.png`). It fires only after you scroll about 500px further, when half the fridge is already above the screen.
    - **Repro:** 844×390 → scroll to العروض.
    - **Fix:** `amount: 0.05` (or `"some"`), or a `margin: "0px 0px -20% 0px"`. Apply the same to the other `whileInView` sections.
 
-7. **bug · H** · `Scene.jsx:301, 307` (carrier `initial={{ opacity: 0, scale: 0.97 }}`, fade 0.6s after 0.1s)
+7. ✅ **bug · H** · `Scene.jsx:301, 307` (carrier `initial={{ opacity: 0, scale: 0.97 }}`, fade 0.6s after 0.1s)
    - **What:** the LCP element is the dough `<img>`, fetched with priority in about 30ms. LCP is still 1.7s desktop / 5.0s mobile because it's painted only after JS boots and the carrier's opacity animation runs ("element render delay" 2.45s desktop / 0.99s mobile in Lighthouse). After the last fix pass it was 1.1s.
    - **Repro:** Lighthouse, either preset.
    - **Fix:** don't fade the dough in on first load (`initial={round > 0 ? {opacity:0, scale:.97} : false}`), and inline the dough `<img>` in `index.html` so it paints before JS.
@@ -141,13 +202,13 @@ Format: severity · file:line · what happens · repro · one-line fix.
 ### Polish (54)
 
 **A. Layout / overlap**
-1. **polish** · `Scene.css:49`
+1. ✅ **polish** · `Scene.css:49`
    - **What:** during the journey the hero's receipt is the only hero element left on screen for the first ~55% (visible from p=0 to p≈0.55 at 1366×657; at ≤960 the sheet hangs across the top). Evidence: `02-journey-*-p25/p50`.
    - **Fix:** fade `.scene__side--end` to opacity 0 when `departed` is true (the flag that already hides the hero box).
 2. **polish** · `OrderCard.css:620-699` · REVIEW A5 · at short desktop heights in `done`, the item list collapses to zero rows (1280×609). This is intended (the actions win), but the receipt shows no items at all. · **Fix:** show a one-line summary "٦ مكونات" when the list has no room.
 
 **B. State machine**
-3. **polish** · `usePizzaOrder.js:164-173` · REVIEW B3 (assertion #12) · `SET_SIZE` and `SET_CRUST` have no phase guard. · **Fix:** `if (state.phase !== "building") return state`.
+3. ✅ **polish** · `usePizzaOrder.js:164-173` · REVIEW B3 (assertion #12) · `SET_SIZE` and `SET_CRUST` have no phase guard. · **Fix:** `if (state.phase !== "building") return state`.
 4. **polish** · `usePizzaOrder.js:220-221` · REVIEW B4 · `RESET` drops size and crust. · **Fix:** carry `size` and `crust` into `RESET`.
 5. **polish** · `SliceLayer.jsx:60`, `Scene.jsx:155-160`
    - **What:** two "اقطع" presses within the 350ms roll give one cut and two cutter animations (confirmed: 2→4 slices, not 6).
@@ -170,7 +231,7 @@ Format: severity · file:line · what happens · repro · one-line fix.
 **E. Responsiveness**
 14. **polish** · `Scene.css:605` (done at ≤960) · on a landscape phone in `done`, the receipt sheet covers about 80% of the closed box: only the lid's top strip shows (`E-grid-844x390-*.png`). · **Fix:** at `(max-height: 500px)` collapse the done sheet to its bar, like building.
 15. **polish** · `Scene.css:414-418, 536-541` · REVIEW A7 · tablets (768×1024) still get the phone layout, with the dough capped at 260px and lots of empty marble.
-16. **polish** · `PresetsBar.css:86`, `pizzas.js:30-32` · REVIEW E2 · in EN the three "Chicken Ranch –…" presets truncate to identical labels; also visible at 1366 desktop (`04-presets-1366x657-en.png`). · **Fix:** a 2-line clamp, or distinct short names.
+16. ✅ **polish** · `PresetsBar.css:86`, `pizzas.js:30-32` · REVIEW E2 · in EN the three "Chicken Ranch –…" presets truncate to identical labels; also visible at 1366 desktop (`04-presets-1366x657-en.png`). · **Fix:** a 2-line clamp, or distinct short names.
 17. **polish** · `ToppingsPanel.css:80-85` · REVIEW E3 · the mobile topping tabs have no fade or arrows.
 
 **F. Scrolling / pager**
@@ -180,7 +241,7 @@ Format: severity · file:line · what happens · repro · one-line fix.
 
 **G. Accessibility**
 21. **polish** · `Scene.jsx:394`, `OrderCard.jsx:400-433`, `DeliveryJourney.jsx:285` · focus falls to `<body>` on every phase change (start, order, again, skip). · **Fix:** focus the next primary control.
-22. **polish** · `DeliveryJourney.jsx:362` · "وصلت" isn't announced. · **Fix:** `role="status"`.
+22. ✅ **polish** · `DeliveryJourney.jsx:362` · "وصلت" isn't announced. · **Fix:** `role="status"`.
 23. **polish** · touch targets under 44px at ≤960:
    - **Where:**
      - receipt × 20px (`OrderCard.css:250`);

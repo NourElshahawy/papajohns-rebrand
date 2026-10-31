@@ -23,13 +23,29 @@ export const MAX_SHARED_TOPPINGS = 12;
 const SIZE_CODES = { small: "s", medium: "m", large: "l" };
 const SIZE_BY_CODE = { s: "small", m: "medium", l: "large" };
 
-/** اسم البيتزا: من غير <> وحروف تحكم، مقصوص على 24 */
+/** surrogate لوحده (نص إيموجي) — encodeURIComponent بيرمي URIError عليه (REVIEW-2 #2) */
+const LONE_SURROGATE = /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+
+/** اسم البيتزا: من غير <> وحروف تحكم، 24 حرف بالكتير — بالـcode points مش UTF-16 عشان الإيموجي مايتقسمش */
 export function sanitizeName(name) {
-  return String(name ?? "")
+  const clean = String(name ?? "")
     .replace(/[<>]/g, "")
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, "")
-    .slice(0, MAX_NAME);
+    .replace(LONE_SURROGATE, "");
+  return Array.from(clean).slice(0, MAX_NAME).join("");
+}
+
+/** الاسم بيبدأ بـ"بيتزا"/"pizza"؟ → اسم بيتزا (يتكتب زي ما هو) مش اسم شخص (REVIEW-2 #3) */
+export const isPizzaName = (name) => /^\s*(بيتزا|pizza)/i.test(name ?? "");
+
+/** encodeURIComponent عمره ما يرمي هنا — لو فيه حاجة غريبة الاسم بيتشال من اللينك بس */
+function safeEncode(text) {
+  try {
+    return encodeURIComponent(text);
+  } catch {
+    return "";
+  }
 }
 
 export function encodePizza({ basePizzaId, size, crust, toppings: ids = [], cuts = [], name = "" }) {
@@ -43,7 +59,7 @@ export function encodePizza({ basePizzaId, size, crust, toppings: ids = [], cuts
     crustIdx >= 0 ? String(crustIdx) : "",
     toppingIdx.join("-"),
     cuts.map((a) => Math.round(a)).join("-"),
-    encodeURIComponent(sanitizeName(name).trim()).replace(/\./g, "%2E"),
+    safeEncode(sanitizeName(name).trim()).replace(/\./g, "%2E"),
   ];
   while (parts.at(-1) === "") parts.pop(); // من غير "." في الآخر
   return parts.join(".");

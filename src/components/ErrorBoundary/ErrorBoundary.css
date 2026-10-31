@@ -1,0 +1,23 @@
+/* مكان المشهد بالظبط (صفحة كاملة) — رسالة على الرخامة + زرار */
+.error-boundary {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--sp-4);
+  min-height: 100dvh;
+  padding: var(--header-h) var(--sp-4) var(--sp-8);
+  text-align: center;
+}
+
+.error-boundary__title {
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  color: var(--pj-ink);
+}
+
+/* الغلاف مالوش أي layout — المشهد زي ما هو */
+.error-boundary__content {
+  display: contents;
+}

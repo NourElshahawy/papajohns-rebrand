@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import "./ToppingChip.css";
 
@@ -27,7 +27,7 @@ export default function ToppingChip({ topping, selected, onToggle, onDrop, onDra
   const chipRef = useRef(null);
 
   return (
-    <motion.button
+    <m.button
       ref={chipRef}
       type="button"
       className={`topping-chip ${selected ? "is-selected" : ""} ${dragging ? "is-dragging" : ""}`}
@@ -69,6 +69,6 @@ export default function ToppingChip({ topping, selected, onToggle, onDrop, onDra
           ✓
         </span>
       )}
-    </motion.button>
+    </m.button>
   );
 }

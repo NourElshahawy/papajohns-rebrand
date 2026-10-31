@@ -38,7 +38,25 @@ export const initialOrder = {
   handled: [],
   // "سمّي بيتزاك" (24 حرف) — بيظهر في الإيصال وعلى غطا العلبة وفي لينك المشاركة
   name: "",
+  // "شوفها بتتعمل" شغال: أي action من المستخدم بيتتجاهل (REVIEW-2 #1) — خطوات العرض نفسها بتيجي بـauto
+  replaying: false,
 };
+
+/** actions المستخدم — وقت العرض (replaying) بتتجاهل إلا لو جاية من العرض نفسه (auto) */
+const USER_ACTIONS = new Set([
+  "START",
+  "ADD_TOPPING",
+  "REMOVE_TOPPING",
+  "APPLY_PRESET",
+  "PRESET_FINISH",
+  "CLEAR_TOPPINGS",
+  "SET_SIZE",
+  "SET_CRUST",
+  "SET_NAME",
+  "PLACE_ORDER",
+  "ADD_CUT",
+  "FINISH_SLICING",
+]);
 
 /** البيتزا المتشاركة لازم يبقى فيها صوص عشان تتطلب — لو مفيش بنبدأ بالبيتزا صوص */
 const withSauce = (ids) => (hasSauce(ids) ? ids : ["pizzaSauce", ...ids]);
@@ -82,6 +100,7 @@ function matchBase(state) {
 }
 
 export function orderReducer(state, action) {
+  if (state.replaying && USER_ACTIONS.has(action.type) && !action.auto) return state;
   switch (action.type) {
     case "START":
       return state.phase === "idle" ? { ...state, phase: "building" } : state;
@@ -161,15 +180,16 @@ export function orderReducer(state, action) {
         generation: state.generation + 1,
       };
 
+    // المقاس والعجينة بيتغيروا في البناء بس (REVIEW B3 / REVIEW-2 #8)
     case "SET_SIZE": {
-      if (state.presetPending.length) return state;
+      if (state.phase !== "building" || state.presetPending.length) return state;
       // لو العجينة الحالية مش متاحة في المقاس الجديد نرجع للأوريجينال
       const crustOk = crustById[state.crust]?.sizes.includes(action.size);
       return { ...state, size: action.size, crust: crustOk ? state.crust : "original" };
     }
 
     case "SET_CRUST":
-      if (state.presetPending.length) return state;
+      if (state.phase !== "building" || state.presetPending.length) return state;
       return { ...state, crust: action.crust };
 
     case "PLACE_ORDER":
@@ -187,6 +207,7 @@ export function orderReducer(state, action) {
         phase: "building",
         presetPending: withSauce(action.pizza.toppings),
         generation: state.generation + 1,
+        replaying: true,
       };
 
     // "تخطي" وسط العرض: على طول للعلبة المقفولة بالشكل النهائي
@@ -201,6 +222,7 @@ export function orderReducer(state, action) {
         cuts: action.pizza.cuts.reduce((acc, a) => (isNewCut(acc, a) ? [...acc, normalizeCut(a)] : acc), []),
         orderId: state.orderId ?? makeOrderId(),
         generation: state.generation + 1,
+        replaying: false,
       };
     }
 
@@ -214,7 +236,8 @@ export function orderReducer(state, action) {
 
     // "عبّيها في العلبة" / "تخطي"
     case "FINISH_SLICING":
-      return state.phase === "slicing" ? { ...state, phase: "done" } : state;
+      // العرض بيخلص هنا — من بعدها الاسم والمشاركة بتوع الزائر
+      return state.phase === "slicing" ? { ...state, phase: "done", replaying: false } : state;
 
     // "اطلب تاني": نرجع على البناء على طول (البانل يرجع)، مش على شاشة البداية
     case "RESET":
@@ -299,6 +322,10 @@ export function usePizzaOrder() {
         clearPresetTimers();
         dispatch({ type: "PLACE_ORDER" });
       },
+      // خطوات العرض نفسه (بتعدّي من قفل replaying)
+      replayPlaceOrder: () => dispatch({ type: "PLACE_ORDER", auto: true }),
+      replayCut: (angle) => dispatch({ type: "ADD_CUT", angle, auto: true }),
+      replayFinishSlicing: () => dispatch({ type: "FINISH_SLICING", auto: true }),
       bakeDone: () => dispatch({ type: "BAKE_DONE" }),
       addCut: (angle) => dispatch({ type: "ADD_CUT", angle }),
       setName: (name) => dispatch({ type: "SET_NAME", name }),

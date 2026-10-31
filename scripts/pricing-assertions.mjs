@@ -1,7 +1,7 @@
 /**
  * Pricing + order-state assertions (REVIEW.md C1/C2/B2). Loads the real modules through Vite's SSR loader.
  *   npm run test:pricing
- * Assertion 12 (REVIEW B3, polish) is expected to fail until the reducer guards size/crust by phase.
+ * All assertions must pass (REVIEW B3 / REVIEW-2 #8 closed: size/crust only change while building).
  */
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -17,7 +17,7 @@ const { computeTotals, orderReducer, initialOrder } = await mod("src/hooks/usePi
 const { getPizzaPrice } = await mod("src/data/priceTiers.js");
 const { pizzaById } = await mod("src/data/pizzas.js");
 
-const KNOWN_OPEN = 1; // B3 (polish) — see header
+const KNOWN_OPEN = 0;
 let pass = 0;
 let fail = 0;
 const check = (name, actual, expected) => {
@@ -120,7 +120,7 @@ check("15f FINISH_SLICING → done", orderReducer(c3, { type: "FINISH_SLICING" }
 check("15g RESET clears cuts", orderReducer(orderReducer(c3, { type: "FINISH_SLICING" }), { type: "RESET" }).cuts.length, 0);
 
 // 17. "ابعت بيتزاك" — encode/decode
-const { encodePizza, decodePizza, sanitizeName } = await mod("src/lib/share.js");
+const { encodePizza, decodePizza, sanitizeName, isPizzaName } = await mod("src/lib/share.js");
 const shared = { basePizzaId: "superPapa", size: "large", crust: "classicPan", toppings: ["pizzaSauce", "pepperoni", "onion", "mushroom", "mozzarella"], cuts: [0, 90, 45], name: "Nour's pizza" };
 const token = encodePizza(shared);
 const back = decodePizza(token);
@@ -145,6 +145,16 @@ const viaUrl = (q) => decodePizza(new URLSearchParams(q).get("p"));
 const named = encodePizza({ ...shared, name: "نور" });
 check("17m ?p= percent-encoded twice", viaUrl("p=" + encodeURIComponent(encodeURIComponent(named)))?.name, "نور");
 check("17n whole token encoded twice (dots too)", viaUrl("p=" + encodeURIComponent(encodeURIComponent(named).replace(/\./g, "%2E")))?.name, "نور");
+// REVIEW-2 #2: 23 chars + emoji must not leave a lone surrogate (it crashed shareUrl during render)
+const crafted = decodePizza("v1.13.m.0.0-5.0-90." + encodeURIComponent("abcdefghijklmnopqrstuvw🍕"));
+check("17o crafted emoji name keeps the emoji whole", crafted?.name, "abcdefghijklmnopqrstuvw🍕");
+let encodeOk = true;
+try { encodePizza({ ...shared, name: crafted.name }); encodePizza({ ...shared, name: "abc\ud83d" }); } catch { encodeOk = false; }
+check("17p encodePizza never throws (emoji / lone surrogate)", encodeOk, true);
+check("17q lone surrogates stripped", sanitizeName("ab\ud83dcd"), "abcd");
+check("17r 25 emoji → 24 code points", Array.from(sanitizeName("🍕".repeat(25))).length, 24);
+// REVIEW-2 #3: pizza name vs person name
+check("17s isPizzaName", ["بيتزا الجمعة", "Pizza night", " pizza", "نور", "Nour"].map(isPizzaName).join(), "true,true,true,false,false");
 
 // 16. إيد الشيف: placed/handled بيتشالوا مع الشيل والتفضية، والشكل يظهر بس بعد TOPPING_PLACED
 const h0 = run(add("pizzaSauce", "pepperoni"));
@@ -157,9 +167,28 @@ const h3 = orderReducer(orderReducer(h1, { type: "ADD_TOPPING", id: "ranch" }), 
 check("16d sauce swap drops the old sauce", h3.placed.join(), "ranch");
 check("16e CLEAR resets hand state", orderReducer(h3, { type: "CLEAR_TOPPINGS" }).placed.length, 0);
 
-// 12. size can be changed after ordering (reducer has no phase guard) — REVIEW B3 (polish, not in this fix pass)
+// 12. size/crust are ignored once the order is placed — REVIEW B3 / REVIEW-2 #8
 const baked = orderReducer({ ...run(add("pizzaSauce")), phase: "done" }, { type: "SET_SIZE", size: "large" });
-check("12 [B3 polish, open] SET_SIZE ignored in done phase", baked.size, "medium");
+check("12 SET_SIZE ignored in done phase", baked.size, "medium");
+check("12b SET_CRUST ignored in done phase", orderReducer(baked, { type: "SET_CRUST", crust: "classicPan" }).crust, "original");
+
+// 18. REVIEW-2 #1: during a replay every user action is ignored; the replay's own steps (auto) go through
+const replay = { basePizzaId: "superPapa", size: "large", crust: "original", toppings: ["pizzaSauce", "pepperoni"], cuts: [0, 90], name: "نور" };
+const r0 = orderReducer({ ...initialOrder, phase: "idle" }, { type: "REPLAY_START", pizza: replay });
+check("18a REPLAY_START sets replaying", r0.replaying, true);
+const blocked = ["APPLY_PRESET", "ADD_TOPPING", "REMOVE_TOPPING", "CLEAR_TOPPINGS", "SET_SIZE", "SET_CRUST", "SET_NAME", "PLACE_ORDER", "PRESET_FINISH"]
+  .map((type) => orderReducer(r0, { type, pizzaId: "sixCheese", id: "onion", size: "small", crust: "thin", name: "x" }) === r0);
+check("18b user actions ignored while replaying", blocked.every(Boolean), true);
+const r1 = ["PRESET_STEP", "PRESET_STEP"].reduce((st, type) => orderReducer(st, { type }), r0);
+check("18c replay steps still run", r1.toppings.join(), "pizzaSauce,pepperoni");
+check("18d user PLACE_ORDER ignored", orderReducer(r1, { type: "PLACE_ORDER" }).phase, "building");
+const r2 = orderReducer(r1, { type: "PLACE_ORDER", auto: true });
+check("18e auto PLACE_ORDER bakes", r2.phase, "baking");
+const r3 = orderReducer(orderReducer(r2, { type: "BAKE_DONE" }), { type: "ADD_CUT", angle: 45 });
+check("18f user cut ignored while replaying", r3.cuts.length, 0);
+const r4 = orderReducer(orderReducer(r3, { type: "ADD_CUT", angle: 45, auto: true }), { type: "FINISH_SLICING", auto: true });
+check("18g auto cut + finish → done, lock released", `${r4.cuts.length} ${r4.phase} ${r4.replaying}`, "1 done false");
+check("18h name editable after the replay", orderReducer(r4, { type: "SET_NAME", name: "سارة" }).name, "سارة");
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await vite.close();

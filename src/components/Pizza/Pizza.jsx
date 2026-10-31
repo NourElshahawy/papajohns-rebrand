@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { toppingById } from "../../data/toppings";
 import { piecePositions, sprinklePositions } from "../../lib/piecePositions";
@@ -55,7 +55,7 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
       );
       const className = `pizza__layer pizza__layer--spread pizza__layer--${tp.category}`;
       return (
-        <motion.div
+        <m.div
           key={key}
           className={className}
           style={{ zIndex: tp.zIndex }}
@@ -72,7 +72,7 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
           onClick={remove}
         >
           {content}
-        </motion.div>
+        </m.div>
       );
     }
 
@@ -88,7 +88,7 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
         <img src={tp.piece} width="256" height="256" alt="" draggable={false} decoding="async" />
       );
       return (
-        <motion.span
+        <m.span
           key={i}
           className={pieceClass}
           style={{ ...placeStyle(p), rotate: p.rot }}
@@ -102,13 +102,13 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
           transition={{ type: "spring", stiffness: 420, damping: 22, delay: Math.min(i * 0.035, 0.5) }}
         >
           {inner}
-        </motion.span>
+        </m.span>
       );
     };
 
     const className = `pizza__layer pizza__layer--pieces pizza__layer--${tp.id}`;
     return (
-      <motion.div
+      <m.div
         key={key}
         className={className}
         style={{ zIndex: tp.zIndex }}
@@ -122,7 +122,7 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
         onClick={remove}
       >
         {pts.map(renderPiece)}
-      </motion.div>
+      </m.div>
     );
   };
 

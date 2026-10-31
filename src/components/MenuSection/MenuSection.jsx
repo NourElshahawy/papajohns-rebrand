@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { menuCategories } from "../../routes";
 import { menuItems } from "../../data/menu";
 import { useHorizontalScroller } from "../../hooks/useHorizontalScroller";
-import { DROP } from "../../lib/drop";
+import { DROP, IN_VIEW } from "../../lib/drop";
 import SectionHeading from "../SectionHeading/SectionHeading";
 import StackPage from "../StackPage/StackPage";
 import ScrollArrows from "../ScrollArrows/ScrollArrows";
@@ -43,7 +43,7 @@ export default function MenuSection() {
       <div className="container">
         <SectionHeading id="menu-title" title={t("menu.title")} subtitle={t("menu.subtitle")} />
 
-        <motion.div className="menu-section__tabs" role="tablist" aria-label={t("menu.title")} {...DROP}>
+        <m.div className="menu-section__tabs" role="tablist" aria-label={t("menu.title")} {...DROP}>
           {menuCategories.map((c) => (
             <button
               key={c.id}
@@ -59,23 +59,23 @@ export default function MenuSection() {
               {t(c.key)}
             </button>
           ))}
-        </motion.div>
+        </m.div>
 
         <div id="menu-panel" role="tabpanel" aria-labelledby={`menu-tab-${cat}`}>
           <ScrollArrows scroller={scroller} prevLabel={t("common.prev")} nextLabel={t("common.next")}>
             <AnimatePresence mode="wait" initial={false}>
               {/* key = التاب: الأطباق القديمة تخرج قبل ما الجديدة تدخل، والشريط يبدأ من أوله */}
-              <motion.ul
+              <m.ul
                 key={cat}
                 className="menu-section__table scroll-arrows__track"
                 initial="hidden"
                 whileInView="show"
                 exit="exit"
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={IN_VIEW}
                 {...scroller.trackProps}
               >
                 {items.map((item, i) => (
-                  <motion.li
+                  <m.li
                     key={item.id}
                     className="menu-section__item"
                     style={{ "--jitter-y": `${JITTER_Y[i % JITTER_Y.length]}px` }}
@@ -111,9 +111,9 @@ export default function MenuSection() {
                         </p>
                       )}
                     </div>
-                  </motion.li>
+                  </m.li>
                 ))}
-              </motion.ul>
+              </m.ul>
             </AnimatePresence>
           </ScrollArrows>
         </div>

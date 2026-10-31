@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { sectionLinks } from "../../routes";
 import { contact, logoByLang } from "../../data/contact";
@@ -39,13 +39,13 @@ function Ticket({ tilt, index, active = false, variant = "", children }) {
   const [swing, setSwing] = useState(false);
   const dir = index % 2 ? -1 : 1;
   return (
-    <motion.li
+    <m.li
       className="header__slot"
       initial={{ y: -40, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ ...DROP, delay: ENTRANCE_DELAY + index * ENTRANCE_STEP }}
     >
-      <motion.div
+      <m.div
         className={`header__ticket ${variant ? `header__ticket--${variant}` : ""} ${active ? "is-active" : ""}`}
         style={{ originX: 0.5, originY: 0 }}
         initial={false}
@@ -60,7 +60,7 @@ function Ticket({ tilt, index, active = false, variant = "", children }) {
         {children}
         <AnimatePresence>
           {active && (
-            <motion.span
+            <m.span
               className="header__stamp"
               aria-hidden
               initial={{ opacity: 0, scale: 1.8 }}
@@ -69,11 +69,11 @@ function Ticket({ tilt, index, active = false, variant = "", children }) {
               transition={{ type: "spring", stiffness: 380, damping: 16 }}
             >
               ✓
-            </motion.span>
+            </m.span>
           )}
         </AnimatePresence>
-      </motion.div>
-    </motion.li>
+      </m.div>
+    </m.li>
   );
 }
 
@@ -204,7 +204,7 @@ export default function Header() {
       {mobile && (
         <AnimatePresence>
           {open && (
-            <motion.nav
+            <m.nav
               id="header-nav"
               key="drop"
               className="header__drop"
@@ -213,7 +213,7 @@ export default function Header() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, transition: { delay: 0.25, duration: 0.15 } }}
             >
-              <motion.ul
+              <m.ul
                 className="header__drop-list"
                 initial="up"
                 animate="down"
@@ -224,7 +224,7 @@ export default function Header() {
                 }}
               >
                 {[...sectionLinks.map((s) => ({ id: s.id, key: s.key })), { id: "lang" }].map((item, i) => (
-                  <motion.li
+                  <m.li
                     key={item.id}
                     className={`header__drop-item header__ticket ${item.id === "lang" ? "header__ticket--lang" : ""} ${activeId === item.id ? "is-active" : ""}`}
                     style={{ originY: 0, rotate: tiltAt(i) }}
@@ -248,10 +248,10 @@ export default function Header() {
                         ✓
                       </span>
                     )}
-                  </motion.li>
+                  </m.li>
                 ))}
-              </motion.ul>
-            </motion.nav>
+              </m.ul>
+            </m.nav>
           )}
         </AnimatePresence>
       )}

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./Lightbox.css";
@@ -38,7 +38,7 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
   });
 
   return createPortal(
-    <motion.div
+    <m.div
       ref={rootRef}
       className="lightbox"
       role="dialog"
@@ -66,7 +66,7 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
       )}
 
       <AnimatePresence mode="wait" initial={false}>
-        <motion.figure
+        <m.figure
           key={item.id}
           className="lightbox__figure"
           initial={{ opacity: 0, scale: 0.97 }}
@@ -81,9 +81,9 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
               {index + 1} / {items.length}
             </span>
           </figcaption>
-        </motion.figure>
+        </m.figure>
       </AnimatePresence>
-    </motion.div>,
+    </m.div>,
     document.body,
   );
 }

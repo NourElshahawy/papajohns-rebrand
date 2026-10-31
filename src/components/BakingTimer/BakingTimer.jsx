@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import "./BakingTimer.css";
 
@@ -27,7 +27,7 @@ export default function BakingTimer({ seconds, onDone }) {
   }, [ding, reduce, onDone]);
 
   return (
-    <motion.div
+    <m.div
       className="baking-timer"
       role="timer"
       aria-label={t("builder.timerLeft")}
@@ -38,7 +38,7 @@ export default function BakingTimer({ seconds, onDone }) {
       <div className={`baking-timer__body ${ding ? "" : "is-ticking"}`}>
         <img className="baking-timer__photo" src="/ui/timer.webp" width="400" height="400" alt="" draggable={false} />
         <span className="baking-timer__cover" aria-hidden />
-        <motion.span
+        <m.span
           className="baking-timer__pointer"
           aria-hidden
           initial={{ rotate: 0 }}
@@ -50,6 +50,6 @@ export default function BakingTimer({ seconds, onDone }) {
           {formatLeft(Math.max(left, 0))}
         </span>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

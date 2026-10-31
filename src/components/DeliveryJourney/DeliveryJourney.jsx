@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
+import { AnimatePresence, m, useMotionValue, useMotionValueEvent, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { useSelectedArea } from "../../hooks/useSelectedArea";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
@@ -23,6 +15,10 @@ const ARRIVED = 0.98;
 const RIDE_SCALE = 0.5; // العلبة على الموتوسيكل = نص مقاسها في المشهد
 const ARRIVE_SCALE = 0.42; // واقفة على باب البيت
 const DOOR_FROM_BOTTOM = 0.34; // باب البيت = 66% من آخر شاشة
+/** مقاس المعالم مع الشاشة: 1 عند 1366×657، بيكبر لحد 1.5 (1920 ≈ 1.4)؛ الموبايل ثابت 0.62 (REVIEW-2 #4) */
+const sceneScale = (W, vh, mobile) => (mobile ? 0.62 : Math.min(1.5, Math.max(0.62, Math.min(W / 1366, vh / 657))));
+/** فوق السقف: السقف عند 150·k والمنطقة فوقه لحد ~200·k */
+const DELIVERED_ABOVE = 212;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smoothstep = (a, b, x) => {
   const t = clamp01((x - a) / (b - a));
@@ -124,10 +120,10 @@ function House({ x, y, k, label }) {
 function Scooter({ wheelSpin }) {
   const wheel = (cx) => (
     // motion بيلف عناصر الـSVG حوالين نصّها (fill-box) — العجلة بتلف مكانها
-    <motion.g style={{ rotate: wheelSpin }}>
+    <m.g style={{ rotate: wheelSpin }}>
       <circle cx={cx} cy="56" r="11" />
       <path d={`M${cx - 11} 56 L${cx + 11} 56 M${cx} 45 L${cx} 67`} className="delivery-journey__thin" />
-    </motion.g>
+    </m.g>
   );
   return (
     <svg className="delivery-journey__scooter-svg" viewBox="0 0 130 72" aria-hidden="true" focusable="false">
@@ -160,6 +156,8 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
   const [geo, setGeo] = useState(null);
   const [departed, setDeparted] = useState(false);
   const [arrived, setArrived] = useState(false);
+  const deliveredRef = useRef(null);
+  const [deliveredW, setDeliveredW] = useState(0);
 
   // ---------- القياس: مكان العلبة في المشهد + مقاس الرحلة ----------
   const measure = useCallback(() => {
@@ -187,7 +185,7 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
   const route = useMemo(() => {
     if (!geo) return null;
     const { W, H, startX, box, vh } = geo;
-    const k = mobile ? 0.62 : 1;
+    const k = sceneScale(W, vh, mobile);
     const endY = H - vh * DOOR_FROM_BOTTOM;
     const sign = isRtl ? -1 : 1;
     const pts = routePoints({ W, startX, endY, sign, mobile });
@@ -271,6 +269,13 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
   const wheelSpin = useTransform(progress, (p) => ((p * lenRef.current) / (2 * Math.PI * wheelRef.current)) * 360); // الموتوسيكل المعكوس بيعكس اللفّة لوحده
   const drawn = useTransform(progress, (p) => 1 - Math.min(1, p + AHEAD));
 
+  // "وصلت!" فوق سقف البيت بالظبط — بس عمره ما يطلع برّه الشاشة (عرضه بيتقاس بعد ما يظهر)
+  useLayoutEffect(() => {
+    if (arrived && deliveredRef.current) setDeliveredW(deliveredRef.current.offsetWidth);
+  }, [arrived, geo]);
+  const deliveredX =
+    geo && route ? Math.min(geo.W - deliveredW / 2 - 8, Math.max(deliveredW / 2 + 8, route.house)) : 0;
+
   const area = allAreas.find((a) => a.id === areaId);
   const homeLabel = area ? area.name[lang] : t("journey.home");
 
@@ -281,7 +286,12 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
   };
 
   return (
-    <section ref={rootRef} className="delivery-journey" aria-label={t("journey.label")}>
+    <section
+      ref={rootRef}
+      className="delivery-journey"
+      aria-label={t("journey.label")}
+      style={route ? { "--k": route.k, "--tag-scale": Math.max(1, route.k) } : undefined}
+    >
       {!arrived && (
         <button type="button" className="delivery-journey__skip" onClick={skip}>
           {t("journey.skip")}
@@ -293,7 +303,7 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
           <svg className="delivery-journey__map" width={geo.W} height={geo.H} viewBox={`0 0 ${f1(geo.W)} ${f1(geo.H)}`} aria-hidden="true">
             <defs>
               <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={geo.W} height={geo.H}>
-                <motion.path
+                <m.path
                   d={route.d}
                   pathLength="1"
                   className="delivery-journey__reveal"
@@ -321,7 +331,7 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
           </svg>
 
           {/* العلبة المقفولة على الموتوسيكل */}
-          <motion.div
+          <m.div
             className="delivery-journey__rider"
             style={{
               x,
@@ -335,23 +345,23 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
               opacity: departed ? 1 : 0,
             }}
           >
-            <motion.div className="delivery-journey__scooter" style={{ opacity: scooterOpacity, scaleX: facing }}>
+            <m.div className="delivery-journey__scooter" style={{ opacity: scooterOpacity, scaleX: facing }}>
               <Scooter wheelSpin={wheelSpin} />
-            </motion.div>
-            <motion.div
+            </m.div>
+            <m.div
               className="delivery-journey__box"
               animate={arrived && !reduce ? { y: [0, -18, 0, -6, 0] } : { y: 0 }}
               transition={{ duration: 0.6, ease: "easeOut" }}
             >
               <PizzaBox sealed name={name} />
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         </div>
       )}
 
       <AnimatePresence>
         {arrived && geo && route && (
-          <motion.div
+          <m.div
             key="arrived"
             className="delivery-journey__arrived"
             initial={{ opacity: 0, y: 12 }}
@@ -359,7 +369,12 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
             exit={{ opacity: 0 }}
             transition={{ duration: 0.4 }}
           >
-            <p className="delivery-journey__delivered" style={{ top: geo.top + route.endY - 270 * route.k - 20 }}>
+            <p
+              ref={deliveredRef}
+              className="delivery-journey__delivered"
+              role="status"
+              style={{ left: deliveredX, top: geo.top + route.endY - DELIVERED_ABOVE * route.k }}
+            >
               {t("journey.delivered")}
             </p>
             <div className="delivery-journey__tag">
@@ -380,7 +395,7 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
                 </a>
               </div>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>

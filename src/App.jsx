@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { useEffect, useMemo, useState } from "react";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { LangProvider } from "./i18n/LangContext";
 import Header from "./components/Header/Header";
 import Scene from "./components/Scene/Scene";
@@ -9,9 +9,14 @@ import Quality from "./components/Quality/Quality";
 import Branches from "./components/Branches/Branches";
 import Footer from "./components/Footer/Footer";
 import Daylight from "./components/Daylight/Daylight";
+import ErrorBoundary from "./components/ErrorBoundary/ErrorBoundary";
 import { useSectionPager } from "./hooks/useSectionPager";
 import { DaylightContext, useDaylight } from "./hooks/useDaylight";
 import { SelectedAreaContext } from "./hooks/useSelectedArea";
+import { prefetchWhenIdle } from "./lib/lazyChunks";
+
+/** features الحركة بتتحمّل بعد أول رسمة (REVIEW-2 #11) — الـm.* بيرسم الـinitial/animate كـstyle لحد ما توصل */
+const loadMotionFeatures = () => import("./lib/motionFeatures").then((r) => r.default);
 
 /**
  * صفحة واحدة طويلة: الهيدر على شريط الخلفية، المشهد (hero + الـbuilder، وبعد الطلب رحلة التوصيل)،
@@ -24,15 +29,19 @@ export default function App() {
   // المنطقة اللي اتختارت على الفوطة → البيت في آخر رحلة التوصيل
   const [areaId, setAreaId] = useState(null);
   const area = useMemo(() => ({ areaId, setAreaId }), [areaId]);
+  useEffect(prefetchWhenIdle, []);
 
   return (
     <LangProvider>
+      <LazyMotion features={loadMotionFeatures} strict>
       <MotionConfig reducedMotion="user">
         <DaylightContext.Provider value={daylight}>
           <SelectedAreaContext.Provider value={area}>
             <Header />
             <main>
-              <Scene />
+              <ErrorBoundary>
+                <Scene />
+              </ErrorBoundary>
               <Offers />
               <MenuSection />
               <Quality />
@@ -44,6 +53,7 @@ export default function App() {
           </SelectedAreaContext.Provider>
         </DaylightContext.Provider>
       </MotionConfig>
+      </LazyMotion>
     </LangProvider>
   );
 }

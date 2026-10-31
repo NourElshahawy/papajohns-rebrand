@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { sectionLinks } from "../../routes";
 import { contact, logoByLang } from "../../data/contact";
@@ -38,7 +38,7 @@ export default function Footer() {
   const daylight = useDaylightControl();
   const dark = daylight.mode === "evening" || daylight.mode === "night";
   return (
-    <motion.footer className="footer" {...DROP}>
+    <m.footer className="footer" {...DROP}>
       <div className="footer__board">
         <div className="footer__brand">
           <img className="footer__logo" src={logoByLang[lang]} alt={t("brand")} width="209" height="88" loading="lazy" />
@@ -121,6 +121,6 @@ export default function Footer() {
         <span className="footer__chalk" />
         <span className="footer__eraser" />
       </div>
-    </motion.footer>
+    </m.footer>
   );
 }

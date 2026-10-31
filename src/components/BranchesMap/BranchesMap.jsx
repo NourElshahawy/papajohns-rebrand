@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, m } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { allAreas, regions } from "../../data/branches";
 import BranchTicket from "../BranchTicket/BranchTicket";
@@ -156,7 +156,7 @@ export default function BranchesMap() {
 
             <AnimatePresence>
               {activeRegion && (
-                <motion.ul
+                <m.ul
                   key={activeRegion.id}
                   id={`branches-pop-${activeRegion.id}`}
                   className={`branches-map__pop ${toPct(activeRegion).x > 50 ? "is-west" : ""}`}
@@ -164,16 +164,16 @@ export default function BranchesMap() {
                   aria-label={t(activeRegion.name)}
                   exit={{ opacity: 0, transition: { duration: 0.15 } }}
                 >
-                  <motion.li
+                  <m.li
                     className="branches-map__sticker branches-map__sticker--title"
                     initial={{ opacity: 0, scale: 0.4 }}
                     animate={{ opacity: 1, scale: 1, rotate: -3 }}
                     transition={{ type: "spring", stiffness: 380, damping: 20 }}
                   >
                     {t(activeRegion.name)}
-                  </motion.li>
+                  </m.li>
                   {activeRegion.areas.map((a, i) => (
-                    <motion.li
+                    <m.li
                       key={a.id}
                       initial={{ opacity: 0, scale: 0.4, y: -8 }}
                       animate={{ opacity: 1, scale: 1, y: 0, rotate: tilt(a.id) }}
@@ -188,9 +188,9 @@ export default function BranchesMap() {
                       >
                         {t(a.name)}
                       </button>
-                    </motion.li>
+                    </m.li>
                   ))}
-                </motion.ul>
+                </m.ul>
               )}
             </AnimatePresence>
           </div>

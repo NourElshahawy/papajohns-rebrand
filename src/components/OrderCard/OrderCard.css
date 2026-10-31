@@ -713,6 +713,14 @@
     height: 70dvh;
   }
 
+  /* موبايل بالعرض (ارتفاع ≤ 500): 70dvh مايكفيش الاسم + المشاركة + الطلب الحقيقي + الشريط —
+     الـsheet المفتوح ياخد الشاشة كلها تحت الهيدر عشان الزرار مايطلعش تحت (REVIEW-2 retest) */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .order-card.is-expanded {
+      height: calc(100dvh - var(--header-h) - var(--sp-2));
+    }
+  }
+
   .order-card::after {
     display: none;
   }

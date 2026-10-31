@@ -7,3 +7,8 @@
   margin-block: auto;
   padding-bottom: var(--sp-12);
 }
+
+/* مكان الفوطة لحد ما الـchunk يوصل (بيتحمّل وقت الـidle بدري) — الفوتر تحته مايتنطش كتير */
+.branches__map-placeholder {
+  min-height: min(70dvh, 640px);
+}

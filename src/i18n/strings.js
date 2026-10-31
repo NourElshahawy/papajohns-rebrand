@@ -141,6 +141,8 @@ export const strings = {
       en: "{name} from Papa John's 🍕 watch it being made: {url}",
     },
     sentFrom: { ar: "{name} بعتلك بيتزا 🍕", en: "{name} sent you a pizza 🍕" },
+    // الاسم اسم بيتزا ("بيتزا الجمعة" / "Pizza night") مش اسم شخص → "حد بعتلك {الاسم}" (REVIEW-2 #3)
+    sentPizza: { ar: "حد بعتلك {name} 🍕", en: "Someone sent you {name} 🍕" },
     sentAnon: { ar: "حد بعتلك بيتزا 🍕", en: "Someone sent you a pizza 🍕" },
     watch: { ar: "شوفها بتتعمل", en: "Watch it being made" },
     makeYours: { ar: "اعمل بيتزاك إنت", en: "Make your own" },
@@ -186,5 +188,8 @@ export const strings = {
     prev: { ar: "السابق", en: "Previous" },
     next: { ar: "التالي", en: "Next" },
     rights: { ar: "© 2026 بابا جونز مصر. جميع الحقوق محفوظة.", en: "© 2026 Papa John's Egypt. All rights reserved." },
+    // ErrorBoundary حوالين المشهد (REVIEW-2 #2)
+    crashed: { ar: "حصلت مشكلة — اعمل بيتزاك من جديد", en: "Something went wrong — build your pizza again" },
+    crashRetry: { ar: "ابدأ من جديد", en: "Start again" },
   },
 };

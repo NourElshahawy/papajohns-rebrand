@@ -29,6 +29,8 @@ function insideTallPage(dir) {
 }
 
 const isDragging = () => Boolean(document.querySelector(".scene.is-dragging"));
+/** "شوفها بتتعمل" شغال — مفاتيح الصفحات مقفولة لحد ما يخلص أو يتخطى */
+const isReplaying = () => Boolean(document.querySelector(".scene--replay"));
 /** Lightbox مفتوح → الصفحة متقفلة والـpager مالوش دعوة */
 const isLocked = () => document.documentElement.hasAttribute("data-scroll-locked");
 
@@ -91,6 +93,11 @@ export function useSectionPager() {
       if (el?.matches?.("input, textarea, select, [contenteditable='true'], [contenteditable='']")) return;
       // Space على زرار/لينك = ضغطة، مش scroll
       if (e.key === " " && el?.matches?.("button, a, [role='tab'], summary")) return;
+
+      if (isReplaying()) {
+        if (KEYS[e.key] || e.key === "Home" || e.key === "End") e.preventDefault();
+        return;
+      }
 
       let target = null;
       let fromBelow = false;

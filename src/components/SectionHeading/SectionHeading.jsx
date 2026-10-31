@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import { DROP } from "../../lib/drop";
 import "./SectionHeading.css";
 
@@ -8,7 +8,7 @@ import "./SectionHeading.css";
  */
 export default function SectionHeading({ id, title, subtitle }) {
   return (
-    <motion.div className="section-heading" {...DROP}>
+    <m.div className="section-heading" {...DROP}>
       <div className="section-heading__tag">
         <span className="section-heading__string" aria-hidden />
         <h2 className="section-heading__title" id={id}>
@@ -16,6 +16,6 @@ export default function SectionHeading({ id, title, subtitle }) {
         </h2>
       </div>
       {subtitle && <p className="section-heading__subtitle">{subtitle}</p>}
-    </motion.div>
+    </m.div>
   );
 }

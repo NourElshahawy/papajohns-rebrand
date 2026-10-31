@@ -43,6 +43,7 @@ export default function PresetsBar({ activeId, onSelect }) {
               <button
                 type="button"
                 className={`presets-bar__item ${activeId === p.id ? "is-active" : ""}`}
+                title={p.name[lang]}
                 aria-pressed={activeId === p.id}
                 onClick={() => onSelect(p.id)}
                 draggable={false}
@@ -56,7 +57,7 @@ export default function PresetsBar({ activeId, onSelect }) {
                   decoding="async"
                   draggable={false}
                 />
-                <span className="presets-bar__name">{p.name[lang]}</span>
+                <span className="presets-bar__name">{(p.shortName ?? p.name)[lang]}</span>
               </button>
             </li>
           ))}

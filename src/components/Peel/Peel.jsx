@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { m } from "framer-motion";
 import "./Peel.css";
 
 /**
@@ -8,7 +8,7 @@ import "./Peel.css";
  */
 export default function Peel({ x, from, transition, onAnimationComplete }) {
   return (
-    <motion.div
+    <m.div
       className="peel"
       aria-hidden
       initial={{ x: from }}
@@ -19,6 +19,6 @@ export default function Peel({ x, from, transition, onAnimationComplete }) {
     >
       <span className="peel__handle" />
       <span className="peel__blade" />
-    </motion.div>
+    </m.div>
   );
 }
