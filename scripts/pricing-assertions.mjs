@@ -113,9 +113,22 @@ check("15b first cut → 2 slices", sectorsOf(c1.cuts).length, 2);
 check("15c duplicate within 20° ignored", cut(c1, 192).cuts.length, 1);
 const c3 = cut(cut(c1, 90), 45);
 check("15d 3 cuts → 6 slices", sectorsOf(c3.cuts).length, 6);
-check("15e 4th cut ignored", cut(c3, 135).cuts.length, 3);
+const c4 = cut(c3, 135);
+check("15e 4th cut → 8 slices (MAX_CUTS 4)", sectorsOf(c4.cuts).length, 8);
+check("15e2 5th cut ignored", cut(c4, 22).cuts.length, 4);
 check("15f FINISH_SLICING → done", orderReducer(c3, { type: "FINISH_SLICING" }).phase, "done");
 check("15g RESET clears cuts", orderReducer(orderReducer(c3, { type: "FINISH_SLICING" }), { type: "RESET" }).cuts.length, 0);
+
+// 16. إيد الشيف: placed/handled بيتشالوا مع الشيل والتفضية، والشكل يظهر بس بعد TOPPING_PLACED
+const h0 = run(add("pizzaSauce", "pepperoni"));
+check("16a added but not placed yet", h0.placed.length, 0);
+const h1 = orderReducer(orderReducer(h0, { type: "TOPPING_PLACED", id: "pizzaSauce" }), { type: "HAND_DONE", id: "pizzaSauce" });
+check("16b sauce placed + handled", h1.placed.join() + "|" + h1.handled.join(), "pizzaSauce|pizzaSauce");
+const h2 = orderReducer(h1, { type: "REMOVE_TOPPING", id: "pizzaSauce" });
+check("16c remove drops it from placed/handled", h2.placed.length + h2.handled.length, 0);
+const h3 = orderReducer(orderReducer(h1, { type: "ADD_TOPPING", id: "ranch" }), { type: "TOPPING_PLACED", id: "ranch" });
+check("16d sauce swap drops the old sauce", h3.placed.join(), "ranch");
+check("16e CLEAR resets hand state", orderReducer(h3, { type: "CLEAR_TOPPINGS" }).placed.length, 0);
 
 // 12. size can be changed after ordering (reducer has no phase guard) — REVIEW B3 (polish, not in this fix pass)
 const baked = orderReducer({ ...run(add("pizzaSauce")), phase: "done" }, { type: "SET_SIZE", size: "large" });

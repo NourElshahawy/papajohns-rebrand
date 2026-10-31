@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { usePizzaOrder } from "../../hooks/usePizzaOrder";
 import Pizza from "../Pizza/Pizza";
@@ -13,6 +13,8 @@ import FlourDust from "../FlourDust/FlourDust";
 import CursorFollower from "../CursorFollower/CursorFollower";
 import SlicedPizza from "../SlicedPizza/SlicedPizza";
 import SliceLayer from "../SliceLayer/SliceLayer";
+import ChefHand from "../ChefHand/ChefHand";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { rasterizePizza } from "../../lib/rasterizePizza";
 import { MAX_CUTS, nextKeyboardCut, sectorsOf } from "../../lib/slices";
 import { goToSection } from "../../lib/pager";
@@ -58,6 +60,9 @@ export default function Scene() {
   const { phase } = state;
   const { t, isRtl } = useLang();
   const sizerRef = useRef(null);
+  const sceneRef = useRef(null);
+  const reduceMotion = useReducedMotion();
+  const mobile = useMediaQuery("(max-width: 960px)");
   const [bakeStep, setBakeStep] = useState("peelIn");
   const [round, setRound] = useState(0);
   const [dragPoint, setDragPoint] = useState(null); // نقطة بداية السحب، null = مفيش سحب
@@ -83,6 +88,12 @@ export default function Scene() {
   const endOff = `${-startSign * 110}vw`;
 
   const isBaking = phase === "baking";
+  // إيد الشيف: في البناء بس ومن غير reduced-motion. الطابور = المكونات اللي الإيد لسه ماخلصتهاش،
+  // والبيتزا بتعرض اللي الإيد سابته بس (placed). برّه البناء كله بيظهر على طول.
+  const handOn = phase === "building" && !reduceMotion;
+  const handQueue = handOn ? state.toppings.filter((id) => !state.handled.includes(id)) : [];
+  const visibleToppings = handOn ? state.toppings.filter((id) => state.placed.includes(id)) : state.toppings;
+
   const isSlicing = phase === "slicing";
   const baked = phase === "done" || isSlicing || (isBaking && BAKED_STEPS.includes(bakeStep));
   const { cuts } = state;
@@ -152,6 +163,7 @@ export default function Scene() {
   return (
     <>
       <section
+        ref={sceneRef}
         id="builder"
         data-page
         dir={frozenDir ?? undefined}
@@ -233,7 +245,7 @@ export default function Scene() {
                             <SlicedPizza snapshot={snapshot} cuts={cuts} boxing={phase === "done"} boxDelay={0.9} />
                           ) : (
                             <Pizza
-                              toppings={state.toppings}
+                              toppings={visibleToppings}
                               generation={state.generation}
                               baked={baked}
                               interactive={phase === "building"}
@@ -364,6 +376,21 @@ export default function Scene() {
 
         {isSlicing && cuts.length < MAX_CUTS && (
           <SliceLayer pizzaRef={sizerRef} cuts={cuts} onCut={order.addCut} onDragging={setCutting} apiRef={sliceApi} />
+        )}
+
+        {handQueue.length > 0 && (
+          <ChefHand
+            key={`${state.generation}-${handQueue[0]}`}
+            job={handQueue[0]}
+            // وصفة (أكتر من 3 مستنيين) بتمشي سريع لحد آخرها: أي طابور متراكم = سريع، مكوّن لوحده = عادي
+            fast={handQueue.length + state.presetPending.length > 3 || handQueue.length > 1}
+            startSign={startSign}
+            mobile={mobile}
+            pizzaRef={sizerRef}
+            sceneRef={sceneRef}
+            onPlaced={order.toppingPlaced}
+            onDone={order.handDone}
+          />
         )}
 
         {dragPoint && <CursorFollower start={dragPoint} />}

@@ -1,0 +1,8 @@
+{
+ "pinch": {
+  "x": 0.1079,
+  "y": 0.434,
+  "r": 0.1116
+ },
+ "note": "relative to hand-pinch.png size (1075x659): place the topping piece centered at (x*W, y*H), diameter ~1.6*r*W, layered BEHIND the hand"
+}

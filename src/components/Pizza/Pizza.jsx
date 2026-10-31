@@ -59,7 +59,7 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
           key={key}
           className={className}
           style={{ zIndex: tp.zIndex }}
-          initial={{ opacity: 0, scale: 0.2 }}
+          initial={{ opacity: 0, scale: tp.category === "cheese" ? 0.6 : 0.2 }}
           animate={{ opacity: 1, scale: 1 }}
           variants={{
             exit: (gen) =>

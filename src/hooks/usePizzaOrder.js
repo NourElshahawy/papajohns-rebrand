@@ -27,9 +27,19 @@ export const initialOrder = {
   // بيزيد مع كل "تفضية" (ابدأ من جديد / وصفة جاهزة / اطلب تاني). Pizza وOrderCard بيعملوا key
   // للطبقات والبنود بيه، فالقديم يخرج بأنيميشن والجديد يتعمل mount نضيف حتى لو نفس الـid.
   generation: 0,
-  // "قطّعها بنفسك": زوايا القطع بالدرجات [0, 180) — بحد أقصى 3 (8 شرايح). الشرايح = f(cuts) (lib/slices)
+  // "قطّعها بنفسك": زوايا القطع بالدرجات [0, 180) — بحد أقصى 4 (8 شرايح). الشرايح = f(cuts) (lib/slices)
   cuts: [],
+  // إيد الشيف (ChefHand): كل مكوّن بيتضاف بيستنى الإيد.
+  //   placed  = المكوّن اتساب على البيتزا (الشكل بتاعه يظهر)
+  //   handled = الإيد خلصت شغلها (الطابور يتحرك للي بعده)
+  // الشيل والتفضية فوريين ومن غير إيد (بيشيلوا من الاتنين).
+  placed: [],
+  handled: [],
 };
+
+/** placed/handled بيفضلوا جوه toppings بس (الصوص الحصري بيشيل اللي قبله، الشيل، التفضية) */
+const keepIn = (list, toppings) => list.filter((id) => toppings.includes(id));
+const syncHand = (st) => ({ ...st, placed: keepIn(st.placed, st.toppings), handled: keepIn(st.handled, st.toppings) });
 
 /** إضافة مكوّن (الصوص حصري: بيشيل اللي قبله). null = مفيش تغيير */
 function withTopping(toppingIds, id) {
@@ -66,16 +76,33 @@ export function orderReducer(state, action) {
       if (state.phase !== "building") return state;
       const toppings = withTopping(state.toppings, action.id);
       if (!toppings) return state;
-      return matchBase({ ...state, toppings, presetPending: state.presetPending.filter((id) => id !== action.id) });
+      return syncHand(
+        matchBase({ ...state, toppings, presetPending: state.presetPending.filter((id) => id !== action.id) }),
+      );
     }
 
     case "REMOVE_TOPPING":
       if (state.phase !== "building") return state;
-      return matchBase({
+      return syncHand(
+        matchBase({
+          ...state,
+          toppings: state.toppings.filter((id) => id !== action.id),
+          presetPending: state.presetPending.filter((id) => id !== action.id),
+        }),
+      );
+
+    // الإيد ساب المكوّن على البيتزا / خلصت ومشيت
+    case "TOPPING_PLACED":
+      if (!state.toppings.includes(action.id) || state.placed.includes(action.id)) return state;
+      return { ...state, placed: [...state.placed, action.id] };
+
+    case "HAND_DONE":
+      if (!state.toppings.includes(action.id) || state.handled.includes(action.id)) return state;
+      return {
         ...state,
-        toppings: state.toppings.filter((id) => id !== action.id),
-        presetPending: state.presetPending.filter((id) => id !== action.id),
-      });
+        placed: state.placed.includes(action.id) ? state.placed : [...state.placed, action.id],
+        handled: [...state.handled, action.id],
+      };
 
     // وصفة جاهزة: بنفضّي العجينة ونغيّر البيتزا الأساسية عشان السعر الحقيقي يتطبق.
     // المكونات بتنزل واحدة واحدة (PRESET_STEP من الـhook)، أو كلها مرة واحدة (PRESET_FINISH).
@@ -87,6 +114,8 @@ export function orderReducer(state, action) {
         basePizzaId: action.pizzaId,
         toppings: [],
         presetPending: [...pizza.ingredients],
+        placed: [],
+        handled: [],
         generation: state.generation + 1,
       };
     }
@@ -94,13 +123,15 @@ export function orderReducer(state, action) {
     case "PRESET_STEP": {
       if (state.phase !== "building" || !state.presetPending.length) return state;
       const [id, ...rest] = state.presetPending;
-      return matchBase({ ...state, toppings: withTopping(state.toppings, id) ?? state.toppings, presetPending: rest });
+      return syncHand(
+        matchBase({ ...state, toppings: withTopping(state.toppings, id) ?? state.toppings, presetPending: rest }),
+      );
     }
 
     case "PRESET_FINISH": {
       if (state.phase !== "building" || !state.presetPending.length) return state;
       const toppings = state.presetPending.reduce((acc, id) => withTopping(acc, id) ?? acc, state.toppings);
-      return matchBase({ ...state, toppings, presetPending: [] });
+      return syncHand(matchBase({ ...state, toppings, presetPending: [] }));
     }
 
     // "ابدأ من جديد": عجينة فاضية والأساس يرجع للـbuilder
@@ -110,6 +141,8 @@ export function orderReducer(state, action) {
         ...state,
         toppings: [],
         presetPending: [],
+        placed: [],
+        handled: [],
         basePizzaId: BUILDER_BASE_PIZZA_ID,
         generation: state.generation + 1,
       };
@@ -226,6 +259,8 @@ export function usePizzaOrder() {
       },
       bakeDone: () => dispatch({ type: "BAKE_DONE" }),
       addCut: (angle) => dispatch({ type: "ADD_CUT", angle }),
+      toppingPlaced: (id) => dispatch({ type: "TOPPING_PLACED", id }),
+      handDone: (id) => dispatch({ type: "HAND_DONE", id }),
       finishSlicing: () => dispatch({ type: "FINISH_SLICING" }),
       reset: () => {
         clearPresetTimers();

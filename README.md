@@ -40,10 +40,15 @@ npm run test:pricing   # assertions الأسعار وحالة الطلب
   وضغطة "اطلب" بتخلّصها على طول (`PRESET_FINISH`).
 - **baking**: المضرب ياخد البيتزا للفرن → تايمر المطبخ → ترجع مستوية. اتجاه الحركة واتجاه المشهد بيتجمّدوا من لحظة الطلب
   لحد "اطلب تاني" (تغيير اللغة وسط الخَبز مايقلبش الحركة).
+- **إيد الشيف** (`ChefHand`): كل مكوّن بيتضاف (ضغطة/سحب/كيبورد/وصفة) بيدخل طابور، والإيد بتحطه بنفسها واحد ورا
+  التاني: مغرفة للصوص (بتميل والصوص يتفرد)، رشّة للجبنة (3 هزّات)، ومسكة بقطعة للباقي (`public/hand/anchors.json`)
+  على أول مكان للقطعة وبعدين الباقي ينزل. الشكل بيظهر لحظة ما الإيد تسيب (`placed` / `handled` في الـreducer).
+  طابور متراكم (وصفة) = حركة سريعة ~400ms. الشيل والتفضية فوريين من غير إيد. reduced-motion = من غير إيد.
+  الصور الكُم بتاعها على اليمين؛ في الإنجليزي بتتعكس.
 - **slicing** ("قطّعها بنفسك"): البيتزا بتترسم مرة واحدة على canvas (`lib/rasterizePizza.js`، 2× المقاس، WebP)
   و`SlicedPizza` = f(snapshot, cuts): كل شريحة نفس الصورة جوه clip-path. سحبة عرض البيتزا (ماوس/لمس) = قطع
   (`SliceLayer`): لازم تعدّي في الدايرة وطولها ≥ 60% من القطر، والقطع الأقرب من 20° لقطع موجود مابيتحسبش.
-  3 قطع بحد أقصى (6 شرايح). زرار "اقطع" بيقطع 0° ثم 90° ثم 45°. "عبّيها في العلبة" / "تخطي" → done.
+  4 قطع بحد أقصى (8 شرايح). زرار "اقطع" بيقطع 0° ثم 90° ثم 45° ثم 135°. "عبّيها في العلبة" / "تخطي" → done.
   الهندسة كلها في `lib/slices.js` (دوال صافية — جاهزة لإعادة بيتزا متشاركة).
 - **done**: العلبة + "في الطريق" (الشرايح بتقع في العلبة واحدة ورا التانية قبل ما الغطا يتقفل). **الطلب على الموقع تجريبي**: الإيصال بيقول "طلب تجريبي —"، وفيه "عشان تطلبها فعلًا":
   اتصل 19277 أو "ابعت الطلب واتساب" برسالة جاهزة (البيتزا، المقاس، العجينة، المكونات، الإجمالي، لينك الصفحة).
@@ -85,7 +90,7 @@ src/
   styles/                   tokens.css (الألوان/الخطوط/المسافات/الكيرسر/الفوكس) + base.css
   components/<Name>/<Name>.jsx + <Name>.css
     Header LangToggle Scene Pizza ToppingsPanel ToppingChip PresetsBar OrderCard AnimatedNumber BakingTimer
-    SlicedPizza SliceLayer CutterIcon
+    SlicedPizza SliceLayer CutterIcon ChefHand
     Peel PizzaBox FlourDust CursorFollower StackPage SectionHeading ScrollArrows Lightbox
     Offers MenuSection Quality Branches BranchesMap BranchTicket Footer
 scripts/
@@ -111,7 +116,7 @@ scripts/
 | `toppings/*-piece`, `toppings/*-chip` | WebP 256 | القطع على البيتزا، أطباق البانل |
 | `bg/*` | JPG q80 1920 + 1280 (`-1920.jpg`, `-1280.jpg`) | خلفية الرخامة (1920 للشاشات الكبيرة/الـ2x) |
 | `menu/**`, `offers/*` | WebP 800 (q72) | كروت المنيو، بوسترات العروض |
-| `hand/*` | WebP 900 | (لسه مش مستخدمة) |
+| `hand/*` | WebP 900 | إيد الشيف (sauce / cheese / pinch) + `anchors.json` (مكان القطعة في المسكة) |
 | `ui/timer` | WebP 400 | تايمر المطبخ |
 | `Logo/*` | WebP 420 | اللوجو (أبيض على شفاف) — على بادج أحمر |
 | `presets/<id>.webp` | 96px | thumbnails الوصفات — بتترسم مرة واحدة بنفس أماكن القطع (`lib/piecePositions.js`) |
