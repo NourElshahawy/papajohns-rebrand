@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { contact } from "../../data/contact";
 import { mapsUrl } from "../../data/branches";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./BranchTicket.css";
 
 function PinIcon() {
@@ -22,31 +23,38 @@ function PinIcon() {
  * منطقة من غير فروع منشورة → "اتصل بالخط الساخن لأقرب فرع".
  * sheet = موبايل: bottom sheet فوق الصفحة (portal على الـbody عشان StackPage فيها backdrop-filter).
  * بيقفل بـEsc أو ضغطة برّه (ماعدا أزرار المناطق نفسها — [data-area-trigger] — دي بتبدّل المنطقة).
+ * الفوكس بيروح لزرار القفل وTab بيلف جوّاه، ولما يتقفل بيرجع للستيكر/الـchip اللي فتحه (REVIEW G3).
+ * الـsheet على الموبايل modal: aria-modal والصفحة ورا متقفلة.
  */
 export default function BranchTicket({ area, sheet, onClose }) {
   const { t } = useLang();
   const ref = useRef(null);
   const tel = `tel:${contact.hotline}`;
 
+  useFocusTrap(ref, { onEscape: onClose, initialFocus: ".branch-ticket__close" });
+
   useEffect(() => {
-    const onKey = (e) => e.key === "Escape" && onClose();
     const onDown = (e) => {
       if (ref.current?.contains(e.target) || e.target.closest?.("[data-area-trigger]")) return;
       onClose();
     };
-    window.addEventListener("keydown", onKey);
     document.addEventListener("pointerdown", onDown);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown);
-    };
+    return () => document.removeEventListener("pointerdown", onDown);
   }, [onClose]);
+
+  useEffect(() => {
+    if (!sheet) return undefined;
+    const html = document.documentElement;
+    html.setAttribute("data-scroll-locked", "");
+    return () => html.removeAttribute("data-scroll-locked");
+  }, [sheet]);
 
   const card = (
     <motion.div
       ref={ref}
       className={`branch-ticket ${sheet ? "branch-ticket--sheet" : ""}`}
       role="dialog"
+      aria-modal={sheet || undefined}
       aria-label={t("branches.branchesIn").replace("{area}", t(area.name))}
       initial={sheet ? { y: "100%" } : { opacity: 0, scale: 0.92, rotate: 2 }}
       animate={sheet ? { y: 0 } : { opacity: 1, scale: 1, rotate: 1 }}

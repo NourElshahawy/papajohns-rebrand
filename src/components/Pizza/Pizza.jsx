@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { toppingById } from "../../data/toppings";
+import { piecePositions, sprinklePositions } from "../../lib/piecePositions";
+import { DOUGH_SIZES, LAYER_SIZES, responsive } from "../../lib/img";
 import "./Pizza.css";
 
 /**
@@ -10,79 +12,20 @@ import "./Pizza.css";
  *     مفيش صورة → مفيش طبقة (المكوّن نفسه مخفي من البانل، شوف available في toppings.js).
  *   - قطع: topping.pieces نسخة من topping.piece على حلقتين، أماكن ثابتة لكل مكوّن (seed من الـid).
  *     مفيش صورة (thyme) → رشّة نقط صغيرة بلون topping.color.
- * still = نسخة صغيرة ثابتة (thumbnails) من غير أي motion.
+ * الصور WebP بمقاسين (lib/img responsive) — thumbnails الوصفات صور جاهزة، مش Pizza (شوف PresetsBar).
  * generation (من الـreducer): الطبقات key = `${generation}-${id}`. لما generation يزيد (تفضية)
  * كل الطبقات القديمة بتخرج بالعكس (آخر قطعة الأول) كـ"أشباح" مش بتتلمس، والجديدة بتتعمل mount
  * نضيف على طول — حتى لو نفس الـid. الـgeneration الحالي بيوصل للعناصر الخارجة عن طريق
  * AnimatePresence custom، فالـexit variants دوال.
  */
 
-const DOUGH_RAW = "/pizza/dough-raw.png";
-const DOUGH_BAKED = "/pizza/dough-baked.png";
+const DOUGH_RAW = "/pizza/dough-raw";
+const DOUGH_BAKED = "/pizza/dough-baked";
 const SPREAD_CATEGORIES = ["sauce", "cheese"];
-
-/** PRNG ثابت (mulberry32) — نفس الـseed = نفس الأماكن في كل render */
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function seedFromId(id) {
-  let h = 2166136261;
-  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
-  return h;
-}
-
-const positionsCache = new Map();
-
-/** نقاط القطع (نسبة مئوية من عرض البيتزا) — حلقة جوه + حلقة بره، بلفّة وإزاحة ثابتة لكل مكوّن */
-function piecePositions(id, count) {
-  const cacheKey = `${id}:${count}`;
-  if (positionsCache.has(cacheKey)) return positionsCache.get(cacheKey);
-
-  const rand = rng(seedFromId(id));
-  const inner = count <= 6 ? 0 : Math.round(count * 0.38);
-  const rings = [
-    { r: 15, n: inner },
-    { r: count <= 6 ? 24 : 29, n: count - inner },
-  ];
-  const offset = rand() * Math.PI * 2;
-  const pts = [];
-  rings.forEach((ring, ri) => {
-    for (let i = 0; i < ring.n; i++) {
-      const step = (Math.PI * 2) / ring.n;
-      const a = offset + ri * step * 0.5 + i * step + (rand() - 0.5) * step * 0.35;
-      const r = ring.r + (rand() - 0.5) * 4;
-      pts.push({ x: 50 + Math.cos(a) * r, y: 50 + Math.sin(a) * r, rot: Math.round((rand() - 0.5) * 70) });
-    }
-  });
-  positionsCache.set(cacheKey, pts);
-  return pts;
-}
-
-/** رشّة (للمكونات اللي مالهاش صورة قطعة) — نقط صغيرة جوه دايرة الصوص */
-function sprinklePositions(id, count) {
-  const cacheKey = `sprinkle:${id}:${count}`;
-  if (positionsCache.has(cacheKey)) return positionsCache.get(cacheKey);
-  const rand = rng(seedFromId(id));
-  const pts = Array.from({ length: count }, () => {
-    const a = rand() * Math.PI * 2;
-    const r = Math.sqrt(rand()) * 33;
-    return { x: 50 + Math.cos(a) * r, y: 50 + Math.sin(a) * r, rot: Math.round(rand() * 180) };
-  });
-  positionsCache.set(cacheKey, pts);
-  return pts;
-}
 
 const placeStyle = (p) => ({ insetInlineStart: `${p.x}%`, insetBlockStart: `${p.y}%` });
 
-export default function Pizza({ toppings, baked = false, interactive = false, onRemove, still = false, generation = 0 }) {
+export default function Pizza({ toppings, baked = false, interactive = false, onRemove, generation = 0 }) {
   const { t } = useLang();
   const layers = toppings
     .map((id) => toppingById[id])
@@ -107,15 +50,10 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
     // ---- صوص / جبنة: طبقة واحدة بتتفرد ----
     if (SPREAD_CATEGORIES.includes(tp.category)) {
       if (!tp.layer) return null;
-      const content = <img className="pizza__layer-img" src={tp.layer} alt="" draggable={false} decoding="async" />;
+      const content = (
+        <img className="pizza__layer-img" {...responsive(tp.layer, LAYER_SIZES)} alt="" draggable={false} decoding="async" />
+      );
       const className = `pizza__layer pizza__layer--spread pizza__layer--${tp.category}`;
-      if (still) {
-        return (
-          <div key={key} className={className} style={{ zIndex: tp.zIndex }}>
-            {content}
-          </div>
-        );
-      }
       return (
         <motion.div
           key={key}
@@ -147,15 +85,8 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
       const inner = isSprinkle ? (
         <span className="pizza__speck-dot" style={{ backgroundColor: tp.color }} />
       ) : (
-        <img src={tp.piece} alt="" draggable={false} decoding="async" />
+        <img src={tp.piece} width="256" height="256" alt="" draggable={false} decoding="async" />
       );
-      if (still) {
-        return (
-          <span key={i} className={pieceClass} style={{ ...placeStyle(p), rotate: `${p.rot}deg` }}>
-            {inner}
-          </span>
-        );
-      }
       return (
         <motion.span
           key={i}
@@ -176,13 +107,6 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
     };
 
     const className = `pizza__layer pizza__layer--pieces pizza__layer--${tp.id}`;
-    if (still) {
-      return (
-        <div key={key} className={className} style={{ zIndex: tp.zIndex }}>
-          {pts.map(renderPiece)}
-        </div>
-      );
-    }
     return (
       <motion.div
         key={key}
@@ -204,23 +128,21 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
 
   return (
     <div
-      className={`pizza ${baked ? "pizza--baked" : ""} ${interactive ? "pizza--interactive" : ""} ${still ? "pizza--still" : ""}`}
-      role={still ? undefined : "img"}
-      aria-label={still ? undefined : t("builder.pizzaLabel")}
+      className={`pizza ${baked ? "pizza--baked" : ""} ${interactive ? "pizza--interactive" : ""}`}
+      role="img"
+      aria-label={t("builder.pizzaLabel")}
     >
       <img
         className="pizza__dough"
-        src={baked ? DOUGH_BAKED : DOUGH_RAW}
+        {...responsive(baked ? DOUGH_BAKED : DOUGH_RAW, DOUGH_SIZES)}
+        width="600"
+        height="600"
         alt=""
         draggable={false}
-        decoding="async"
-        loading={still ? "lazy" : undefined}
+        // العجينة النية = أكبر صورة في أول شاشة (LCP) — index.html بيعملها preload كمان
+        fetchPriority={baked ? "auto" : "high"}
       />
-      {still ? (
-        layers.map(renderTopping)
-      ) : (
-        <AnimatePresence custom={generation}>{layers.map(renderTopping)}</AnimatePresence>
-      )}
+      <AnimatePresence custom={generation}>{layers.map(renderTopping)}</AnimatePresence>
     </div>
   );
 }

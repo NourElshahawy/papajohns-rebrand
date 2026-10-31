@@ -18,10 +18,16 @@
   max-height: 92%;
 }
 
+/* تابلت (761–1060px): مفيش مكان جنب الفوطة — التذكرة بتنزل تحتها بدل ما تغطي الخريطة (REVIEW A2).
+   أصغر من كده = bottom sheet (BranchTicket sheet). */
 @media (max-width: 1060px) {
   .branches-map__stage > .branch-ticket {
+    position: relative;
+    top: auto;
     left: auto;
-    right: 2%;
+    width: min(100%, 440px);
+    max-height: none;
+    margin: var(--sp-6) auto 0;
   }
 }
 

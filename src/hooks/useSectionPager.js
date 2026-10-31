@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { currentPage, getPages, goToPage, isPaging, pageBottoms, pageTops } from "../lib/pager";
+import { currentPage, getPages, goToPage, isPaging, pageBottoms, pageFromHash, pageTops, syncHash } from "../lib/pager";
 
 /** الـpager للعجلة والكيبورد على الديسكتوب بس — اللمس scroll عادي */
 const DESKTOP = "(min-width: 960px) and (pointer: fine)";
@@ -105,11 +105,28 @@ export function useSectionPager() {
       if (!isPaging()) goToPage(target);
     };
 
+    // العنوان (كل الأجهزة): القسم الظاهر → replaceState؛ back/forward → نروح للقسم اللي في الـhash
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => !isPaging() && syncHash());
+    };
+    const onPop = () => goToPage(pageFromHash());
+    // فتح الصفحة على #menu مثلًا: المتصفح بيعمل jump، وإحنا بنتأكد إنه على أول القسم بالظبط
+    const initial = pageFromHash();
+    const first = initial ? requestAnimationFrame(() => goToPage(initial)) : 0;
+
     window.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("popstate", onPop);
     return () => {
+      cancelAnimationFrame(raf);
+      cancelAnimationFrame(first);
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("popstate", onPop);
     };
   }, []);
 }

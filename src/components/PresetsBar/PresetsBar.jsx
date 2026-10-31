@@ -2,7 +2,6 @@ import { useLang } from "../../i18n/LangContext";
 import { pizzas } from "../../data/pizzas";
 import { toppingById } from "../../data/toppings";
 import { useHorizontalScroller } from "../../hooks/useHorizontalScroller";
-import Pizza from "../Pizza/Pizza";
 import ScrollArrows from "../ScrollArrows/ScrollArrows";
 import "./PresetsBar.css";
 
@@ -18,7 +17,10 @@ const presets = pizzas.filter(
     p.ingredients.every((id) => toppingById[id]?.available !== false),
 );
 
-/** شريط "وصفات جاهزة" تحت العجينة — كل thumbnail هو Pizza صغيرة من مكونات الوصفة. */
+/**
+ * شريط "وصفات جاهزة" تحت العجينة. الـthumbnails صور جاهزة 96px (public/presets/<id>.webp) بترسمها
+ * scripts/optimize-images.mjs بنفس أماكن القطع — مش Pizza components (كانت بتنزّل ~15MB صور طبقات).
+ */
 export default function PresetsBar({ activeId, onSelect }) {
   const { t, lang } = useLang();
   // العجلة الرأسية بتحرك الشريط هنا (جوه الـbuilder) — في الأقسام التانية العجلة للـpager
@@ -45,9 +47,15 @@ export default function PresetsBar({ activeId, onSelect }) {
                 onClick={() => onSelect(p.id)}
                 draggable={false}
               >
-                <span className="presets-bar__thumb">
-                  <Pizza toppings={p.ingredients} baked still />
-                </span>
+                <img
+                  className="presets-bar__thumb"
+                  src={`/presets/${p.id}.webp`}
+                  alt=""
+                  width="96"
+                  height="96"
+                  decoding="async"
+                  draggable={false}
+                />
                 <span className="presets-bar__name">{p.name[lang]}</span>
               </button>
             </li>

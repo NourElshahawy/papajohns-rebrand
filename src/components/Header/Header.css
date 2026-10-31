@@ -90,7 +90,7 @@
   display: inline-flex;
   align-items: center;
   border-radius: var(--radius-pill);
-  background: var(--wa-green);
+  background: var(--wa-green-strong);
   color: var(--pj-white);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
@@ -105,7 +105,7 @@
 
 .header__phone a:hover,
 .header__phone a:focus-visible {
-  background: var(--wa-green-dark);
+  background: var(--wa-green-deep);
 }
 
 .header__phone-wa {

@@ -158,9 +158,9 @@
   min-width: 0;
 }
 
-/* طالع ~24px لفوق عشان الزرار مايلمسش آخر الشاشة على 1366×768 */
+/* طالع لفوق عشان الزرار مايلمسش آخر الشاشة ولا سهم "انزل" على 1366×768 (REVIEW A3) */
 .scene__intro {
-  margin-top: calc(-1 * var(--sp-6));
+  margin-top: calc(-1 * var(--sp-8));
   text-align: center;
 }
 
@@ -186,13 +186,13 @@
 /* ---------- سهم "انزل" ---------- */
 .scene__scroll-hint {
   position: absolute;
-  bottom: var(--sp-3);
-  inset-inline-start: calc(50% - 18px);
+  bottom: var(--sp-1);
+  inset-inline-start: calc(50% - 16px);
   z-index: 6;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--glass-strong);
   box-shadow: var(--shadow-sm);
@@ -239,7 +239,8 @@
 @media (max-width: 960px) {
   .scene {
     --sheet-bar: 64px;
-    --dough: min(54vw, 260px, calc(100dvh - var(--header-h) - var(--sheet-bar) - 320px));
+    /* أرضية 180px: على شاشة قصيرة (موبايل بالعرض) الحساب كان بيطلع سالب والعجينة بتختفي (REVIEW A1) */
+    --dough: max(180px, min(54vw, 260px, calc(100dvh - var(--header-h) - var(--sheet-bar) - 320px)));
     --idle-scale: 1.148; /* 62vw / 54vw */
     --idle-pad: calc(var(--dough) * 0.074); /* (idle-scale - 1) / 2 */
     /* الغطا المفتوح يبدأ عند أول العجينة بالظبط، والعلبة تكمّل لتحت */
@@ -348,5 +349,76 @@
   .scene {
     --idle-scale: 1.077;
     --idle-pad: calc(var(--dough) * 0.039);
+  }
+}
+
+/* ---------- موبايل بالعرض: عمودين (REVIEW A1) ----------
+ * الارتفاع (~390px) مايكفيش عمود واحد: العجينة + الوصفات في عمود، والمكونات في عمود، وشريط الإيصال تحت.
+ * idle: العجينة جنب العنوان والزرار.
+ */
+@media (orientation: landscape) and (max-height: 500px) {
+  .scene {
+    --dough: max(180px, min(240px, calc(100dvh - var(--header-h) - var(--sheet-bar) - 110px)));
+    --idle-scale: 1;
+    --idle-pad: 0px;
+    --done-shift: 0px;
+    --done-final: 0px;
+  }
+
+  .scene__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--sp-4);
+    padding: calc(var(--header-h) + var(--sp-2)) var(--sp-4) calc(var(--sheet-bar) + var(--sp-2));
+  }
+
+  .scene__stage {
+    order: 1;
+    margin-block: 0;
+  }
+
+  .scene__side--start {
+    order: 2;
+    align-self: center;
+  }
+
+  .scene__slot {
+    padding-top: var(--sp-1);
+  }
+
+  /* idle / الخَبز / العلبة: مفيش بانل — المسرح بياخد العرض كله */
+  .scene--idle .scene__layout,
+  .scene--baking .scene__layout,
+  .scene--done .scene__layout {
+    grid-template-columns: minmax(0, 1fr);
+    padding-bottom: var(--sp-4);
+  }
+
+  .scene--baking .scene__layout,
+  .scene--done .scene__layout {
+    padding-bottom: calc(var(--sheet-bar) + var(--sp-2));
+  }
+
+  .scene--idle .scene__stage {
+    grid-template-columns: auto auto;
+    grid-template-rows: auto;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-8);
+  }
+
+  .scene--idle .scene__slot {
+    padding-top: 0;
+  }
+
+  .scene--done .scene__spot-area {
+    place-items: center;
+    min-height: 0;
+  }
+
+  .scene__timer {
+    position: absolute;
+    inset: 0;
   }
 }

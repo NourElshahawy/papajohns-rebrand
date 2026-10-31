@@ -36,7 +36,7 @@ export default function BakingTimer({ seconds, onDone }) {
       onAnimationComplete={() => ding && onDone?.()}
     >
       <div className={`baking-timer__body ${ding ? "" : "is-ticking"}`}>
-        <img className="baking-timer__photo" src="/ui/timer.png" alt="" draggable={false} />
+        <img className="baking-timer__photo" src="/ui/timer.webp" width="400" height="400" alt="" draggable={false} />
         <span className="baking-timer__cover" aria-hidden />
         <motion.span
           className="baking-timer__pointer"

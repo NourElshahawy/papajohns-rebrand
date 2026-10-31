@@ -11,7 +11,7 @@ import OrderCard from "../OrderCard/OrderCard";
 import BakingTimer from "../BakingTimer/BakingTimer";
 import FlourDust from "../FlourDust/FlourDust";
 import CursorFollower from "../CursorFollower/CursorFollower";
-import { goToPage } from "../../lib/pager";
+import { goToSection } from "../../lib/pager";
 import "./Scene.css";
 
 const BAKE_SECONDS = 4;
@@ -57,6 +57,9 @@ export default function Scene() {
   const [round, setRound] = useState(0);
   const [dragPoint, setDragPoint] = useState(null); // نقطة بداية السحب، null = مفيش سحب
   const [scrolled, setScrolled] = useState(false);
+  // اتجاه الرحلة (المضرب/العلبة) واتجاه المشهد بيتجمّدوا من لحظة الطلب لحد "اطلب تاني":
+  // تغيير اللغة وسط الخَبز مايقلبش الحركة (REVIEW B1). null = تبع اللغة الحالية
+  const [frozenDir, setFrozenDir] = useState(null);
 
   // سهم "انزل" بيختفي بعد أول scroll
   useEffect(() => {
@@ -67,7 +70,7 @@ export default function Scene() {
   }, [scrolled]);
 
   // الـstart يمين في العربي (+x) وشمال في الإنجليزي (-x)
-  const startSign = isRtl ? 1 : -1;
+  const startSign = (frozenDir ?? (isRtl ? "rtl" : "ltr")) === "rtl" ? 1 : -1;
   const startOff = `${startSign * 110}vw`;
   const endOff = `${-startSign * 110}vw`;
 
@@ -77,6 +80,8 @@ export default function Scene() {
   const peelX = bakeStep === "peelIn" || bakeStep === "return" ? 0 : startOff;
 
   const placeOrder = () => {
+    if (!canOrder) return;
+    setFrozenDir(isRtl ? "rtl" : "ltr");
     setBakeStep("peelIn");
     order.placeOrder();
   };
@@ -90,6 +95,7 @@ export default function Scene() {
 
   const reset = () => {
     setRound((r) => r + 1);
+    setFrozenDir(null);
     order.reset();
   };
 
@@ -107,6 +113,7 @@ export default function Scene() {
       <section
         id="builder"
         data-page
+        dir={frozenDir ?? undefined}
         className={`scene scene--${phase} ${dragPoint ? "is-dragging" : ""}`}
         aria-label={t("nav.build")}
       >
@@ -267,6 +274,8 @@ export default function Scene() {
                     totals={totals}
                     orderId={state.orderId}
                     canOrder={canOrder}
+                    presetBusy={order.presetBusy}
+                    onFinishPreset={order.finishPreset}
                     onSize={order.setSize}
                     onCrust={order.setCrust}
                     onRemove={order.removeTopping}
@@ -286,10 +295,7 @@ export default function Scene() {
             href="#offers"
             className="scene__scroll-hint"
             aria-label={t("builder.scrollHint")}
-            onClick={(e) => {
-              e.preventDefault();
-              goToPage(1);
-            }}
+            onClick={(e) => goToSection(e, "offers")}
           >
             <span aria-hidden>↓</span>
           </a>

@@ -19,10 +19,6 @@
   pointer-events: none;
 }
 
-.pizza--still .pizza__dough {
-  filter: drop-shadow(0 3px 4px var(--scene-shadow));
-}
-
 .pizza__layer {
   position: absolute;
   inset: 0;

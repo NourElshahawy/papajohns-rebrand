@@ -1,6 +1,15 @@
 /** النصوص الثابتة — عربي + إنجليزي. المفاتيح بالإنجليزي، القيم بالاتنين. */
 export const strings = {
   brand: { ar: "بابا جونز مصر", en: "Papa John's Egypt" },
+
+  /** <title> و<meta description> — بيتبدّلوا مع اللغة (LangContext) */
+  meta: {
+    title: { ar: "بابا جونز مصر — اعمل بيتزاك بنفسك", en: "Papa John's Egypt — Build your own pizza" },
+    description: {
+      ar: "مكونات أفضل. بيتزا أفضل. ابني بيتزاك على ذوقك واطلبها.",
+      en: "Better ingredients. Better pizza. Build your pizza your way and order it.",
+    },
+  },
   tagline: { ar: "مكونات أفضل. بيتزا أفضل.", en: "Better Ingredients. Better Pizza." },
 
   nav: {
@@ -86,6 +95,20 @@ export const strings = {
     orderAgain: { ar: "اطلب تاني", en: "Order again" },
     remove: { ar: "شيل", en: "Remove" },
     startOver: { ar: "ابدأ من جديد", en: "Start over" },
+    presetBusy: { ar: "لحظة… الوصفة بتتحط", en: "One sec… adding the recipe" },
+    // الطلب على الموقع تجريبي — الطلب الحقيقي بالتليفون أو واتساب (REVIEW J1)
+    demoOrder: { ar: "طلب تجريبي —", en: "Demo order —" },
+    realOrderTitle: { ar: "عشان تطلبها فعلًا", en: "To actually order it" },
+    callToOrder: { ar: "اتصل {n}", en: "Call {n}" },
+    whatsappOrder: { ar: "ابعت الطلب واتساب", en: "Send the order on WhatsApp" },
+    waMessage: {
+      intro: { ar: "عايز أطلب البيتزا دي من موقع بابا جونز:", en: "I'd like to order this pizza from the Papa John's site:" },
+      pizza: { ar: "البيتزا", en: "Pizza" },
+      size: { ar: "المقاس", en: "Size" },
+      crust: { ar: "العجينة", en: "Crust" },
+      toppings: { ar: "المكونات", en: "Toppings" },
+      total: { ar: "الإجمالي", en: "Total" },
+    },
     orderType: { ar: "الطلب", en: "Order" },
     date: { ar: "التاريخ", en: "Date" },
     stampBaking: { ar: "في الفرن", en: "In the oven" },

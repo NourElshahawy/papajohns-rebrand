@@ -1,16 +1,16 @@
 /**
  * مكونات الـbuilder — مستخرجة من المنيو الحقيقي.
- * الصور في public/toppings (شوف public/ASSETS.md):
- *   chip  → صورة الطبق في البانل (كل المكونات)
- *   layer → طبقة كاملة للصوص والجبنة
- *   available: false → مخفي من البانل والوصفات (buffalo لحد ما تيجي buffalo-layer.png)
- *   piece → قطعة واحدة بتتكرر على البيتزا (null = مفيش صورة → رشّة نقط بلون topping.color)
+ * الصور في public/toppings — WebP بيتعمل من assets-src/ بـscripts/optimize-images.mjs:
+ *   chip  → صورة الطبق في البانل (256px)
+ *   layer → طبقة كاملة للصوص والجبنة — base path: <layer>-600.webp / <layer>-1200.webp (lib/img.js responsive)
+ *   piece → قطعة واحدة بتتكرر على البيتزا (256px؛ null = مفيش صورة → رشّة نقط بلون topping.color)
+ *   available: false → مخفي من البانل والوصفات
  *
  * category:  sauce | cheese | meat | chicken | veg
  * zIndex:    عجينة 10 < صوص 20 < جبنة 25 < باقي المكونات 30+
  * pieces:    عدد القطع اللي بتتوزع على البيتزا (للمكونات اللي بتتحط قطع)
  * exclusive: الفئة دي اختيار واحد بس (صوص واحد)
- * extraPrice: سعر التوبينج الإضافي — مؤقت 25 ج.م لحد ما العميل يأكد
+ * EXTRA_TOPPING_PRICE: سعر التوبينج الإضافي (25 ج.م — اتأكد في مراجعة REVIEW.md J2)
  */
 
 export const EXTRA_TOPPING_PRICE = 25;
@@ -22,9 +22,9 @@ const t = (id, ar, en, category, extra = {}) => ({
   id,
   name: { ar, en },
   category,
-  chip: `/toppings/${id}-chip.png`,
-  layer: SPREAD_CATEGORIES.includes(category) ? `/toppings/${id}-layer.png` : null,
-  piece: SPREAD_CATEGORIES.includes(category) ? null : `/toppings/${id}-piece.png`,
+  chip: `/toppings/${id}-chip.webp`,
+  layer: SPREAD_CATEGORIES.includes(category) ? `/toppings/${id}-layer` : null,
+  piece: SPREAD_CATEGORIES.includes(category) ? null : `/toppings/${id}-piece.webp`,
   pieces: 1,
   color: "#ccc",
   ...extra,
@@ -36,7 +36,7 @@ export const toppings = [
   t("ranch", "رانش", "Ranch", "sauce", { zIndex: 20, color: "#f3ead8", exclusive: true, free: true }),
   t("bbq", "باربكيو", "BBQ Sauce", "sauce", { zIndex: 20, color: "#5a2b17", exclusive: true, free: true }),
   t("cream", "كريمة", "Cream Sauce", "sauce", { zIndex: 20, color: "#f7f1e3", exclusive: true, free: true }),
-  t("buffalo", "بافلو", "Buffalo Sauce", "sauce", { zIndex: 20, color: "#d8521f", exclusive: true, free: true, layer: null, available: false }),
+  t("buffalo", "بافلو", "Buffalo Sauce", "sauce", { zIndex: 20, color: "#d8521f", exclusive: true, free: true }),
 
   // --- الجبنة ---
   t("mozzarella", "موزاريلا", "Mozzarella", "cheese", { zIndex: 25, color: "#fbe9b2", free: true }),

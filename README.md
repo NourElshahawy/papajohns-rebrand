@@ -4,97 +4,114 @@ React 19 + Vite 8 + Framer Motion. صفحة واحدة. عربي RTL افترا�
 
 ```bash
 npm install
-npm run dev      # http://localhost:5173
+npm run dev            # http://localhost:5173
 npm run build
 npx oxlint src
+npm run images         # يبني صور public/ من assets-src/ (sharp)
+npm run test:pricing   # assertions الأسعار وحالة الطلب
 ```
 
 ## الصفحة
 صفحة واحدة: **المشهد** (الـhero = الـbuilder) ثابت (`position: sticky`) بارتفاع الشاشة، وكل قسم بعده
-"صفحة" بتطلع فوقه (حواف مدورة + ظل لفوق). الهيدر ثابت فوق الكل وبياخد خلفية زجاج بعد أول scroll.
+"صفحة" (`StackPage`) بتطلع فوقه (حواف مدورة + ظل لفوق). الهيدر ثابت فوق الكل وبياخد خلفية زجاج بعد أول scroll.
 
 | الصفحة | الـid | ملاحظات |
 |---|---|---|
-| المشهد (Scene) | `#builder` | الرجوع ليه (اللوجو / "اعمل بيتزاك") = `scrollTo(0)` — شوف `src/lib/scrollToSection.js` |
-| العروض | `#offers` | 7 كروت حمرا بالاسم |
-| المنيو | `#menu` | تابات + بيانات تجريبية من `src/data/menu.js` |
-| الجودة | `#quality` | صورة + 3 سطور (من مبادئ الموقع الرسمي) |
-| الفروع + الفوتر | `#branches` | الفوتر جوه آخر صفحة — مش snap stop لوحده |
+| المشهد (Scene) | `#builder` | الـbuilder كله (المراحل تحت) |
+| العروض | `#offers` | شريط أفقي بالبوسترات + Lightbox بالطول كله |
+| المنيو | `#menu` | تابات + كروت حقيقية (صور وأسعار الموقع الرسمي) في شريط أفقي |
+| الجودة | `#quality` | صورة + 3 سطور |
+| الفروع + الفوتر | `#branches` | "خريطة الفوطة" + تذكرة بعناوين الفروع؛ الفوتر جوه آخر صفحة |
 
-### الـscroll
-- كل صفحة `min-height: 100dvh` و`scroll-snap-align: start`. نقطة الـsnap بتاعة المشهد على عنصر مش sticky
-  (`.scene-snap`) — لو على المشهد نفسه، وهو لازق فوق، هيبقى دايمًا "أقرب snap" والصفحة تتحبس.
-- ديسكتوب: `scroll-snap-type: y mandatory` (الكيبورد/السكرول بار) + `useSectionWheel` (كل خطوة عجلة = صفحة؛
-  صفحة أطول من الشاشة بتتسكرول عادي جواها). موبايل (<960px): من غير snap.
-- السكرول بار مخفي؛ سهم "↓" في أسفل المشهد لحد أول scroll.
+### التنقل بين الأقسام (`lib/pager.js` + `hooks/useSectionPager.js`)
+- **من غير CSS scroll-snap.** كل `[data-page]` محطة؛ الأنيميشن بإيدينا (rAF، ease-in-out-cubic، 750ms).
+- ديسكتوب (`min-width: 960px` + ماوس): خطوة عجلة (|Σ deltaY| > 40) أو ↑ ↓ PgUp PgDn Space Home End = صفحة.
+  مابيتدخلش وقت السحب، ولا فوق حاجة لسه بتعمل scroll (قائمة الإيصال)، ولا وهو فيه dialog مفتوح، ولا جوه صفحة أطول من الشاشة.
+- اللمس: scroll عادي. reduced-motion: نطّ من غير أنيميشن.
+- **العنوان:** لينك قسم = `pushState(#id)` (back/forward بيتنقلوا بين الأقسام)، الـscroll = `replaceState` للقسم الظاهر،
+  وفتح الصفحة على `#menu` بيوصل لأول القسم بالظبط.
 
-### مراحل الـbuilder (`usePizzaOrder`)
+### مراحل الـbuilder (`hooks/usePizzaOrder.js`)
 `idle → building → baking → done → (RESET) building`
-- **idle**: العجينة مع سبوت لايت ودقيق طاير، العنوان و"ابدأ طلبك".
-- **building**: بانل المكونات (اسحب على العجينة أو اضغط)، إيصال الطلب، شريط "وصفات جاهزة" (أسهم + سحب + عجلة + كيبورد).
-  المقاس بيكبّر/يصغّر البيتزا (0.82 / 1 / 1.16). "ابدأ من جديد" = `CLEAR_TOPPINGS`.
-- **baking**: المضرب الخشب ياخد البيتزا للفرن → تايمر المطبخ (صورة حقيقية + مؤشر بيلف) → ترجع مستوية.
-- **done**: العلبة، الغطا يتقفل، ستيكر "في الطريق"، ختم على الإيصال.
-- البيتزا فاضية = 0 ج.م؛ سعر الأساس بيظهر من أول صوص. مكونات الوصفة الجاهزة داخلة في سعرها.
-- `generation` في الـstate بيزيد مع كل تفضية (ابدأ من جديد / وصفة / اطلب تاني)؛ الطبقات والبنود ليها key بيه،
-  فالقديم بيخرج بأنيميشن والجديد بيتعمل mount نضيف.
+- **building**: بانل المكونات (سحب بالماوس / ضغطة)، الإيصال، شريط "وصفات جاهزة". المقاس بيكبّر/يصغّر البيتزا (0.82 / 1 / 1.16).
+  الوصفة بتنزل مكوّن مكوّن (`presetPending` + `PRESET_STEP`)؛ طول ما هي بتنزل الطلب والمقاس والعجينة متقفلين،
+  وضغطة "اطلب" بتخلّصها على طول (`PRESET_FINISH`).
+- **baking**: المضرب ياخد البيتزا للفرن → تايمر المطبخ → ترجع مستوية. اتجاه الحركة واتجاه المشهد بيتجمّدوا من لحظة الطلب
+  لحد "اطلب تاني" (تغيير اللغة وسط الخَبز مايقلبش الحركة).
+- **done**: العلبة + "في الطريق". **الطلب على الموقع تجريبي**: الإيصال بيقول "طلب تجريبي —"، وفيه "عشان تطلبها فعلًا":
+  اتصل 19277 أو "ابعت الطلب واتساب" برسالة جاهزة (البيتزا، المقاس، العجينة، المكونات، الإجمالي، لينك الصفحة).
+- **الأسعار** (`computeTotals`، كلها derived):
+  - من غير صوص: مفيش أي سعر (لا أساس ولا إضافات) والطلب مقفول.
+  - الأساس = سعر البيتزا (tier × عجينة × مقاس من `priceTiers.js`). مكوناتها داخلة في سعرها؛ الصوص والموزاريلا مجانًا دايمًا.
+  - 3 تشيز 2X (الأساس الافتراضي) بتيجي بتوبينجين مجانًا؛ غير كده 25 ج.م لكل مكوّن برّه مكونات الأساس.
+  - لو المكونات بقت بالظبط بيتزا حقيقية الأساس بيتحول لها (مارجريتا + بيبروني = بيبروني 251).
+- `generation` بيزيد مع كل تفضية (ابدأ من جديد / وصفة / اطلب تاني)؛ الطبقات والبنود ليها key بيه.
 
-### الكيرسر (ماوس بس، جوه المشهد بس)
-جوانتي الشيف: `--cursor-point` (افتراضي) و`--cursor-open` (فوق أي حاجة تفاعلية) في `tokens.css`،
-و"grab" وقت السحب = `CursorFollower` (الكيرسر الأصلي بيستخبى).
+### Accessibility
+- حلقة فوكس خضرا 3px على كل عنصر تفاعلي (`:focus-visible` في `base.css`، اللون `--focus-ring`).
+- `hooks/useFocusTrap.js`: الـLightbox وتذكرة الفروع ومنيو الموبايل — Tab بيلف جوّاه، Esc بيقفل، الفوكس بيرجع للي فتحه.
+  الـLightbox وشيت الفروع على الموبايل بيقفلوا الـscroll (`html[data-scroll-locked]`).
+- الكيرسر (ماوس بس، جوه المشهد): جوانتي الشيف `--cursor-point` / `--cursor-open`، و"grab" وقت السحب = `CursorFollower`.
 
 ## التنظيم
 ```
 src/
-  App.jsx                 الصفحة كلها (LangProvider + MotionConfig reducedMotion="user" + useSectionWheel)
-  routes.js               sectionLinks (anchors) + menuCategories (تابات المنيو)
-  lib/scrollToSection.js  الرجوع للمشهد الـsticky
+  App.jsx                   الصفحة كلها (LangProvider + MotionConfig reducedMotion="user" + useSectionPager)
+  routes.js                 sectionLinks (anchors) + menuCategories
+  lib/
+    pager.js                التنقل بين الصفحات + مزامنة العنوان
+    piecePositions.js       أماكن القطع على البيتزا — مشترك مع scripts/optimize-images.mjs
+    img.js                  responsive() → src/srcSet/sizes للصور اللي ليها نسختين (600/1200)
   hooks/
-    usePizzaOrder.js      reducer الـbuilder + computeTotals()
-    useSectionWheel.js    خطوة عجلة = صفحة (ديسكتوب)
+    usePizzaOrder.js        reducer الـbuilder + computeTotals()
+    useSectionPager.js      العجلة/الكيبورد/الـhash
+    useHorizontalScroller.js  الشرايط الأفقية (أسهم + فيد + سحب + كيبورد، RTL)
+    useFocusTrap.js
   data/
     pizzas.js crusts.js priceTiers.js   المنيو والأسعار الحقيقية
-    toppings.js                          المكونات + مسارات الصور (chip / layer / piece) + available
-    menu.js        ⚠️ بيانات تجريبية للمنيو (غير البيتزا) — لازم تتبدّل
-    offers.js      أسماء العروض (من غير أسعار)
-    branches.js    ⚠️ قائمة محافظات مؤقتة
-    contact.js     الخط الساخن 19277، واتساب، السوشيال، اللوجو لكل لغة
-  i18n/            strings.js (كل نصوص الـUI) + LangContext (t()، lang، toggle)
-  styles/          tokens.css (كل الألوان/الخطوط/المسافات/الكيرسر) + base.css (الخلفية الثابتة، الـsnap)
+    toppings.js             المكونات + الصور (chip / layer / piece) + available
+    menu.js                 المنيو غير البيتزا — أصناف وأسعار حقيقية (remote = مصدر الصورة الأصلي)
+    offers.js               العروض + البوسترات
+    branches.js             المناطق والفروع بالعناوين + mapsUrl
+    contact.js              الخط الساخن 19277، واتساب، السوشيال، اللوجو لكل لغة
+  i18n/                     strings.js (كل النصوص + meta title/description) + LangContext
+  styles/                   tokens.css (الألوان/الخطوط/المسافات/الكيرسر/الفوكس) + base.css
   components/<Name>/<Name>.jsx + <Name>.css
-    Header LangToggle Scene Pizza ToppingsPanel ToppingChip PresetsBar OrderCard AnimatedNumber
-    BakingTimer Peel PizzaBox FlourDust CursorFollower StackPage SectionHeading
-    Offers MenuSection Quality Branches Footer
+    Header LangToggle Scene Pizza ToppingsPanel ToppingChip PresetsBar OrderCard AnimatedNumber BakingTimer
+    Peel PizzaBox FlourDust CursorFollower StackPage SectionHeading ScrollArrows Lightbox
+    Offers MenuSection Quality Branches BranchesMap BranchTicket Footer
+scripts/
+  optimize-images.mjs       assets-src/ → public/ (WebP/JPG، thumbnails الوصفات، الأيقونات، og-image، robots، sitemap)
+  fetch-menu-images.mjs     بينزل صور المنيو الأصلية من الموقع الرسمي لـassets-src/menu/
+  pricing-assertions.mjs    npm run test:pricing
 ```
 
 ### قواعد
 - كل component في فولدر باسمه، CSS عادي، الكلاسات BEM بادئتها اسم الـcomponent.
-- الألوان والمسافات من `tokens.css` بس — مفيش لون hardcoded في CSS الكومبوننتس
-  (الاستثناء الوحيد: الألوان جوه data-URI الكيرسر، ودي في `tokens.css` نفسه).
-- كل النصوص من `strings.js` عن طريق `t()`. خصائص CSS منطقية (`inset-inline-start`…) عشان LTR يشتغل لوحده.
-  الاستثناءات المقصودة: إحداثيات الماوس (`CursorFollower`) وإحداثيات صورة التايمر — فيزيائية.
-- الحركة على `transform`/`opacity` بس، و`prefers-reduced-motion` محترم (MotionConfig + base.css).
+- الألوان والمسافات من `tokens.css` بس (الاستثناء: الألوان جوه data-URI الكيرسر، ودي في `tokens.css` نفسه).
+- كل النصوص من `strings.js` عن طريق `t()`. خصائص CSS منطقية؛ الفيزيائية المقصودة: الخريطة، التايمر، CursorFollower.
+- الحركة على `transform`/`opacity` بس، و`prefers-reduced-motion` محترم.
+- الـbundle مافيهوش dependencies جديدة؛ `sharp` devDependency للسكريبتات بس.
 
-## الصور (`public/` — شوف `public/ASSETS.md`)
-| الملف | بيستخدم في |
-|---|---|
-| `bg/table.jpg` | خلفية الصفحة كلها (fixed، `cover` من فوق). `--header-h` محسوب يطابق الشريط السادة (~95px من 941). |
-| `Logo/papalogo-ar.png`, `Logo/papalogo.png` | اللوجو (أبيض على شفاف) — نسخة لكل لغة (`data/contact.js`). بيتحط على بادج أحمر: الهيدر، الإيصال، غطا العلبة؛ وفي الفوتر الغامق. |
-| `pizza/dough-raw.png` | العجينة في idle/building. |
-| `pizza/dough-baked.png` | بعد الفرن + thumbnails الوصفات الجاهزة + صورة قسم الجودة. |
-| `toppings/<id>-chip.png` | طبق المكوّن في البانل (`topping.chip`). |
-| `toppings/<id>-layer.png` | طبقة الصوص/الجبنة ~78% من العجينة (`topping.layer`). |
-| `toppings/<id>-piece.png` | قطعة بتتكرر `topping.pieces` مرة على حلقتين، أماكن ثابتة لكل مكوّن (`topping.piece`). |
-| `box/base-inner.png`, `box/lid-inner.png`, `box/lid-outer.png` | العلبة: القاعدة تحت البيتزا، والغطا (3D rotateX) فوقها. lid-outer نص شفاف فليه بطانة kraft. |
-| `ui/timer.png` | تايمر المطبخ (خلفية بيضا → `clip-path: circle`). المؤشر والمقبض المطبوعين متغطيين بدايرة بلون الميناء (`--timer-dial`) والمؤشر المتحرك CSS. |
+## الصور
+**الأصول** (PNG/JPG كبيرة) في `assets-src/` — برّه الـbuild ومش في git (`.gitignore`). **الموقع** بيستخدم اللي في
+`public/` واللي بيطلّعه `npm run images`:
 
-الـ`<id>` = نفس الـid في `src/data/toppings.js`. مضرب البيتزا (Peel) CSS بس — مالوش صورة.
-
-### مخفي لحد ما الصور تيجي
-| إيه | ليه | يرجع إزاي |
+| المكان | النسخ | بيستخدم في |
 |---|---|---|
-| صوص **buffalo** (`available: false` في `toppings.js`) | `buffalo-layer.png` مش موجودة (الأصلي بايظ) | حط `public/toppings/buffalo-layer.png` وشيل `available: false` و`layer: null` |
-| وصفة **بيكون آند سبايسي بافلو تشيكن بوبرز** | فيها buffalo | بترجع لوحدها لما buffalo يرجع |
-| وصفة **تشيز برجر** (`available: false` في `pizzas.js`) | صوصها الحقيقي برجر صوص ومالوش صورة طبقة | حط `burgerSauce-layer.png`، ضيف `burgerSauce` في `toppings.js` ومكونات الوصفة، وشيل `available: false` |
+| `pizza/*`, `box/*`, `toppings/*-layer` | WebP 1200 + 600 (`-1200.webp`, `-600.webp`) | العجينة، طبقات الصوص/الجبنة، العلبة — `srcset` |
+| `toppings/*-piece`, `toppings/*-chip` | WebP 256 | القطع على البيتزا، أطباق البانل |
+| `bg/*` | JPG q80 1920 + 1280 (`-1920.jpg`, `-1280.jpg`) | خلفية الرخامة (1920 للشاشات الكبيرة/الـ2x) |
+| `menu/**`, `offers/*` | WebP 800 (q72) | كروت المنيو، بوسترات العروض |
+| `hand/*` | WebP 900 | (لسه مش مستخدمة) |
+| `ui/timer` | WebP 400 | تايمر المطبخ |
+| `Logo/*` | WebP 420 | اللوجو (أبيض على شفاف) — على بادج أحمر |
+| `presets/<id>.webp` | 96px | thumbnails الوصفات — بتترسم مرة واحدة بنفس أماكن القطع (`lib/piecePositions.js`) |
 
-`thyme` مالوش صورة piece ولا layer → بيترسم رشّة نقط صغيرة بلونه (`topping.color`).
+وكمان: `favicon.ico` / `favicon.svg` / `apple-touch-icon.png` / `icon-192/512(-maskable).png` / `site.webmanifest`
+(اللوجو على بادج أحمر)، `og/og-image.jpg` (1200×630)، `robots.txt`، `sitemap.xml`.
+
+الدومين (canonical / og:image / sitemap) في `.env` → `VITE_SITE_URL`.
+
+الـ`<id>` = نفس الـid في `src/data/toppings.js`. مضرب البيتزا (Peel) CSS بس. `thyme` مالوش صورة → رشّة نقط بلونه.
+وصفة **تشيز برجر** مخفية (`available: false` في `pizzas.js`) لحد ما صورة طبقة برجر صوص تيجي.

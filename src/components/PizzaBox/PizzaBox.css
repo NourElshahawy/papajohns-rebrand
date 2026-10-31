@@ -50,7 +50,7 @@
   filter: drop-shadow(0 14px 22px var(--scene-shadow-strong));
 }
 
-/* lid-outer.png نص شفاف (alpha < 255) — من غير بطانة البيتزا بتبان من ورا الغطا */
+/* lid-outer نص شفاف (alpha < 255) — من غير بطانة البيتزا بتبان من ورا الغطا */
 .pizza-box__face--outer::before {
   content: "";
   position: absolute;

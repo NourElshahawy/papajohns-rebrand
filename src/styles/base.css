@@ -41,8 +41,14 @@ body::before {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url("/bg/table.jpg") center top / cover no-repeat;
+  background: url("/bg/table-1280.jpg") center top / cover no-repeat;
   pointer-events: none;
+}
+
+@media (min-width: 1281px), (min-width: 700px) and (min-resolution: 2dppx) {
+  body::before {
+    background-image: url("/bg/table-1920.jpg");
+  }
 }
 
 img,
@@ -125,6 +131,18 @@ ol {
 .btn[disabled] {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* فوكس الكيبورد: حلقة خضرا 3px على أي عنصر تفاعلي (REVIEW G1) */
+:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* الصفحة ماتتحركش وفيه dialog مفتوح (Lightbox / فروع المنطقة على الموبايل) */
+html[data-scroll-locked],
+html[data-scroll-locked] body {
+  overflow: hidden;
 }
 
 .visually-hidden {

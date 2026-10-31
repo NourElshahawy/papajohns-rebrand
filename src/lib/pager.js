@@ -3,6 +3,9 @@
  * الأنيميشن بإيدينا (requestAnimationFrame + ease-in-out-cubic) عشان behavior: "smooth"
  * مختلف من متصفح للتاني. useSectionPager بيستخدم ده للعجلة والكيبورد على الديسكتوب،
  * واللينكات (الهيدر/الفوتر/سهم "انزل") بتنادي goToSection / goToPage في كل الأجهزة.
+ *
+ * العنوان (REVIEW F1): لينك قسم = pushState(#id) فالـback/forward بيتنقلوا بين الأقسام،
+ * والـscroll العادي بيعمل replaceState للقسم الظاهر. المشهد = من غير hash.
  */
 
 const DURATION = 750;
@@ -40,6 +43,28 @@ export function currentPage() {
 /** فيه أنيميشن شغالة أو لسه في فترة القفل بعدها؟ */
 export const isPaging = () => performance.now() < busyUntil;
 
+/** العنوان لصفحة رقم i — بيحافظ على ?lang= */
+function urlFor(i) {
+  const id = getPages()[i]?.id;
+  const base = `${window.location.pathname}${window.location.search}`;
+  return i === 0 || !id ? base : `${base}#${id}`;
+}
+
+/** رقم الصفحة من الـhash الحالي (0 لو مفيش) */
+export function pageFromHash() {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  const i = id ? getPages().findIndex((p) => p.id === id) : 0;
+  return Math.max(i, 0);
+}
+
+/** العنوان يتبع القسم الظاهر (من غير entry جديد في الـhistory) */
+export function syncHash() {
+  const url = urlFor(currentPage());
+  if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+    window.history.replaceState(window.history.state, "", url);
+  }
+}
+
 function jump(top) {
   window.scrollTo({ top, behavior: "instant" });
 }
@@ -65,14 +90,19 @@ export function goToPage(index) {
     const t = Math.min((now - start) / DURATION, 1);
     jump(from + (target - from) * easeInOutCubic(t));
     if (t < 1) frame = requestAnimationFrame(step);
+    else syncHash();
   };
   frame = requestAnimationFrame(step);
 }
 
-/** لينك على قسم (#id) — بيمنع الـanchor العادي ويروح بالأنيميشن */
+/** لينك على قسم (#id) — بيمنع الـanchor العادي، بيضيف entry في الـhistory، ويروح بالأنيميشن */
 export function goToSection(event, id) {
   const i = getPages().findIndex((p) => p.id === id);
   if (i < 0) return;
   event?.preventDefault();
+  const url = urlFor(i);
+  if (url !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+    window.history.pushState(null, "", url);
+  }
   goToPage(i);
 }

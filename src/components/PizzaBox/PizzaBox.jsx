@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { logoByLang } from "../../data/contact";
+import { BOX_SIZES, responsive } from "../../lib/img";
 import "./PizzaBox.css";
 
 const SLIDE_TRANSITION = { duration: 0.9, ease: [0.22, 1, 0.36, 1] };
@@ -30,7 +31,7 @@ export default function PizzaBox({ offscreen }) {
   return (
     <>
       <motion.div className="pizza-box pizza-box--base" aria-hidden {...slide}>
-        <img className="pizza-box__img" src="/box/base-inner.png" alt="" draggable={false} />
+        <img className="pizza-box__img" {...responsive("/box/base-inner", BOX_SIZES)} alt="" draggable={false} />
       </motion.div>
 
       <motion.div className="pizza-box pizza-box--lid" {...slide}>
@@ -41,7 +42,7 @@ export default function PizzaBox({ offscreen }) {
           transition={{ type: "spring", stiffness: 70, damping: 14, delay: LID_CLOSE_DELAY }}
         >
           <div className="pizza-box__face pizza-box__face--outer">
-            <img className="pizza-box__img" src="/box/lid-outer.png" alt="" draggable={false} />
+            <img className="pizza-box__img" {...responsive("/box/lid-outer", BOX_SIZES)} alt="" draggable={false} />
             <span className="pizza-box__logo">
               <img src={logoByLang[lang]} alt={t("brand")} draggable={false} />
             </span>
@@ -55,7 +56,7 @@ export default function PizzaBox({ offscreen }) {
             </motion.span>
           </div>
           <div className="pizza-box__face pizza-box__face--inner" aria-hidden>
-            <img className="pizza-box__img" src="/box/lid-inner.png" alt="" draggable={false} />
+            <img className="pizza-box__img" {...responsive("/box/lid-inner", BOX_SIZES)} alt="" draggable={false} />
           </div>
         </motion.div>
       </motion.div>

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { crustById, crusts } from "../../data/crusts";
 import { SIZES } from "../../data/priceTiers";
-import { logoByLang } from "../../data/contact";
+import { contact, logoByLang } from "../../data/contact";
 import AnimatedNumber from "../AnimatedNumber/AnimatedNumber";
 import "./OrderCard.css";
 
@@ -47,6 +47,22 @@ function useHasMore(ref, deps) {
 
 const SWIPE_PX = 30;
 
+/** رسالة واتساب جاهزة بالطلب (اسم البيتزا، المقاس، العجينة، المكونات، الإجمالي، لينك الصفحة) */
+function whatsappOrderUrl({ t, lang, totals, sizeName, crustName }) {
+  const m = (k) => t(`builder.waMessage.${k}`);
+  const sep = lang === "ar" ? "، " : ", ";
+  const lines = [
+    m("intro"),
+    `${m("pizza")}: ${totals.pizza.name[lang]}`,
+    `${m("size")}: ${sizeName}`,
+    `${m("crust")}: ${crustName}`,
+    `${m("toppings")}: ${totals.lines.map((l) => l.topping.name[lang]).join(sep)}`,
+    `${m("total")}: ${totals.total} ${t("common.egp")}`,
+    `${window.location.origin}${window.location.pathname}${window.location.search}`,
+  ];
+  return `${contact.whatsappUrl}?text=${encodeURIComponent(lines.join("\n"))}`;
+}
+
 /**
  * الطلب كإيصال مطبوع — عمود flex واحد ومفيش حاجة فوق حاجة:
  *   هيدر → (مكان الختم) → بيانات الطلب → خط → البنود → الإجمالي → باركود → (done: رقم الطلب + الوصول) → الزرار.
@@ -64,6 +80,8 @@ export default function OrderCard({
   generation,
   orderId,
   canOrder,
+  presetBusy = false,
+  onFinishPreset,
   onSize,
   onCrust,
   onRemove,
@@ -178,6 +196,7 @@ export default function OrderCard({
                     type="button"
                     aria-pressed={size === s.id}
                     className={`order-card__size ${size === s.id ? "is-active" : ""}`}
+                    disabled={presetBusy}
                     onClick={() => onSize(s.id)}
                   >
                     {s.name[lang]}
@@ -194,7 +213,13 @@ export default function OrderCard({
           </dt>
           <dd>
             {editable ? (
-              <select id="order-crust" className="order-card__select" value={crust} onChange={(e) => onCrust(e.target.value)}>
+              <select
+                id="order-crust"
+                className="order-card__select"
+                value={crust}
+                disabled={presetBusy}
+                onChange={(e) => onCrust(e.target.value)}
+              >
                 {availableCrusts.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name[lang]}
@@ -264,7 +289,7 @@ export default function OrderCard({
                     </button>
                   )}
                 </span>
-                <span className="order-card__price">{l.isFree ? "—" : `+${l.price}`}</span>
+                <span className="order-card__price">{l.price === 0 ? "—" : `+${l.price}`}</span>
               </motion.li>
             ))}
           </AnimatePresence>
@@ -278,13 +303,30 @@ export default function OrderCard({
 
       {phase === "done" && (
         <div className="order-card__done">
-          <dl className="order-card__meta">
-            <dt>{t("builder.orderNumber")}</dt>
-            <dd className="order-card__num" dir="ltr">
+          {/* الطلب هنا تجريبي — الطلب الحقيقي بالتليفون أو واتساب بالتفاصيل جاهزة (REVIEW J1) */}
+          <div className="order-card__real">
+            <p className="order-card__real-title">{t("builder.realOrderTitle")}</p>
+            <div className="order-card__real-actions">
+              <a className="btn btn--primary order-card__real-btn" href={`tel:${contact.hotline}`}>
+                {t("builder.callToOrder").replace("{n}", contact.hotline)}
+              </a>
+              <a
+                className="btn order-card__real-btn order-card__real-btn--wa"
+                href={whatsappOrderUrl({ t, lang, totals, sizeName, crustName: crustById[crust]?.name[lang] })}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {t("builder.whatsappOrder")}
+              </a>
+            </div>
+          </div>
+          <p className="order-card__arriving">
+            {t("builder.demoOrder")} {t("builder.orderNumber")}{" "}
+            <span className="order-card__num" dir="ltr">
               #{orderId}
-            </dd>
-          </dl>
-          <p className="order-card__arriving">{t("builder.arriving")}</p>
+            </span>{" "}
+            · {t("builder.arriving")}
+          </p>
         </div>
       )}
 
@@ -303,8 +345,15 @@ export default function OrderCard({
         </div>
 
         {editable && (
-          <button type="button" className="btn btn--primary order-card__cta" disabled={!canOrder} onClick={onPlaceOrder}>
-            {canOrder ? t("builder.placeOrder") : t("builder.needSauce")}
+          // وصفة لسه بتنزل: الزرار شكله مقفول، والضغطة بتخلّص الوصفة على طول (REVIEW B2)
+          <button
+            type="button"
+            className={`btn btn--primary order-card__cta ${presetBusy ? "is-busy" : ""}`}
+            disabled={!canOrder && !presetBusy}
+            aria-disabled={presetBusy || undefined}
+            onClick={presetBusy ? onFinishPreset : onPlaceOrder}
+          >
+            {presetBusy ? t("builder.presetBusy") : canOrder ? t("builder.placeOrder") : t("builder.needSauce")}
           </button>
         )}
         {phase === "done" && (

@@ -2,10 +2,52 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#c8102e" />
+    <!-- العنوان والوصف بيتبدّلوا مع اللغة (LangContext) — دول نسخة العربي الافتراضية -->
     <title>بابا جونز مصر — اعمل بيتزاك بنفسك</title>
     <meta name="description" content="مكونات أفضل. بيتزا أفضل. ابني بيتزاك على ذوقك واطلبها." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" hreflang="ar" href="%VITE_SITE_URL%/" />
+    <link rel="alternate" hreflang="en" href="%VITE_SITE_URL%/?lang=en" />
+
+    <!-- أيقونات (scripts/optimize-images.mjs) -->
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- مشاركة على السوشيال -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="بابا جونز مصر" />
+    <meta property="og:title" content="بابا جونز مصر — اعمل بيتزاك بنفسك" />
+    <meta property="og:description" content="مكونات أفضل. بيتزا أفضل. ابني بيتزاك على ذوقك واطلبها." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="عجينة بيتزا على رخامة ولوجو بابا جونز" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="بابا جونز مصر — اعمل بيتزاك بنفسك" />
+    <meta name="twitter:description" content="مكونات أفضل. بيتزا أفضل. ابني بيتزاك على ذوقك واطلبها." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og/og-image.jpg" />
+
+    <!-- أول شاشة: العجينة (LCP) والرخامة -->
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      href="/pizza/dough-raw-600.webp"
+      imagesrcset="/pizza/dough-raw-600.webp 600w, /pizza/dough-raw-1200.webp 1200w"
+      imagesizes="(max-width: 960px) 62vw, 420px"
+      fetchpriority="high"
+    />
+    <link rel="preload" as="image" href="/bg/table-1280.jpg" media="(max-width: 699px), (max-width: 1280px) and (max-resolution: 1.99dppx)" />
+    <link rel="preload" as="image" href="/bg/table-1920.jpg" media="(min-width: 1281px), (min-width: 700px) and (min-resolution: 2dppx)" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

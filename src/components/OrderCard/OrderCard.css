@@ -302,6 +302,52 @@
   border-top: 1.5px dashed var(--pj-line);
 }
 
+/* "عشان تطلبها فعلًا": الطلب على الموقع تجريبي — اتصل أو ابعت واتساب (REVIEW J1) */
+.order-card__real {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  border: 1.5px dashed var(--pj-green);
+  border-radius: var(--radius-sm);
+  background: var(--pj-green-soft);
+}
+
+.order-card__real-title {
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--pj-green);
+}
+
+.order-card__real-actions {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.order-card__real-btn {
+  flex: 1;
+  min-height: 40px;
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-xs);
+  text-align: center;
+}
+
+.order-card__real-btn--wa {
+  background: var(--wa-green-strong);
+  color: var(--pj-white);
+}
+
+.order-card__real-btn--wa:hover {
+  background: var(--wa-green-deep);
+}
+
+/* وصفة لسه بتنزل: شكله مقفول، والضغطة بتخلّص الوصفة */
+.order-card__cta.is-busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .order-card__arriving {
   text-align: center;
   font-size: var(--fs-xs);
@@ -512,6 +558,17 @@
 
   .order-card__barcode-wrap,
   .order-card__done {
+    display: none;
+  }
+
+  /* done: "عشان تطلبها فعلًا" ظاهر حتى والـsheet مقفول */
+  .order-card--done .order-card__done {
+    display: flex;
+    padding-top: var(--sp-4);
+    border-top: 0;
+  }
+
+  .order-card--done:not(.is-expanded) .order-card__arriving {
     display: none;
   }
 

@@ -32,11 +32,6 @@
   background: var(--glass-strong);
 }
 
-.topping-chip:focus-visible {
-  outline: 3px solid var(--pj-red);
-  outline-offset: 2px;
-}
-
 .topping-chip.is-selected {
   border-color: var(--pj-green);
   background: var(--pj-green-soft);

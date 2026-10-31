@@ -23,6 +23,9 @@ export function LangProvider({ children }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    // العنوان والوصف باللغة الحالية (index.html فيه نسخة العربي للـcrawlers من غير JS)
+    document.title = strings.meta.title[lang];
+    document.querySelector('meta[name="description"]')?.setAttribute("content", strings.meta.description[lang]);
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {

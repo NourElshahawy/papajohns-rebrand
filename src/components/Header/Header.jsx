@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "../../i18n/LangContext";
 import { sectionLinks } from "../../routes";
 import { contact, logoByLang } from "../../data/contact";
 import { goToSection } from "../../lib/pager";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import LangToggle from "../LangToggle/LangToggle";
 import "./Header.css";
 
@@ -21,7 +22,17 @@ export default function Header() {
   const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const headerRef = useRef(null);
   const close = () => setOpen(false);
+
+  // منيو الموبايل: Tab بيلف جوّاه، Esc وضغطة برّه بيقفلوه، والفوكس يرجع للبرجر (REVIEW G4)
+  useFocusTrap(headerRef, { active: open, onEscape: close, initialFocus: ".header__link" });
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => !headerRef.current?.contains(e.target) && setOpen(false);
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
 
   // الهيدر ثابت فوق الصفحات اللي بتطلع — بعد أول scroll بياخد خلفية عشان يفضل مقروء
   useEffect(() => {
@@ -32,7 +43,7 @@ export default function Header() {
   }, []);
 
   return (
-    <header className={`header ${scrolled ? "is-scrolled" : ""}`}>
+    <header ref={headerRef} className={`header ${scrolled ? "is-scrolled" : ""}`}>
       <div className="header__inner">
         <a
           href="#builder"

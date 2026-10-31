@@ -8,6 +8,6 @@ export const contact = {
 
 /** اللوجو أبيض على شفاف — نسخة لكل لغة */
 export const logoByLang = {
-  ar: "/Logo/papalogo-ar.png",
-  en: "/Logo/papalogo.png",
+  ar: "/Logo/papalogo-ar.webp",
+  en: "/Logo/papalogo.webp",
 };

@@ -28,7 +28,7 @@
   --wood-dark: #8d5c2e;
   --wood-grain: rgba(110, 66, 26, 0.16);
 
-  /* فوطة المطبخ (خريطة الفروع) — نفس أحمر الفوطة اللي في bg/table.jpg */
+  /* فوطة المطبخ (خريطة الفروع) — نفس أحمر الفوطة اللي في bg/table */
   --towel-red: rgba(196, 30, 45, 0.55);
   --towel-white: #f7f3ee;
   --towel-weave: rgba(30, 27, 27, 0.04);
@@ -41,8 +41,12 @@
   --offer-shade: rgba(20, 12, 12, 0.78);
 
   /* WhatsApp pill */
-  --wa-green: #25d366;
-  --wa-green-dark: #128c4b;
+  --wa-green: #25d366; /* أخضر واتساب الأصلي — للزينة بس، مش ورا نص أبيض (1.98:1) */
+  --wa-green-strong: #0e7d40; /* ورا النص الأبيض: 5.2:1 (REVIEW G5) */
+  --wa-green-deep: #0a6e36; /* hover: 6.4:1 */
+
+  /* حلقة الفوكس (كيبورد) لكل العناصر التفاعلية (REVIEW G1) */
+  --focus-ring: var(--pj-green);
 
   /* Glass (الكروت فوق الرخامة) */
   --glass: rgba(255, 255, 255, 0.78);
@@ -79,7 +83,7 @@
 
   /* Kitchen timer */
   --timer-track: #f1d6d9;
-  --timer-dial: #eeedeb; /* لون الميناء في public/ui/timer.png */
+  --timer-dial: #eeedeb; /* لون الميناء في ui/timer */
 
   /* Typography */
   --font-ar: "Cairo", "Segoe UI", Tahoma, sans-serif;

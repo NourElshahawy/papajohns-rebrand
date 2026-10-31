@@ -2,7 +2,8 @@
  * المنيو (غير البيتزا) — الأصناف والأسعار الحقيقية من papajohnsegypt.com (31 أكتوبر 2026).
  * المفتاح = category في src/routes.js (menuCategories).
  *
- * image  = نسخة محلية في public/menu/<category>/<id>.jpg (بتتنزل بـ scripts/fetch-menu-images.mjs)
+ * image  = WebP 800px في public/menu/<category>/<id>.webp — الأصل بيتنزل لـassets-src/menu بـscripts/fetch-menu-images.mjs
+ *          وبعدين scripts/optimize-images.mjs بيعمل الـWebP
  * remote = الصورة الأصلية على الموقع الرسمي (السكريبت بينزل منها)
  * price  = سعر واحد بالجنيه، أو sizes = [{ label, price }] لأكتر من حجم
  */
@@ -12,7 +13,7 @@ export const MENU_IMAGE_BASE = "https://www.papajohnsegypt.com/images/Products/"
 const item = (category, id, ar, en, img, extra = {}) => ({
   id,
   name: { ar, en },
-  image: `/menu/${category}/${id}.jpg`,
+  image: `/menu/${category}/${id}.webp`,
   remote: `${MENU_IMAGE_BASE}${img}.jpg`,
   description: null,
   price: null,

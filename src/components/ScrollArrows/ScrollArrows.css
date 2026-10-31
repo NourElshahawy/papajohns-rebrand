@@ -32,12 +32,6 @@
   display: none;
 }
 
-.scroll-arrows__track:focus-visible {
-  outline: 2px solid var(--pj-red);
-  outline-offset: 2px;
-  border-radius: var(--radius-md);
-}
-
 /* وقت السحب بالماوس: من غير snap ومن غير ضغطات على الكروت */
 .scroll-arrows__track.is-dragging {
   scroll-snap-type: none;

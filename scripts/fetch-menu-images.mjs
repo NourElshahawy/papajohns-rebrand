@@ -1,5 +1,6 @@
 /**
- * سكريبت مرة واحدة: بينزل صور المنيو من الموقع الرسمي لـ public/menu/<category>/<id>.jpg
+ * سكريبت مرة واحدة: بينزل صور المنيو من الموقع الرسمي لـ assets-src/menu/<category>/<id>.jpg
+ * (الأصول برّه الـbuild — بعدها شغّل scripts/optimize-images.mjs عشان يعمل الـWebP في public/)
  * المصدر: item.remote في src/data/menu.js. الملفات الموجودة بيتخطاها، والفشل بيتطبع في الآخر.
  *
  *   node scripts/fetch-menu-images.mjs
@@ -22,7 +23,7 @@ let skipped = 0;
 
 for (const [category, items] of Object.entries(menuItems)) {
   for (const it of items) {
-    const out = path.join(root, "public", it.image);
+    const out = path.join(root, "assets-src", it.image.replace(/\.webp$/, ".jpg"));
     if (await exists(out)) {
       skipped++;
       continue;

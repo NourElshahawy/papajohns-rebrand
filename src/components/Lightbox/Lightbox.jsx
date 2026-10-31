@@ -2,35 +2,32 @@ import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./Lightbox.css";
 
 /**
  * عرض صورة بالطول كله (بوسترات العروض). items = [{ id, src, title }].
- * Esc يقفل، ← → بين الصور (حسب اتجاه الصفحة)، الـscroll متقفل وهو مفتوح
+ * Esc يقفل، ← → بين الصور (حسب اتجاه الصفحة)، Tab بيلف جوّاه (useFocusTrap)، الـscroll متقفل وهو مفتوح
  * (html[data-scroll-locked] — useSectionPager بيتجاهل العجلة والكيبورد ساعتها).
  * portal على الـbody: StackPage فيها backdrop-filter وده بيخلّي position: fixed جواها نسبةً ليها.
  */
 export default function Lightbox({ items, index, onIndex, onClose }) {
   const { t, isRtl } = useLang();
-  const closeRef = useRef(null);
+  const rootRef = useRef(null);
   const item = items[index];
   const go = (dir) => onIndex((index + dir + items.length) % items.length);
 
+  useFocusTrap(rootRef, { onEscape: onClose, initialFocus: ".lightbox__close" });
+
   useEffect(() => {
     const html = document.documentElement;
-    const prevFocus = document.activeElement;
     html.setAttribute("data-scroll-locked", "");
-    closeRef.current?.focus();
-    return () => {
-      html.removeAttribute("data-scroll-locked");
-      prevFocus?.focus?.({ preventScroll: true });
-    };
+    return () => html.removeAttribute("data-scroll-locked");
   }, []);
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowRight") go(isRtl ? -1 : 1);
+      if (e.key === "ArrowRight") go(isRtl ? -1 : 1);
       else if (e.key === "ArrowLeft") go(isRtl ? 1 : -1);
       else return;
       e.preventDefault();
@@ -42,6 +39,7 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
 
   return createPortal(
     <motion.div
+      ref={rootRef}
       className="lightbox"
       role="dialog"
       aria-modal="true"
@@ -52,7 +50,7 @@ export default function Lightbox({ items, index, onIndex, onClose }) {
       transition={{ duration: 0.2 }}
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >
-      <button ref={closeRef} type="button" className="lightbox__close" onClick={onClose} aria-label={t("common.close")}>
+      <button type="button" className="lightbox__close" onClick={onClose} aria-label={t("common.close")}>
         <span aria-hidden>×</span>
       </button>
 

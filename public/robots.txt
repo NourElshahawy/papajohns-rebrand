@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://papajohns-rebrand.vercel.app/sitemap.xml
