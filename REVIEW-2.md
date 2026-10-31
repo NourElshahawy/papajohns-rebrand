@@ -23,7 +23,7 @@ Severity:
 
 ---
 
-## Fix status: commit `fix: REVIEW-2 bugs + bundle split` (HASH_PLACEHOLDER)
+## Fix status: commit `fix: REVIEW-2 bugs + bundle split` (`ae4876c`)
 
 Every bug was reproduced first (`repro.mjs before`). Each fix was then re-tested on the **production build** (`vite preview`) at 1366×657, 1280×609, 390×844 and 844×390. Evidence: `review-shots/final/R-*`, `F45-*`, `F6-*`, `lighthouse-*-after-*.json`.
 
