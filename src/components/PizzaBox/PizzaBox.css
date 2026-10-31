@@ -128,7 +128,7 @@
   border-radius: 1.6cqi;
   box-shadow: var(--shadow-sm);
   font-family: var(--font-hand);
-  font-size: max(11px, 4.5cqi);
+  font-size: max(12px, 4.5cqi);
   line-height: 1.4;
   color: var(--pj-ink);
 }
