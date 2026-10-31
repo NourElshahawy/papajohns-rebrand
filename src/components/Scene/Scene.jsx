@@ -17,6 +17,15 @@ import ChefHand from "../ChefHand/ChefHand";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { rasterizePizza } from "../../lib/rasterizePizza";
 import { MAX_CUTS, nextKeyboardCut, sectorsOf } from "../../lib/slices";
+import { shareUrl, takeIncomingPizza } from "../../lib/share";
+
+/** البيتزا اللي جاية في اللينك (?p=) — بتتقري مرة واحدة لما الموقع يفتح والـparam بيتشال من العنوان */
+const INCOMING = takeIncomingPizza();
+const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin;
+/** العرض: تايمر أقصر، والقطع بفرق 300ms بعد حركة القطّاعة (350ms) */
+const REPLAY_BAKE_SECONDS = 1;
+const REPLAY_CUT_GAP_MS = 650;
+const BAKE_ORDER = ["peelIn", "toOven", "timer", "return", "peelOut"];
 import { goToSection } from "../../lib/pager";
 import "./Scene.css";
 
@@ -73,6 +82,10 @@ export default function Scene() {
   const [snapshot, setSnapshot] = useState(null); // dataURL للبيتزا المستوية (slicing)
   const [cutting, setCutting] = useState(false); // سحبة قطع شغالة
   const sliceApi = useRef(null);
+  // "ابعت بيتزاك": incoming = بيتزا جاية من لينك (قبل ما يدوس شوفها)، replay = العرض الشغال/اللي خلص
+  const [incoming, setIncoming] = useState(INCOMING);
+  const [replay, setReplay] = useState(null);
+  const replaying = Boolean(replay) && phase !== "done";
 
   // سهم "انزل" بيختفي بعد أول scroll
   useEffect(() => {
@@ -103,9 +116,11 @@ export default function Scene() {
   /** الغطا بيستنى الشرايح تقع في العلبة (stagger 60ms + 0.55s) */
   const boxFillDelay = phase === "done" && cuts.length ? sliceCount * 0.06 + 0.55 : 0;
 
-  // أول ما نوصل لـslicing: نرسم البيتزا مرة واحدة (2× المقاس الظاهر) — بعدها الـDOM Pizza بيتشال
+  // أول ما نوصل لـslicing: نرسم البيتزا مرة واحدة (2× المقاس الظاهر) — بعدها الـDOM Pizza بيتشال.
+  // وكمان لو "تخطي" وصّلنا لـdone على طول بقطع (العلبة لازم تتملى شرايح)
+  const needSnapshot = isSlicing || (phase === "done" && cuts.length > 0);
   useEffect(() => {
-    if (!isSlicing || snapshot) return undefined;
+    if (!needSnapshot || snapshot) return undefined;
     const el = sizerRef.current;
     if (!el) return undefined;
     let alive = true;
@@ -118,7 +133,7 @@ export default function Scene() {
     return () => {
       alive = false;
     };
-  }, [isSlicing, snapshot, state.toppings]);
+  }, [needSnapshot, snapshot, state.toppings]);
 
   /** زرار "اقطع": القطع الجاي بالترتيب (0°، 90°، 45°…) بنفس حركة السحب */
   const keyboardCut = () => {
@@ -132,7 +147,7 @@ export default function Scene() {
 
   const placeOrder = () => {
     if (!canOrder) return;
-    setFrozenDir(isRtl ? "rtl" : "ltr");
+    setFrozenDir((d) => d ?? (isRtl ? "rtl" : "ltr"));
     setBakeStep("peelIn");
     order.placeOrder();
   };
@@ -148,8 +163,54 @@ export default function Scene() {
     setRound((r) => r + 1);
     setFrozenDir(null);
     setSnapshot(null);
+    setReplay(null);
     order.reset();
   };
+
+  // ---------- العرض: نفس الماكينة بتاعة المستخدم، خطوة ورا خطوة ----------
+  const startReplay = () => {
+    const pizza = incoming;
+    setIncoming(null);
+    setReplay({ pizza });
+    setFrozenDir(isRtl ? "rtl" : "ltr"); // تغيير اللغة وسط العرض مايقلبش الحركة
+    setBakeStep("peelIn");
+    setSnapshot(null);
+    order.startReplay(pizza);
+  };
+
+  const skipReplay = () => {
+    setSnapshot(null);
+    order.skipReplay(replay.pizza);
+  };
+
+  // البناء خلص (الوصفة نزلت والإيد خلصت) → اطلب
+  const builtForReplay = replaying && phase === "building" && !state.presetPending.length && !handQueue.length;
+  useEffect(() => {
+    if (!builtForReplay) return undefined;
+    const id = setTimeout(placeOrder, 350);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [builtForReplay]);
+
+  // التقطيع: القطّاعة بتعدّي على كل قطع بالترتيب، وبعدين على العلبة
+  const sliceReplay = replaying && isSlicing && Boolean(snapshot);
+  useEffect(() => {
+    if (!sliceReplay) return undefined;
+    const angles = replay.pizza.cuts;
+    const timers = angles.map((a, i) => setTimeout(() => sliceApi.current?.cut(a), 400 + i * REPLAY_CUT_GAP_MS));
+    timers.push(setTimeout(order.finishSlicing, 400 + angles.length * REPLAY_CUT_GAP_MS + 300));
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sliceReplay]);
+
+  /** شريط التقدم فوق المشهد (0 → 1) */
+  const replayProgress = !replaying
+    ? 0
+    : phase === "building"
+      ? 0.05 + 0.3 * (state.handled.length / Math.max(1, state.toppings.length + state.presetPending.length))
+      : phase === "baking"
+        ? 0.35 + 0.35 * (BAKE_ORDER.indexOf(bakeStep) / BAKE_ORDER.length)
+        : 0.7 + 0.28 * (cuts.length / Math.max(1, replay.pizza.cuts.length));
 
   /** الإفلات جوه دايرة العجينة؟ (إحداثيات الشاشة، بالمقاس بعد الـscale) */
   const handleDrop = (id, point) => {
@@ -167,7 +228,7 @@ export default function Scene() {
         id="builder"
         data-page
         dir={frozenDir ?? undefined}
-        className={`scene scene--${phase} ${dragPoint || cutting ? "is-dragging" : ""}`}
+        className={`scene scene--${phase} ${dragPoint || cutting ? "is-dragging" : ""} ${replaying ? "scene--replay" : ""}`}
         aria-label={t("nav.build")}
       >
         <div className="scene__layout">
@@ -213,7 +274,7 @@ export default function Scene() {
                     )}
                   </AnimatePresence>
 
-                  <AnimatePresence>{phase === "done" && <PizzaBox key={state.orderId} offscreen={endOff} fillDelay={boxFillDelay} />}</AnimatePresence>
+                  <AnimatePresence>{phase === "done" && <PizzaBox key={state.orderId} offscreen={endOff} fillDelay={boxFillDelay} name={state.name} />}</AnimatePresence>
 
                   <AnimatePresence>
                     <motion.div
@@ -270,7 +331,7 @@ export default function Scene() {
                       exit={{ opacity: 0, scale: 0.85 }}
                       transition={{ type: "spring", stiffness: 260, damping: 20 }}
                     >
-                      <BakingTimer seconds={BAKE_SECONDS} onDone={onTimerDone} />
+                      <BakingTimer seconds={replaying ? REPLAY_BAKE_SECONDS : BAKE_SECONDS} onDone={onTimerDone} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -279,7 +340,29 @@ export default function Scene() {
 
             <div className="scene__slot">
               <AnimatePresence mode="wait">
-                {phase === "idle" && (
+                {phase === "idle" && incoming && (
+                  <motion.div
+                    key="incoming"
+                    className="scene__incoming"
+                    initial={{ opacity: 0, scale: 1.1, y: -20, rotate: -3 }}
+                    animate={{ opacity: 1, scale: 1, y: 0, rotate: -1.5 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                  >
+                    <h1 className="scene__incoming-title">
+                      {incoming.name ? t("share.sentFrom").replace("{name}", incoming.name) : t("share.sentAnon")}
+                    </h1>
+                    <div className="scene__incoming-actions">
+                      <button type="button" className="btn btn--primary" onClick={startReplay}>
+                        {t("share.watch")}
+                      </button>
+                      <button type="button" className="btn btn--ghost" onClick={() => setIncoming(null)}>
+                        {t("share.makeYours")}
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+                {phase === "idle" && !incoming && (
                   <motion.div
                     key="intro"
                     className="scene__intro"
@@ -356,6 +439,11 @@ export default function Scene() {
                     onClear={order.clearToppings}
                     onPlaceOrder={placeOrder}
                     onReset={reset}
+                    name={state.name}
+                    onName={order.setName}
+                    shareLink={phase === "done" ? shareUrl(SITE_URL, state) : ""}
+                    againLabel={replay ? t("share.makeYours") : undefined}
+                    locked={replaying}
                   />
                 </motion.aside>
               )}
@@ -391,6 +479,20 @@ export default function Scene() {
             onPlaced={order.toppingPlaced}
             onDone={order.handDone}
           />
+        )}
+
+        {replaying && (
+          <div className="scene__replay-bar">
+            <span className="scene__replay-track" aria-hidden>
+              <motion.span className="scene__replay-fill" animate={{ scaleX: replayProgress }} transition={{ duration: 0.4 }} />
+            </span>
+            <span className="scene__replay-label" role="status">
+              {t("share.replaying")}
+            </span>
+            <button type="button" className="scene__replay-skip" onClick={skipReplay}>
+              {t("share.skip")}
+            </button>
+          </div>
         )}
 
         {dragPoint && <CursorFollower start={dragPoint} />}

@@ -127,6 +127,26 @@ export const strings = {
     pizzaLabel: { ar: "البيتزا — اضغط على مكوّن عشان تشيله", en: "Your pizza — click an ingredient to remove it" },
   },
 
+  // "ابعت بيتزاك" + عرض البيتزا المتشاركة
+  share: {
+    nameLabel: { ar: "سمّي بيتزاك", en: "Name your pizza" },
+    boxName: { ar: "بيتزا {name}", en: "{name}'s pizza" },
+    sendFriend: { ar: "ابعت بيتزاك لصاحبك", en: "Send it to a friend" },
+    copyLink: { ar: "انسخ اللينك", en: "Copy link" },
+    copied: { ar: "اتنسخ ✓", en: "Copied ✓" },
+    defaultName: { ar: "بيتزا", en: "A pizza" },
+    message: {
+      ar: "{name} من بابا جونز 🍕 اتفرج عليها وهي بتتعمل: {url}",
+      en: "{name} from Papa John's 🍕 watch it being made: {url}",
+    },
+    sentFrom: { ar: "{name} بعتلك بيتزا 🍕", en: "{name} sent you a pizza 🍕" },
+    sentAnon: { ar: "حد بعتلك بيتزا 🍕", en: "Someone sent you a pizza 🍕" },
+    watch: { ar: "شوفها بتتعمل", en: "Watch it being made" },
+    makeYours: { ar: "اعمل بيتزاك إنت", en: "Make your own" },
+    skip: { ar: "تخطي", en: "Skip" },
+    replaying: { ar: "بتتعمل دلوقتي…", en: "Being made…" },
+  },
+
   footer: {
     credit: { ar: "فكرة وتنفيذ: نور الشهاوي", en: "Concept & build: Nour Elshahawy" },
     creditMessage: {

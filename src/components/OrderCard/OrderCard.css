@@ -302,6 +302,119 @@
   border-top: 1.5px dashed var(--pj-line);
 }
 
+/* done: الإيصال فيه اسم + مشاركة + طلب حقيقي — بنوفّر مكان عشان البنود ماتختفيش */
+.order-card--slicing .order-card__lines,
+.order-card--done .order-card__lines {
+  min-height: 56px;
+}
+
+.order-card--done .order-card__barcode-wrap:not(:has(.order-card__stamp)) {
+  display: none;
+}
+
+.order-card--done {
+  gap: 6px;
+}
+
+/* اللوجو الأحمر فوق بيقول اسم المحل أصلًا */
+.order-card--done .order-card__brand {
+  display: none;
+}
+
+.order-card--done .order-card__barcode-wrap:has(.order-card__stamp) {
+  height: 50px;
+}
+
+.order-card--done .order-card__real {
+  gap: var(--sp-1);
+  padding-block: var(--sp-1) var(--sp-2);
+}
+
+.order-card--done .order-card__real-btn {
+  min-height: 34px;
+}
+
+.order-card--done .order-card__share-btn {
+  min-height: 34px;
+}
+
+.order-card--done .order-card__cta {
+  min-height: 38px;
+}
+
+.order-card--done .order-card__arriving {
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* "سمّي بيتزاك" — سطر بخط اليد تحت اسم المحل */
+.order-card__name-input {
+  width: 100%;
+  margin-top: var(--sp-1);
+  padding: 2px var(--sp-2);
+  border: 0;
+  border-bottom: 1.5px dashed var(--pj-line);
+  background: transparent;
+  font-family: var(--font-hand);
+  font-size: var(--fs-lg);
+  text-align: center;
+  color: var(--pj-ink);
+}
+
+.order-card__name-input::placeholder {
+  color: var(--pj-ink-soft);
+}
+
+.order-card__pizza-name {
+  font-family: var(--font-hand);
+  font-size: var(--fs-md);
+}
+
+/* "ابعت بيتزاك لصاحبك" + "انسخ اللينك" */
+.order-card__share {
+  position: relative;
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.order-card__share-btn {
+  flex: 1;
+  min-height: 38px;
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-xs);
+}
+
+.order-card__share-btn--wa {
+  background: var(--wa-green-strong);
+  color: var(--pj-white);
+}
+
+.order-card__share-btn--wa:hover {
+  background: var(--wa-green-deep);
+}
+
+.order-card__toast {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  inset-inline-end: 0;
+  padding: 2px var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: var(--pj-ink);
+  color: var(--pj-white);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+  pointer-events: none;
+}
+
+.order-card__toast.is-shown {
+  opacity: 1;
+}
+
 /* "عشان تطلبها فعلًا": الطلب على الموقع تجريبي — اتصل أو ابعت واتساب (REVIEW J1) */
 .order-card__real {
   display: flex;

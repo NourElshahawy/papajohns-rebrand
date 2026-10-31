@@ -98,3 +98,21 @@
   white-space: nowrap;
   box-shadow: var(--shadow-md);
 }
+
+/* "بيتزا {اسم}" — ستيكر أبيض بخط اليد تحت "في الطريق" */
+.pizza-box__name {
+  position: absolute;
+  inset-block-start: 25%;
+  inset-inline-start: 56%;
+  max-width: 42%;
+  padding: 2px var(--sp-3);
+  background: var(--pj-white);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-hand);
+  font-size: clamp(var(--fs-sm), 1.8vw, var(--fs-lg));
+  color: var(--pj-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

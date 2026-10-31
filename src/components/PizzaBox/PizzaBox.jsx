@@ -20,7 +20,7 @@ const STICKER_DELAY = 2.5;
  * offscreen = مكان الدخول/الخروج (ناحية الـend).
  * fillDelay = ثواني زيادة قبل ما الغطا يتقفل (الشرايح بتقع في العلبة واحدة ورا التانية).
  */
-export default function PizzaBox({ offscreen, fillDelay = 0 }) {
+export default function PizzaBox({ offscreen, fillDelay = 0, name = "" }) {
   const { t, lang } = useLang();
   const slide = {
     initial: { x: offscreen },
@@ -55,6 +55,16 @@ export default function PizzaBox({ offscreen, fillDelay = 0 }) {
             >
               {t("builder.onItsWay")}
             </motion.span>
+            {name && (
+              <motion.span
+                className="pizza-box__name"
+                initial={{ opacity: 0, scale: 1.5, rotate: 4 }}
+                animate={{ opacity: 1, scale: 1, rotate: 4 }}
+                transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay + 0.35 }}
+              >
+                {t("share.boxName").replace("{name}", name)}
+              </motion.span>
+            )}
           </div>
           <div className="pizza-box__face pizza-box__face--inner" aria-hidden>
             <img className="pizza-box__img" {...responsive("/box/lid-inner", BOX_SIZES)} alt="" draggable={false} />

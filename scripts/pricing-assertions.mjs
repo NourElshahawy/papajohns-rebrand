@@ -119,6 +119,20 @@ check("15e2 5th cut ignored", cut(c4, 22).cuts.length, 4);
 check("15f FINISH_SLICING → done", orderReducer(c3, { type: "FINISH_SLICING" }).phase, "done");
 check("15g RESET clears cuts", orderReducer(orderReducer(c3, { type: "FINISH_SLICING" }), { type: "RESET" }).cuts.length, 0);
 
+// 17. "ابعت بيتزاك" — encode/decode
+const { encodePizza, decodePizza, sanitizeName } = await mod("src/lib/share.js");
+const shared = { basePizzaId: "superPapa", size: "large", crust: "classicPan", toppings: ["pizzaSauce", "pepperoni", "onion", "mushroom", "mozzarella"], cuts: [0, 90, 45], name: "Nour's pizza" };
+const token = encodePizza(shared);
+const back = decodePizza(token);
+check("17a round-trip encode/decode", JSON.stringify(back), JSON.stringify(shared));
+check("17b ids are not in the token", /pepperoni|superPapa|classicPan/.test(token), false);
+check("17c bad input → null", [decodePizza("v2.1.m.0..."), decodePizza("garbage"), decodePizza("v1.x.m.0...."), decodePizza(null)].every((x) => x === null), true);
+const many = decodePizza("v1.0.m.0." + Array.from({ length: 20 }, (_, i) => i).join("-") + "..");
+check("17d 12-topping cap", many.toppings.length, 12);
+check("17e name sanitising (<>, control chars, 24 max)", sanitizeName("<b>Pizza of the very long day!!</b>"), "bPizza of the very long ");
+check("17f unknown indexes dropped, cuts capped at 4", JSON.stringify(decodePizza("v1.999.s.99.0-999-3.0-90-45-135-30.")), JSON.stringify({ basePizzaId: null, size: "small", crust: "original", toppings: ["pizzaSauce", "cream"], cuts: [0, 90, 45, 135], name: "" }));
+check("17g name with dots survives", decodePizza(encodePizza({ ...shared, name: "Dr. Who" })).name, "Dr. Who");
+
 // 16. إيد الشيف: placed/handled بيتشالوا مع الشيل والتفضية، والشكل يظهر بس بعد TOPPING_PLACED
 const h0 = run(add("pizzaSauce", "pepperoni"));
 check("16a added but not placed yet", h0.placed.length, 0);
@@ -135,3 +149,5 @@ const baked = orderReducer({ ...run(add("pizzaSauce")), phase: "done" }, { type:
 check("12 [B3 polish, open] SET_SIZE ignored in done phase", baked.size, "medium");
 
 console.log(`\n${pass} passed, ${fail} failed`);
+await vite.close();
+process.exit(fail > KNOWN_OPEN ? 1 : 0);

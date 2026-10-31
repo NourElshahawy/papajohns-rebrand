@@ -4,6 +4,7 @@ import { useLang } from "../../i18n/LangContext";
 import { crustById, crusts } from "../../data/crusts";
 import { SIZES } from "../../data/priceTiers";
 import { contact, logoByLang } from "../../data/contact";
+import { MAX_NAME } from "../../lib/share";
 import AnimatedNumber from "../AnimatedNumber/AnimatedNumber";
 import "./OrderCard.css";
 
@@ -63,6 +64,16 @@ function whatsappOrderUrl({ t, lang, totals, sizeName, crustName }) {
   return `${contact.whatsappUrl}?text=${encodeURIComponent(lines.join("\n"))}`;
 }
 
+/** "ابعت بيتزاك لصاحبك": navigator.share على الموبايل، وغير كده (أو لو اترفض) wa.me */
+function sharePizza(e, { text, waHref }) {
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  if (!navigator.share || !coarse) return; // اللينك نفسه (wa.me) بيكمّل
+  e.preventDefault();
+  navigator.share({ text }).catch((err) => {
+    if (err?.name !== "AbortError") window.open(waHref, "_blank", "noopener");
+  });
+}
+
 /**
  * الطلب كإيصال مطبوع — عمود flex واحد ومفيش حاجة فوق حاجة:
  *   هيدر → (مكان الختم) → بيانات الطلب → خط → البنود → الإجمالي → باركود → (done: رقم الطلب + الوصول) → الزرار.
@@ -92,6 +103,11 @@ export default function OrderCard({
   onClear,
   onPlaceOrder,
   onReset,
+  name = "",
+  onName,
+  shareLink = "",
+  againLabel,
+  locked = false,
 }) {
   const { t, lang } = useLang();
   const now = useNow();
@@ -177,6 +193,19 @@ export default function OrderCard({
             <img src={logoByLang[lang]} alt="" width="209" height="88" />
           </span>
           <p className="order-card__brand">{t("brand")}</p>
+          {/* "سمّي بيتزاك" — بعد الخَبز */}
+          {(phase === "slicing" || phase === "done") && (
+            <input
+              className="order-card__name-input"
+              type="text"
+              value={name}
+              maxLength={MAX_NAME}
+              placeholder={t("share.nameLabel")}
+              aria-label={t("share.nameLabel")}
+              readOnly={locked}
+              onChange={(e) => onName?.(e.target.value)}
+            />
+          )}
         </div>
 
         {stamp && stampAt === "slot" && <div className="order-card__stamp-slot">{stampEl("slot")}</div>}
@@ -185,7 +214,7 @@ export default function OrderCard({
 
         <dl className="order-card__meta">
           <dt>{t("builder.orderType")}</dt>
-          <dd>{t("builder.yourPizza")}</dd>
+          <dd className={name ? "order-card__pizza-name" : undefined}>{name || t("builder.yourPizza")}</dd>
 
           <dt>{t("builder.date")}</dt>
           <dd>
@@ -328,6 +357,8 @@ export default function OrderCard({
 
       {phase === "done" && (
         <div className="order-card__done">
+          {/* "ابعت بيتزاك": اللينك بيعيد عمل البيتزا عند صاحبك */}
+          {shareLink && <ShareRow t={t} name={name} url={shareLink} />}
           {/* الطلب هنا تجريبي — الطلب الحقيقي بالتليفون أو واتساب بالتفاصيل جاهزة (REVIEW J1) */}
           <div className="order-card__real">
             <p className="order-card__real-title">{t("builder.realOrderTitle")}</p>
@@ -400,13 +431,58 @@ export default function OrderCard({
             animate={{ opacity: 1 }}
             transition={{ delay: 2.4 }}
           >
-            {t("builder.orderAgain")}
+            {againLabel ?? t("builder.orderAgain")}
           </motion.button>
         )}
       </div>
 
       {/* موبايل والـsheet مقفول: الختم فوق الشريط */}
       {stampEl("peek")}
+    </div>
+  );
+}
+
+/** صف المشاركة: واتساب (أو share sheet) + نسخ اللينك مع "اتنسخ ✓" */
+function ShareRow({ t, name, url }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return undefined;
+    const id = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(id);
+  }, [copied]);
+  const text = t("share.message").replace("{name}", name || t("share.defaultName")).replace("{url}", url);
+  const waHref = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      /* clipboard مقفول (http / صلاحيات) — مفيش toast */
+    }
+  };
+  return (
+    <div className="order-card__share">
+      <a
+        className="btn order-card__share-btn order-card__share-btn--wa"
+        href={waHref}
+        target="_blank"
+        rel="noreferrer"
+        onClick={(e) => sharePizza(e, { text, waHref })}
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <path
+            fill="currentColor"
+            d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm0 18.15a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.54-3.7 8.24-8.24 8.24Z"
+          />
+        </svg>
+        {t("share.sendFriend")}
+      </a>
+      <button type="button" className="btn btn--ghost order-card__share-btn" onClick={copy}>
+        {t("share.copyLink")}
+      </button>
+      <span className={`order-card__toast ${copied ? "is-shown" : ""}`} role="status">
+        {copied ? t("share.copied") : ""}
+      </span>
     </div>
   );
 }

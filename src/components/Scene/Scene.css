@@ -158,6 +158,89 @@
 }
 
 /* طالع لفوق عشان الزرار مايلمسش آخر الشاشة ولا سهم "انزل" على 1366×768 (REVIEW A3) */
+/* ---------- "حد بعتلك بيتزا": تاج كرافت تحت العجينة ---------- */
+.scene__incoming {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: calc(-1 * var(--sp-6));
+  padding: var(--sp-4) var(--sp-8);
+  background:
+    repeating-linear-gradient(115deg, var(--kraft-fiber) 0 2px, transparent 2px 7px),
+    var(--box-kraft);
+  color: var(--kraft-ink);
+  clip-path: polygon(0 4%, 4% 0, 50% 3%, 96% 0, 100% 6%, 98% 50%, 100% 94%, 95% 100%, 50% 97%, 4% 100%, 0 95%, 2% 50%);
+  filter: drop-shadow(0 6px 10px var(--scene-shadow));
+  text-align: center;
+}
+
+.scene__incoming-title {
+  font-family: var(--font-hand);
+  font-size: clamp(var(--fs-xl), 2.6vw, var(--fs-2xl));
+  line-height: 1.2;
+}
+
+.scene__incoming-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+}
+
+/* ---------- العرض: التحكم متقفل + شريط تقدم + تخطي ---------- */
+.scene--replay .scene__side,
+.scene--replay .slice-layer {
+  pointer-events: none;
+}
+
+.scene__replay-bar {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--header-h);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-1) var(--sp-4);
+}
+
+.scene__replay-track {
+  flex: 1;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+}
+
+.scene__replay-fill {
+  display: block;
+  height: 100%;
+  background: var(--pj-red);
+  /* بيكبر من ناحية الـstart (المشهد ممكن يكون dir متجمّد وقت العرض) */
+  transform-origin: left;
+}
+
+.scene__replay-fill:dir(rtl) {
+  transform-origin: right;
+}
+
+.scene__replay-label {
+  font-family: var(--font-hand);
+  font-size: var(--fs-md);
+  color: var(--pj-ink-soft);
+}
+
+.scene__replay-skip {
+  padding: 2px var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* slicing: "اسحب عرض البيتزا…" تحت البيتزا، بيختفي بعد أول قطع */
 .scene__hint {
   font-family: var(--font-hand);

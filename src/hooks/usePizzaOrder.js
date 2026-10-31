@@ -4,6 +4,7 @@ import { crustById } from "../data/crusts";
 import { getPizzaPrice } from "../data/priceTiers";
 import { EXTRA_TOPPING_PRICE, FREE_TOPPINGS, toppingById } from "../data/toppings";
 import { isNewCut, normalizeCut } from "../lib/slices";
+import { sanitizeName } from "../lib/share";
 
 /**
  * حالة الـbuilder كلها في reducer واحد.
@@ -35,7 +36,20 @@ export const initialOrder = {
   // الشيل والتفضية فوريين ومن غير إيد (بيشيلوا من الاتنين).
   placed: [],
   handled: [],
+  // "سمّي بيتزاك" (24 حرف) — بيظهر في الإيصال وعلى غطا العلبة وفي لينك المشاركة
+  name: "",
 };
+
+/** البيتزا المتشاركة لازم يبقى فيها صوص عشان تتطلب — لو مفيش بنبدأ بالبيتزا صوص */
+const withSauce = (ids) => (hasSauce(ids) ? ids : ["pizzaSauce", ...ids]);
+
+/** المقاس + العجينة من اللينك (لو العجينة مش متاحة في المقاس → أوريجينال) */
+const sharedBase = (state, p) => ({
+  basePizzaId: p.basePizzaId ?? BUILDER_BASE_PIZZA_ID,
+  size: p.size,
+  crust: crustById[p.crust]?.sizes.includes(p.size) ? p.crust : "original",
+  name: p.name,
+});
 
 /** placed/handled بيفضلوا جوه toppings بس (الصوص الحصري بيشيل اللي قبله، الشيل، التفضية) */
 const keepIn = (list, toppings) => list.filter((id) => toppings.includes(id));
@@ -162,6 +176,34 @@ export function orderReducer(state, action) {
       if (state.phase !== "building" || !hasSauce(state.toppings) || state.presetPending.length) return state;
       return { ...state, phase: "baking", orderId: action.orderId ?? makeOrderId() };
 
+    case "SET_NAME":
+      return { ...state, name: sanitizeName(action.name) };
+
+    // "شوفها بتتعمل": نفس الوصفة الجاهزة — المكونات بتنزل واحدة واحدة (PRESET_STEP) والإيد بتحطها
+    case "REPLAY_START":
+      return {
+        ...initialOrder,
+        ...sharedBase(state, action.pizza),
+        phase: "building",
+        presetPending: withSauce(action.pizza.toppings),
+        generation: state.generation + 1,
+      };
+
+    // "تخطي" وسط العرض: على طول للعلبة المقفولة بالشكل النهائي
+    case "REPLAY_SKIP": {
+      const toppings = withSauce(action.pizza.toppings).reduce((acc, id) => withTopping(acc, id) ?? acc, []);
+      const st = matchBase({ ...initialOrder, ...sharedBase(state, action.pizza), toppings });
+      return {
+        ...st,
+        phase: "done",
+        placed: toppings,
+        handled: toppings,
+        cuts: action.pizza.cuts.reduce((acc, a) => (isNewCut(acc, a) ? [...acc, normalizeCut(a)] : acc), []),
+        orderId: state.orderId ?? makeOrderId(),
+        generation: state.generation + 1,
+      };
+    }
+
     // الفرن خلص → البيتزا ترجع النص وتستنى السكينة
     case "BAKE_DONE":
       return state.phase === "baking" ? { ...state, phase: "slicing", cuts: [] } : state;
@@ -259,6 +301,18 @@ export function usePizzaOrder() {
       },
       bakeDone: () => dispatch({ type: "BAKE_DONE" }),
       addCut: (angle) => dispatch({ type: "ADD_CUT", angle }),
+      setName: (name) => dispatch({ type: "SET_NAME", name }),
+      startReplay: (pizza) => {
+        clearPresetTimers();
+        dispatch({ type: "REPLAY_START", pizza });
+        withSauce(pizza.toppings).forEach((_, i) => {
+          presetTimers.current.push(setTimeout(() => dispatch({ type: "PRESET_STEP" }), PRESET_STAGGER_MS * (i + 1)));
+        });
+      },
+      skipReplay: (pizza) => {
+        clearPresetTimers();
+        dispatch({ type: "REPLAY_SKIP", pizza });
+      },
       toppingPlaced: (id) => dispatch({ type: "TOPPING_PLACED", id }),
       handDone: (id) => dispatch({ type: "HAND_DONE", id }),
       finishSlicing: () => dispatch({ type: "FINISH_SLICING" }),
