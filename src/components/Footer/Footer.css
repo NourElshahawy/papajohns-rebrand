@@ -127,12 +127,48 @@
   stroke-linejoin: round;
 }
 
-.footer__rights {
+/* السطر الأخير: © على ناحية، والـcredit على الناحية التانية */
+.footer__bottom {
   grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-6);
   padding-top: var(--sp-3);
   border-top: 1.5px dashed var(--chalk-dim);
+}
+
+.footer__rights {
   font-size: var(--fs-md);
   color: var(--chalk-dim);
+}
+
+.footer__credit {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-lg);
+}
+
+.footer__credit-icon {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* الخط المتعرّج (زي "تابعنا") بيظهر مع hover/focus */
+.footer__credit-line {
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.footer__credit:hover .footer__credit-line,
+.footer__credit:focus-visible .footer__credit-line {
+  opacity: 1;
 }
 
 /* ---------- الحافة الخشب + طباشير + أستيكة ---------- */

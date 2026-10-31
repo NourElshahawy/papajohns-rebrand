@@ -21,7 +21,9 @@ export const strings = {
     hotline: { ar: "الخط الساخن", en: "Hotline" },
     whatsapp: { ar: "كلمنا واتساب", en: "Chat on WhatsApp" },
     call: { ar: "اتصل بالخط الساخن", en: "Call the hotline" },
-    openMenu: { ar: "افتح القائمة", en: "Open menu" },
+    menuTicket: { ar: "المنيو", en: "Menu" },
+    langShort: { ar: "EN", en: "ع" }, // اللغة التانية بحروفها
+    switchLang: { ar: "Switch to English", en: "التحويل للعربية" },
     primary: { ar: "أقسام الصفحة", en: "Page sections" },
   },
 
@@ -119,6 +121,11 @@ export const strings = {
   },
 
   footer: {
+    credit: { ar: "فكرة وتنفيذ: نور الشهاوي", en: "Concept & build: Nour Elshahawy" },
+    creditMessage: {
+      ar: "شفت موقع بابا جونز اللي عملته وعايز أتكلم معاك",
+      en: "I saw the Papa John's site you built and I'd like to talk",
+    },
     follow: { ar: "تابعنا", en: "Follow us" },
     sections: { ar: "الأقسام", en: "Sections" },
   },

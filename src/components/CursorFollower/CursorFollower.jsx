@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 import "./CursorFollower.css";
 
@@ -10,6 +11,7 @@ const HAND_ABOVE_CHIP = 10;
  * بيتعمل mount بس وقت السحب، والكيرسر الأصلي بيستخبى (Scene.css: .scene.is-dragging).
  * start = { x, y } نقطة بداية السحب + { ox, oy } المسافة من الماوس لنص المكوّن،
  * عشان الإيد تقعد فوق المكوّن مش فوق نقطة المسك.
+ * portal على الـbody: المشهد stacking context (z 0) فجوّاه مايقدرش يعدّي فوق الهيدر.
  */
 export default function CursorFollower({ start }) {
   const ox = start.ox ?? 0;
@@ -28,7 +30,7 @@ export default function CursorFollower({ start }) {
     return () => window.removeEventListener("pointermove", move);
   }, [x, y, ox, oy]);
 
-  return (
+  return createPortal(
     <motion.div className="cursor-follower" style={{ x: sx, y: sy }} aria-hidden>
       <span className="cursor-follower__shadow" />
       <svg className="cursor-follower__glove" width="40" height="40" viewBox="0 0 48 48">
@@ -39,6 +41,7 @@ export default function CursorFollower({ start }) {
         </g>
         <path className="cursor-follower__cuff" d="M13 40h25v4a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z" />
       </svg>
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }

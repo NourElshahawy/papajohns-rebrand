@@ -1,5 +1,12 @@
-/* الهيدر شفاف وقاعد على الشريط السادة اللي فوق صورة الرخامة، وثابت فوق كل الصفحات */
+/*
+ * الهيدر = شريط تذاكر المطبخ: شريط ستانلس رفيع والتذاكر متعلقة عليه بمشابك.
+ * الارتفاع = --header-h (المشهد محسوب عليه). فوق كل حاجة ماعدا الـLightbox وكيرسر السحب (portal على الـbody).
+ */
 .header {
+  --rail-top: 22px;
+  --rail-h: 10px;
+  --ticket-top: calc(var(--rail-top) + 4px); /* المشبك راكب على الشريط */
+  --ticket-h: 38px;
   position: fixed;
   top: 0;
   inset-inline: 0;
@@ -7,7 +14,7 @@
   height: var(--header-h);
 }
 
-/* خلفية زجاج بتظهر (opacity بس) لما الصفحات تعدّي تحته */
+/* خلفية كريمي بتظهر (opacity بس) بعد أول scroll */
 .header::before {
   content: "";
   position: absolute;
@@ -21,221 +28,199 @@
   pointer-events: none;
 }
 
-.header.is-scrolled::before {
+.header.is-scrolled::before,
+.header.is-open::before {
   opacity: 1;
 }
 
-.header__inner {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--sp-4);
-  width: min(100% - 2 * var(--sp-4), 1320px);
-  height: 100%;
-  margin-inline: auto;
+/* ---------- الشريط الستانلس ---------- */
+.header__rail {
+  position: absolute;
+  top: var(--rail-top);
+  inset-inline: var(--sp-2);
+  height: var(--rail-h);
+  border-radius: var(--rail-h);
+  background:
+    linear-gradient(180deg, var(--steel-highlight) 0 1px, transparent 1px),
+    repeating-linear-gradient(90deg, var(--steel-grain) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--steel-light), var(--steel) 55%, var(--steel-dark));
+  box-shadow: 0 3px 5px var(--scene-shadow), 0 8px 14px var(--scene-shadow);
 }
 
-/* اللوجو أبيض — بيتحط على "تاب" أحمر نازل من فوق */
-.header__logo {
-  justify-self: start;
-  align-self: start;
+/* مسامير في الطرفين */
+.header__rail::before,
+.header__rail::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--steel-highlight), var(--steel-dark) 70%);
+  box-shadow: inset 0 0 0 1px var(--steel-dark);
+}
+
+.header__rail::before {
+  inset-inline-start: 4px;
+}
+
+.header__rail::after {
+  inset-inline-end: 4px;
+}
+
+/* ---------- صف التذاكر ---------- */
+.header__inner {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  width: min(100% - 2 * var(--sp-6), 1320px);
+  height: 100%;
+  margin-inline: auto;
+  padding-top: var(--ticket-top);
+}
+
+.header__nav {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.header__links {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.header__slot {
+  flex: 0 0 auto;
+}
+
+/* ---------- التذكرة ---------- */
+.header__ticket {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--ticket-h);
+  border-radius: 2px;
+  /* ورق خفيف (نفس فكرة الإيصال) + حافة مخرّمة فوق */
+  background-color: var(--pj-white);
+  background-image:
+    radial-gradient(circle at 4px 0, transparent 1.6px, var(--pj-white) 2px),
+    repeating-linear-gradient(0deg, var(--paper-grain) 0 1px, transparent 1px 4px);
+  background-size: 8px 4px, auto;
+  background-repeat: repeat-x, repeat;
+  color: var(--pj-ink);
+  box-shadow: 0 2px 3px var(--scene-shadow), 0 6px 10px var(--scene-shadow);
+}
+
+/* المشبك الستانلس اللي ماسك التذكرة في الشريط */
+.header__clip {
+  position: absolute;
+  top: -7px;
+  inset-inline-start: calc(50% - 7px);
+  z-index: 1;
+  width: 14px;
+  height: 10px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--steel-light), var(--steel-dark));
+  box-shadow: inset 0 -3px 0 -2px var(--steel-dark), 0 1px 2px var(--scene-shadow);
+  pointer-events: none;
+}
+
+.header__link,
+.header__menu-btn,
+.header__logo,
+.header__phone-wa,
+.header__phone-num {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 0 14px;
+  font-family: var(--font-ar);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+[lang="en"] .header__link,
+[lang="en"] .header__menu-btn {
+  font-family: var(--font-en);
+}
+
+/* ختم ✓ أحمر في ركن التذكرة النشطة */
+.header__stamp {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
   display: grid;
   place-items: center;
-  height: calc(var(--header-h) - var(--sp-2));
-  padding: var(--sp-2) var(--sp-4);
-  background: var(--pj-red);
-  border-end-start-radius: var(--radius-md);
-  border-end-end-radius: var(--radius-md);
-  box-shadow: var(--shadow-md);
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--pj-red);
+  border-radius: 50%;
+  color: var(--pj-red);
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1;
+  rotate: -12deg;
+  pointer-events: none;
+}
+
+/* ---------- اللوجو: تذكرة حمرا أطول ---------- */
+.header__ticket--logo {
+  height: 48px;
+  background-color: var(--pj-red);
+  background-image:
+    radial-gradient(circle at 4px 0, transparent 1.6px, var(--pj-red) 2px),
+    repeating-linear-gradient(0deg, var(--paper-grain) 0 1px, transparent 1px 4px);
 }
 
 .header__logo img {
   width: auto;
-  height: 100%;
-  max-height: 52px;
+  height: 30px;
 }
 
-/* ---------- Links ---------- */
-.header__links {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-1);
-}
-
-.header__link {
-  display: inline-block;
-  padding: var(--sp-2) var(--sp-3);
-  border-radius: var(--radius-pill);
-  font-weight: 700;
-  white-space: nowrap;
-  transition: background var(--dur-fast), color var(--dur-fast);
-}
-
-.header__link:hover,
-.header__link:focus-visible {
-  background: var(--pj-red-soft);
-  color: var(--pj-red);
-}
-
-/* ---------- Actions ---------- */
-.header__actions {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-}
-
-.header__phone {
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--wa-green-strong);
+/* ---------- الخط الساخن: تذكرة خضرا ---------- */
+.header__ticket--hotline {
+  background-color: var(--wa-green-strong);
+  background-image:
+    radial-gradient(circle at 4px 0, transparent 1.6px, var(--wa-green-strong) 2px),
+    repeating-linear-gradient(0deg, var(--paper-grain) 0 1px, transparent 1px 4px);
   color: var(--pj-white);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-}
-
-.header__phone a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  transition: background var(--dur-fast);
-}
-
-.header__phone a:hover,
-.header__phone a:focus-visible {
-  background: var(--wa-green-deep);
 }
 
 .header__phone-wa {
-  padding-inline: var(--sp-3) var(--sp-1);
+  padding-inline: 12px 4px;
 }
 
-/* الرقم dir="ltr" جوه pill ممكن يكون RTL — padding متساوي عشان مايتقصش عند الحافة المدورة */
 .header__phone-num {
-  padding-inline: var(--sp-3);
+  padding-inline: 4px 14px;
   font-family: var(--font-en);
-  font-weight: 800;
   font-size: var(--fs-lg);
+  font-weight: 800;
   letter-spacing: 0.03em;
 }
 
-.header .lang-toggle {
-  background: var(--glass);
+/* ---------- اللغة: تذكرة صغيرة ---------- */
+.header__ticket--lang {
+  width: 38px;
+  height: 30px;
 }
 
-.header__nav-lang {
+/* ---------- موبايل: لوجو + خط ساخن + "المنيو ☰" ---------- */
+.header__spacer {
+  flex: 1;
+}
+
+.header__drop {
   display: none;
 }
 
-/* ---------- Burger (mobile) ---------- */
-.header__burger {
-  display: none;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  width: 44px;
-  height: 44px;
-  padding: 10px;
-}
-
-.header__burger span {
-  display: block;
-  height: 2.5px;
-  border-radius: 2px;
-  background: var(--pj-ink);
-  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast);
-}
-
-.header__burger.is-open span:nth-child(1) {
-  transform: translateY(7.5px) rotate(45deg);
-}
-
-.header__burger.is-open span:nth-child(2) {
-  opacity: 0;
-}
-
-.header__burger.is-open span:nth-child(3) {
-  transform: translateY(-7.5px) rotate(-45deg);
-}
-
-@media (max-width: 1100px) {
-  .header__link {
-    padding-inline: var(--sp-2);
-  }
-}
-
-/* ---------- Mobile: لوجو + الرقم + برجر، واللينكات في dropdown ---------- */
 @media (max-width: 900px) {
-  .header__inner {
-    grid-template-columns: auto 1fr;
-  }
-
-  .header__burger {
-    display: flex;
-  }
-
-  .header__actions {
-    gap: var(--sp-2);
-  }
-
-  .header__actions .lang-toggle {
-    display: none;
-  }
-
-  .header__nav-lang {
-    display: block;
-    padding: var(--sp-2) var(--sp-4);
-  }
-
-  .header__nav {
-    position: absolute;
-    top: 100%;
-    inset-inline: var(--sp-4);
-    padding: var(--sp-3);
-    background: var(--glass-strong);
-    backdrop-filter: blur(12px);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-md);
-    opacity: 0;
-    transform: translateY(-8px);
-    visibility: hidden;
-    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility var(--dur-base);
-  }
-
-  .header__nav.is-open {
-    opacity: 1;
-    transform: none;
-    visibility: visible;
-  }
-
-  .header__links {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .header__link {
-    display: block;
-    padding: var(--sp-3) var(--sp-4);
-    font-size: var(--fs-lg);
-  }
-
-  .header__phone-num {
-    font-size: var(--fs-md);
-  }
-}
-
-@media (max-width: 420px) {
-  .header__logo {
-    padding-inline: var(--sp-3);
-  }
-}
-
-/* ---------- Phone: هيدر 56px بخلفية نص شفافة عشان يفضل مقروء فوق الرخامة ---------- */
-@media (max-width: 900px) {
-  .header::before {
-    opacity: 1;
+  .header {
+    --rail-top: 12px;
+    --rail-h: 8px;
+    --ticket-h: 34px;
   }
 
   .header__inner {
@@ -243,31 +228,62 @@
     width: calc(100% - 2 * var(--sp-3));
   }
 
+  .header__ticket--logo {
+    height: 40px;
+  }
+
   .header__logo {
-    height: calc(var(--header-h) - var(--sp-1));
-    padding: var(--sp-2) var(--sp-3);
+    padding-inline: var(--sp-2);
   }
 
   .header__logo img {
-    max-height: 32px;
-  }
-
-  .header__phone a {
-    min-height: 36px;
-  }
-
-  .header__phone-wa {
-    padding-inline: var(--sp-2) var(--sp-1);
+    height: 24px;
   }
 
   .header__phone-num {
-    padding-inline: var(--sp-2);
     font-size: var(--fs-md);
+    padding-inline-end: var(--sp-2);
   }
 
-  .header__burger {
-    width: 40px;
+  .header__menu-btn,
+  .header__link {
+    padding-inline: var(--sp-3);
+    font-size: 14px;
+  }
+
+  /* العمود اللي بينزل تحت تذكرة المنيو، فوق خلفية كريمي */
+  .header__drop {
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    display: flex;
+    justify-content: flex-end;
+    padding: var(--sp-3) var(--sp-4) var(--sp-6);
+    background: var(--header-cream);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .header__drop-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--sp-4);
+  }
+
+  .header__drop-item {
+    min-width: 150px;
     height: 40px;
-    padding: 9px;
+  }
+
+  .header__drop-item .header__link {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .header__drop-item.header__ticket--lang {
+    min-width: 0;
+    width: 44px;
   }
 }

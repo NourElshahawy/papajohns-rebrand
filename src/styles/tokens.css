@@ -95,6 +95,13 @@
   --wood-ledge: #7c5631;
   --eraser-felt: #4a4a4a;
 
+  /* شريط التذاكر (الهيدر): ستانلس */
+  --steel-light: #e4e6e8;
+  --steel: #b9bdc1;
+  --steel-dark: #7d8287;
+  --steel-highlight: rgba(255, 255, 255, 0.9);
+  --steel-grain: rgba(255, 255, 255, 0.18);
+
   /* خلفية الهيدر بعد الـscroll — كريمي يبان جزء من الترابيزة */
   --header-cream: rgba(255, 248, 239, 0.8);
 

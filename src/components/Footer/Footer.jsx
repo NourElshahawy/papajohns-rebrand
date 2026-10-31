@@ -77,7 +77,24 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className="footer__rights">{t("common.rights")}</p>
+        <div className="footer__bottom">
+          <p className="footer__rights">{t("common.rights")}</p>
+          <a
+            className="footer__credit"
+            href={`${contact.creditWhatsapp}?text=${encodeURIComponent(t("footer.creditMessage"))}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <svg className="footer__credit-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+              <path d="M4 20l1.3-4A8.3 8.3 0 1 1 8.4 19z" />
+              <path d="M9 8.5c0 3.5 3 6.5 6.5 6.5l1-1.6-2-1-1 1c-1.3-.5-2.4-1.6-2.9-2.9l1-1-1-2z" />
+            </svg>
+            <span>{t("footer.credit")}</span>
+            <svg className="footer__underline footer__credit-line" viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M2 7c14-4 26 3 40-1s25-4 38 0 24 3 38-2" />
+            </svg>
+          </a>
+        </div>
       </div>
 
       {/* الحافة اللي تحت + طباشير وأستيكة */}
