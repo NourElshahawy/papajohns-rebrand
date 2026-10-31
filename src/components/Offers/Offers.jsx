@@ -13,19 +13,22 @@ import "./Offers.css";
 
 /** لكل بوستر: ميل ثابت (−6..6°) وحجم (200–240px نسبةً لـ220) — "صور" متلزقة على التلاجة مش grid */
 const TILT = [-5, 3, -2, 6, -4, 2, -6];
-const SIZE = [230, 210, 240, 200, 225, 215, 235];
+/** تفاوت بسيط في الحجم (±6%) — أكبر من كده الصفين مايتلمّوش في الباب */
+const SIZE = [1.04, 0.96, 1.06, 0.95, 1.03, 0.97, 1.05];
 const MAGNET = ["red", "white", "red", "red", "white", "red", "white"];
 
 const HOVER = { y: -6, rotate: 0, transition: { type: "spring", stiffness: 380, damping: 24 } };
 
 /**
  * العروض = باب تلاجة (public/bg/fridge) بيدخل من ناحية الـstart، والبوسترات متلزقة عليه زي صور بولارويد
- * بمغناطيس، صفين متداخلين. البوستر بيقع على الباب واحد ورا التاني. الضغط → Lightbox.
- * موبايل: التلاجة بعرض الشاشة والبوسترات صف واحد بيتسحب (useHorizontalScroller).
+ * بمغناطيس، صفين متداخلين على ~85% من عرض الباب. تاج "العروض" برّه الباب: على الرخامة فوق ركن الـstart
+ * وراكب على حافته 12px. البوستر بيقع على الباب واحد ورا التاني. الضغط → Lightbox.
+ * موبايل/تابلت (≤960px): التلاجة بعرض الشاشة والبوسترات صف واحد بيتسحب (useHorizontalScroller).
  */
 export default function Offers() {
   const { t, isRtl } = useLang();
-  const mobile = useMediaQuery("(max-width: 760px)");
+  // تابلت وموبايل: صف بيتسحب (4 بوسترات في صف مايتلمّوش في عرض تابلت)
+  const mobile = useMediaQuery("(max-width: 960px)");
   const scroller = useHorizontalScroller();
   const [open, setOpen] = useState(null); // index جوه posters
   const posters = offers.filter((o) => o.image).map((o) => ({ id: o.id, src: o.image, title: t(o.name) }));
@@ -36,7 +39,7 @@ export default function Offers() {
       <motion.li
         key={o.id}
         className="offers__item"
-        style={{ "--poster-scale": SIZE[i % SIZE.length] / 220 }}
+        style={{ "--poster-scale": SIZE[i % SIZE.length] }}
         {...dropProps(i, 0.09, { rotate: TILT[i % TILT.length] })}
         whileHover={HOVER}
       >

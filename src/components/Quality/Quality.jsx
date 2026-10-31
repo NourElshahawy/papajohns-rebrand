@@ -10,8 +10,9 @@ const WRITE_S = 0.7; // كل سطر بيتكتب في 700ms، ورا بعض
 
 /**
  * الجودة = مكتوبة بالصباع في الدقيق: مساحة من الرخامة متغطية دقيق، والتلات سطور بخط اليد
- * بلون الرخامة اللي بانت تحت (multiply). كل سطر بيظهر بمسحة clip-path من الـstart للـend كأنه بيتكتب،
- * و"1984" جنب أول سطر جوه دايرة مرسومة.
+ * بلون الرخامة اللي بانت تحت (multiply). كل سطر بيظهر بمسحة clip-path من الـstart للـend كأنه بيتكتب
+ * (المسحة على الكلام نفسه، مش على السطر، عشان الدودل اللي برّه السطر مايتقصش).
+ * "1984" جوه دايرة مرسومة على ناحية الـstart من أول سطر، في نصه رأسيًا.
  */
 export default function Quality() {
   const { t, isRtl } = useLang();
@@ -26,10 +27,10 @@ export default function Quality() {
         <motion.div className="quality__flour" {...DROP}>
           <motion.ol className="quality__lines" initial="hidden" whileInView="written" viewport={{ once: true, amount: 0.5 }}>
             {strings.quality.lines.map((line, i) => (
-              <motion.li
-                key={i}
-                className="quality__line"
-                variants={
+              <li key={i} className="quality__line">
+                <motion.span
+                  className="quality__text"
+                  variants={
                   reduce
                     ? {}
                     : {
@@ -39,9 +40,10 @@ export default function Quality() {
                           transition: { duration: WRITE_S, ease: "linear", delay: 0.4 + i * WRITE_S },
                         },
                       }
-                }
-              >
-                <span>{t(line)}</span>
+                  }
+                >
+                  {t(line)}
+                </motion.span>
                 {i === 0 && (
                   <span className="quality__year" aria-hidden>
                     {t("quality.year")}
@@ -50,7 +52,7 @@ export default function Quality() {
                     </svg>
                   </span>
                 )}
-              </motion.li>
+              </li>
             ))}
           </motion.ol>
         </motion.div>

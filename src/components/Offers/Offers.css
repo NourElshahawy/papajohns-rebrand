@@ -1,19 +1,27 @@
 /* ---------- باب التلاجة ---------- */
 .offers {
   align-items: center;
+  /* مكان للتاج اللي فوق الباب */
+  padding-top: calc(var(--header-h) + 64px);
 }
 
 .offers__fridge {
-  /* حجم البوستر الأساسي: صفين لازم يتلمّوا في الباب (البوستر 800×1132 + إطار 6px) */
-  --fridge-h: min(78dvh, calc(100dvh - var(--header-h) - var(--sp-12)));
-  --poster: clamp(130px, calc((var(--fridge-h) - 175px) / 2 / 1.45), 220px);
+  /* البوستر 800×1132؛ الكارت (إطار + اسم) ≈ عرض × 1.57. صفين متداخلين 28% → ارتفاعهم ≈ 1.72 كارت.
+     العرض = clamp(220px, 19vw, 300px) بس مايزيدش عن اللي يخلّي الصفين يتلمّوا في الباب. */
+  --fridge-h: min(86dvh, calc(100dvh - var(--header-h) - 96px));
+  /* + سقف بالعرض: 4 بوسترات في 85% من الباب (82vw) مع مسافات */
+  --poster: min(clamp(220px, 19vw, 300px), calc((var(--fridge-h) - 40px - var(--tag-clear)) / 2.7), calc(82vw * 0.85 / 4.3));
+  /* البوسترات بتبدأ تحت جزء التاج اللي راكب على الباب (12px + المغناطيس + هامش) */
+  --tag-clear: 28px;
+  --row-overlap: 0.28;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   width: 82vw;
   height: var(--fridge-h);
-  padding: var(--sp-4) var(--sp-6) var(--sp-6);
+  padding: var(--sp-4) var(--sp-6);
   border-radius: 18px;
   background: url("/bg/fridge-1280.jpg") center / cover no-repeat;
   box-shadow: var(--shadow-object-lift);
@@ -25,39 +33,47 @@
   }
 }
 
-/* التاج متلزق على الباب */
+/* التاج برّه الباب: فوق ركن الـstart، راكب على الحافة 12px، والوصف جنبه على الرخامة */
 .offers__fridge .section-heading {
-  margin-bottom: var(--sp-6);
+  position: absolute;
+  bottom: calc(100% - 12px);
+  inset-inline-start: var(--sp-6);
+  z-index: 3;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  margin: 0;
+  text-align: start;
 }
 
 .offers__fridge .section-heading__subtitle {
-  color: var(--pj-ink);
+  margin-top: 2px;
+  white-space: nowrap;
 }
 
-/* البوسترات: صفين متداخلين (التاني تحت الأول ومتزحزح نص بوستر) */
+/* البوسترات: صفين على 85% من عرض الباب؛ التاني متزحزح نص خطوة ولابس على تحت الأول */
 .offers__door {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 0;
+  width: 85%;
+  margin-top: var(--tag-clear);
 }
 
 .offers__row {
   display: flex;
-  justify-content: center;
+  justify-content: space-between;
 }
 
 .offers__row--second {
-  margin-top: calc(var(--poster) * -0.12);
+  justify-content: space-around;
+  padding-inline: calc(var(--poster) * 0.35);
+  margin-top: calc(var(--poster) * -1.57 * var(--row-overlap));
 }
 
 .offers__item {
   position: relative;
   flex: 0 0 auto;
   width: calc(var(--poster) * var(--poster-scale, 1));
-  margin-inline: calc(var(--poster) * -0.06);
 }
 
 /* مغناطيس في نص الحافة العليا */
@@ -124,7 +140,7 @@
 
 .offers__name {
   font-family: var(--font-hand);
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   line-height: 1.1;
   color: var(--pj-ink);
   text-align: center;
@@ -133,13 +149,29 @@
   text-overflow: ellipsis;
 }
 
-/* ---------- موبايل: التلاجة بعرض الشاشة، والبوسترات صف بيتسحب ---------- */
-@media (max-width: 760px) {
+/* ---------- موبايل/تابلت: التلاجة بعرض الشاشة، والبوسترات صف بيتسحب ---------- */
+@media (max-width: 960px) {
   .offers__fridge {
-    --poster: 46vw;
+    --poster: min(64vw, 340px);
+    --tag-clear: var(--sp-4);
     width: calc(100vw - 2 * var(--sp-3));
     height: auto;
-    padding: var(--sp-4) var(--sp-2) var(--sp-6);
+    padding: var(--sp-6) var(--sp-2);
+  }
+
+  .offers {
+    padding-top: calc(var(--header-h) + 96px);
+  }
+
+  /* الوصف فوق التاج (على الرخامة)، والتاج راكب على حافة الباب */
+  .offers__fridge .section-heading {
+    inset-inline-start: var(--sp-3);
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+
+  .offers__fridge .section-heading__subtitle {
+    white-space: normal;
   }
 
   .offers__fridge .scroll-arrows {
@@ -149,12 +181,11 @@
   .offers__row--scroll {
     justify-content: flex-start;
     gap: var(--sp-4);
-    padding: var(--sp-6) var(--sp-4) var(--sp-4);
+    padding: var(--sp-4) var(--sp-4) var(--sp-2);
     scroll-snap-type: x proximity;
   }
 
   .offers__row--scroll .offers__item {
-    margin-inline: 0;
     scroll-snap-align: center;
   }
 }

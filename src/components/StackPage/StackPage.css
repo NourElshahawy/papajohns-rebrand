@@ -8,6 +8,9 @@
   flex-direction: column;
   justify-content: center;
   min-height: 100dvh;
+  /* الحاجات اللي بتدخل من برّه (التلاجة من ناحية الـstart، الأطباق) مايوسّعوش الصفحة بالعرض —
+     clip مش hidden: مش scroll container، فالـsticky والـpager زي ما هم */
+  overflow-x: clip;
   /* الهيدر ثابت فوق كل حاجة */
   padding-block: calc(var(--header-h) + var(--sp-4)) var(--sp-8);
 }

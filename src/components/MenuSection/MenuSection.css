@@ -1,6 +1,12 @@
+/* صفين × 5 أطباق (150px) في الشاشة؛ الباقي بالسحب الأفقي. القسم كله لازم يتلم في 768px */
 .menu-section {
-  /* الطبق: صفين (طبق + تاج) لازم يتلمّوا في الشاشة تحت العنوان والتابات */
-  --plate-size: clamp(100px, calc((100dvh - var(--header-h) - 210px) / 2 - 95px), 170px);
+  --plate-size: 150px;
+  --plate-gap: 28px;
+  padding-block: calc(var(--header-h) + var(--sp-2)) var(--sp-2);
+}
+
+.menu-section .section-heading {
+  margin-bottom: var(--sp-2);
 }
 
 /* ---------- التابات: تذاكر طلب متشبّكة ---------- */
@@ -9,7 +15,7 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--sp-2) var(--sp-3);
-  margin-bottom: var(--sp-4);
+  margin-bottom: var(--sp-1);
 }
 
 .menu-section__tab {
@@ -65,10 +71,10 @@
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(2, auto);
-  grid-auto-columns: calc(var(--plate-size) + 64px);
+  grid-auto-columns: calc(var(--plate-size) + 48px);
   justify-content: safe center;
-  gap: var(--sp-3) var(--sp-4);
-  padding: var(--sp-3) var(--sp-4) var(--sp-4);
+  gap: var(--sp-3) var(--plate-gap);
+  padding: var(--sp-2) var(--sp-4);
 }
 
 .menu-section__item {
@@ -112,8 +118,8 @@
   align-items: center;
   gap: 1px;
   width: calc(var(--plate-size) + 40px);
-  margin-top: var(--sp-3);
-  padding: var(--sp-1) var(--sp-2) var(--sp-2);
+  margin-top: var(--sp-2);
+  padding: 2px var(--sp-2) var(--sp-1);
   background:
     repeating-linear-gradient(115deg, var(--kraft-fiber) 0 2px, transparent 2px 7px),
     var(--box-kraft);
@@ -128,8 +134,8 @@
   content: "";
   order: 1;
   width: 2px;
-  height: var(--sp-3);
-  margin-bottom: calc(-1 * var(--sp-3));
+  height: var(--sp-2);
+  margin-bottom: calc(-1 * var(--sp-2));
   background: var(--pj-red);
 }
 
@@ -191,7 +197,8 @@
 
 @media (max-width: 760px) {
   .menu-section {
-    --plate-size: clamp(96px, 30vw, 130px);
+    --plate-size: 120px;
+    --plate-gap: var(--sp-3);
   }
 
   .menu-section__tabs {

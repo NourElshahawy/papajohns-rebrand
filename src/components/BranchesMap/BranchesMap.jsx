@@ -79,7 +79,8 @@ const toPct = (r) => {
 
 /**
  * "خريطة الفوطة": فوطة مطبخ كاروهات (زي اللي في الخلفية) وعليها مصر مرسومة بالأبيض،
- * 4 نقط بتنبض للمناطق. hover/ضغطة على نقطة → المناطق بتطلع ستيكرز جنبها والنقطة تبقى خضرا.
+ * 4 نقط بتنبض للمناطق. القاهرة الكبرى مفتوحة من الأول؛ hover/ضغطة على نقطة بتبدّل (وآخر واحدة بتفضل مفتوحة)
+ * → المناطق بتطلع ستيكرز جنبها والنقطة تبقى خضرا.
  * تحت: سطر + كل المناطق كـchips (للموبايل والـaccessibility) — الضغط على chip بينوّر النقطة بتاعتها.
  * الضغط على ستيكر أو chip بيفتح BranchTicket بفروع المنطقة (popover جنب الفوطة / bottom sheet على الموبايل).
  */
@@ -98,7 +99,8 @@ function useIsSheet() {
 }
 export default function BranchesMap() {
   const { t, lang } = useLang();
-  const [active, setActive] = useState(null);
+  // الفوطة عمرها ما تبقى فاضية: القاهرة الكبرى مفتوحة من الأول، وآخر منطقة اتفتحت بتفضل مفتوحة
+  const [active, setActive] = useState(regions[0].id);
   const [activeArea, setActiveArea] = useState(null);
   const [ticket, setTicket] = useState(null); // area id
   const isSheet = useIsSheet();
@@ -121,14 +123,7 @@ export default function BranchesMap() {
   return (
     <div className="branches-map">
       <div className="branches-map__stage">
-        <div
-          className="branches-map__towel"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setActive(null);
-          }}
-          onKeyDown={(e) => e.key === "Escape" && setActive(null)}
-          role="presentation"
-        >
+        <div className="branches-map__towel">
           <div className="branches-map__canvas" role="group" aria-label={t("branches.mapLabel")}>
             <svg className="branches-map__svg" viewBox={`0 0 ${VB_W} ${VB_H}`} aria-hidden>
               <path className="branches-map__egypt" d={OUTLINE_D} />
@@ -151,7 +146,7 @@ export default function BranchesMap() {
                   aria-expanded={isActive}
                   aria-controls={isActive ? `branches-pop-${r.id}` : undefined}
                   onPointerEnter={(e) => e.pointerType === "mouse" && open(r.id)}
-                  onClick={() => (isActive ? setActive(null) : open(r.id))}
+                  onClick={() => open(r.id)}
                 />
               );
             })}
