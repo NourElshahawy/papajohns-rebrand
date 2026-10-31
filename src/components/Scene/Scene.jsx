@@ -408,17 +408,29 @@ export default function Scene() {
                     <PresetsBar activeId={state.basePizzaId} onSelect={order.applyPreset} />
                   </motion.div>
                 )}
-                {isSlicing && !cuts.length && (
-                  <motion.p
-                    key="slice-hint"
-                    className="scene__hint"
+                {/* slicing: "اسحب…" قبل أول قطع + زرار كرافت تحت البيتزا يخلّص المرحلة من غير الإيصال
+                    ("تخطي" قبل أي قطع، "عبّيها في العلبة" بعدها) — الموبايل عنده الزرار في شريط الـsheet */}
+                {isSlicing && (
+                  <motion.div
+                    key="slice-finish"
+                    className="scene__finish"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.4 }}
                   >
-                    {t("builder.sliceHint")}
-                  </motion.p>
+                    {!cuts.length && <p className="scene__hint">{t("builder.sliceHint")}</p>}
+                    {!replaying &&
+                      (cuts.length ? (
+                        <button type="button" className="scene__finish-btn" onClick={order.finishSlicing}>
+                          {t("builder.boxIt")}
+                        </button>
+                      ) : (
+                        <button type="button" className="scene__finish-skip" onClick={order.finishSlicing}>
+                          {t("builder.skip")}
+                        </button>
+                      ))}
+                  </motion.div>
                 )}
               </AnimatePresence>
               {phase !== "idle" && <h1 className="visually-hidden">{t("builder.makeItYours")}</h1>}

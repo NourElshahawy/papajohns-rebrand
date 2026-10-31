@@ -266,6 +266,56 @@
   text-align: center;
 }
 
+/* slicing: زرار كرافت تحت البيتزا — المرحلة بتخلص دايمًا حتى لو الإيصال مش باين */
+/* المسرح من غير stacking context في slicing: البيتزا (carrier z 2) تفضل تحت طبقة السكينة (z 3)،
+   والزرار (z 6) فوقها فبيتداس حتى وطبقة القطع شغالة */
+.scene--slicing .scene__stage {
+  z-index: auto;
+}
+
+.scene__finish {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.scene__finish-btn,
+.scene__finish-skip {
+  position: relative;
+  z-index: 6; /* فوق طبقة السكينة */
+  background:
+    repeating-linear-gradient(115deg, var(--kraft-fiber) 0 2px, transparent 2px 7px),
+    var(--box-kraft);
+  color: var(--kraft-ink);
+  clip-path: polygon(0 8%, 5% 0, 50% 6%, 95% 0, 100% 10%, 98% 50%, 100% 90%, 95% 100%, 50% 94%, 5% 100%, 0 92%, 2% 50%);
+  filter: drop-shadow(0 4px 8px var(--scene-shadow));
+  font-weight: 800;
+  transition: transform var(--dur-fast);
+}
+
+.scene__finish-btn {
+  min-height: 48px;
+  padding: var(--sp-2) var(--sp-8);
+  font-size: var(--fs-md);
+}
+
+.scene__finish-skip {
+  min-height: 40px;
+  padding: var(--sp-1) var(--sp-6);
+  font-size: var(--fs-sm);
+}
+
+.scene__finish-btn:hover,
+.scene__finish-skip:hover {
+  transform: translateY(-2px) rotate(-1deg);
+}
+
+.scene__finish-btn:focus-visible,
+.scene__finish-skip:focus-visible {
+  clip-path: none;
+}
+
 .scene__intro {
   margin-top: calc(-1 * var(--sp-8));
   text-align: center;
@@ -467,6 +517,12 @@
 
   .scene__scroll-hint {
     bottom: var(--sp-2);
+  }
+
+  /* الموبايل: شريط الـsheet فيه زرار المرحلة أصلًا */
+  .scene__finish-btn,
+  .scene__finish-skip {
+    display: none;
   }
 
   /* done: الإيصال قاعد تحت — "اتفرج على التوصيل" تحت الهيدر */

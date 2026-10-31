@@ -129,7 +129,8 @@ export const strings = {
 
   // "ابعت بيتزاك" + عرض البيتزا المتشاركة
   share: {
-    nameLabel: { ar: "سمّي بيتزاك", en: "Name your pizza" },
+    nameOptional: { ar: "سمّي بيتزاك (اختياري)", en: "Name your pizza (optional)" },
+    namePlaceholder: { ar: "مثلًا: بيتزا الجمعة", en: "e.g. Friday pizza" },
     boxName: { ar: "بيتزا {name}", en: "{name}'s pizza" },
     sendFriend: { ar: "ابعت بيتزاك لصاحبك", en: "Send it to a friend" },
     copyLink: { ar: "انسخ اللينك", en: "Copy link" },

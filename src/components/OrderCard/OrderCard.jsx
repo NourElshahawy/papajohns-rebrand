@@ -61,8 +61,8 @@ function sharePizza(e, { text, waHref }) {
 
 /**
  * الطلب كإيصال مطبوع — عمود flex واحد ومفيش حاجة فوق حاجة:
- *   هيدر → (مكان الختم) → بيانات الطلب → خط → البنود → الإجمالي → باركود → (done: رقم الطلب + الوصول) → الزرار.
- * القائمة هي الحاجة الوحيدة اللي بتصغر وبتعمل scroll (بفيد تحت)؛ الباقي ثابت.
+ *   [الورقة: هيدر → (مكان الختم) → بيانات الطلب → البنود] → الإجمالي → باركود → [الأكشن: الاسم → قطّعها/done → الزرار].
+ * الأكشن ثابت تحت ودايمًا ظاهر؛ الورقة هي اللي بتصغر (والقائمة بس اللي بتعمل scroll، بفيد تحت).
  * baking/done: ختم أحمر "في الفرن" / "في الطريق" في مكان محجوز بين الهيدر والبيانات، ولو الإيصال
  * مش واخد كفاية (القائمة بقت بتعمل scroll) الختم بيروح فوق الباركود — بيتحسب مرة واحدة لكل مرحلة.
  * على الموبايل بيبقى bottom sheet: شريط 64px (الإجمالي + الزرار) — الضغط عليه أو سحب المقبض لفوق
@@ -178,19 +178,6 @@ export default function OrderCard({
             <img src={logoByLang[lang]} alt="" width="209" height="88" />
           </span>
           <p className="order-card__brand">{t("brand")}</p>
-          {/* "سمّي بيتزاك" — بعد الخَبز */}
-          {(phase === "slicing" || phase === "done") && (
-            <input
-              className="order-card__name-input"
-              type="text"
-              value={name}
-              maxLength={MAX_NAME}
-              placeholder={t("share.nameLabel")}
-              aria-label={t("share.nameLabel")}
-              readOnly={locked}
-              onChange={(e) => onName?.(e.target.value)}
-            />
-          )}
         </div>
 
         {stamp && stampAt === "slot" && <div className="order-card__stamp-slot">{stampEl("slot")}</div>}
@@ -199,15 +186,15 @@ export default function OrderCard({
 
         <dl className="order-card__meta">
           <dt>{t("builder.orderType")}</dt>
-          <dd className={name ? "order-card__pizza-name" : undefined}>{name || t("builder.yourPizza")}</dd>
+          <dd className={`order-card__meta-name ${name ? "order-card__pizza-name" : ""}`}>{name || t("builder.yourPizza")}</dd>
 
           <dt>{t("builder.date")}</dt>
-          <dd>
+          <dd className="order-card__meta-date">
             <time dateTime={now.toISOString()}>{dateText}</time>
           </dd>
 
           <dt id="order-size-label">{t("builder.size")}</dt>
-          <dd>
+          <dd className="order-card__meta-size">
             {editable ? (
               <span className="order-card__sizes" role="group" aria-labelledby="order-size-label">
                 {SIZES.filter((s) => s.id !== "family").map((s) => (
@@ -231,7 +218,7 @@ export default function OrderCard({
           <dt>
             <label htmlFor="order-crust">{t("builder.crust")}</label>
           </dt>
-          <dd>
+          <dd className="order-card__meta-crust">
             {editable ? (
               <select
                 id="order-crust"
@@ -320,6 +307,31 @@ export default function OrderCard({
         <div className="order-card__barcode" aria-hidden />
         {stamp && stampAt === "barcode" && stampEl("barcode")}
       </div>
+
+      {/* "سمّي بيتزاك (اختياري)": في الأكشن اللي تحت — فوق "عبّيها في العلبة" / فوق صف المشاركة.
+          مش مطلوب؛ Enter = عبّيها (لو فيه قطع) — وفي done بيأكّد الاسم بس (مش "اطلب تاني" اللي بيمسح الطلب) */}
+      {(slicing || phase === "done") && (
+        <label className="order-card__naming">
+          <span className="order-card__naming-label">{t("share.nameOptional")}</span>
+          <input
+            className="order-card__name-input"
+            type="text"
+            value={name}
+            maxLength={MAX_NAME}
+            placeholder={t("share.namePlaceholder")}
+            enterKeyHint="done"
+            autoComplete="off"
+            readOnly={locked}
+            onChange={(e) => onName?.(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              if (slicing && cuts > 0 && !locked) onFinishSlicing();
+              else e.currentTarget.blur();
+            }}
+          />
+        </label>
+      )}
 
       {/* "قطّعها بنفسك": عبّيها من أول قطع، وتخطي قبل أي قطع */}
       {slicing && (
