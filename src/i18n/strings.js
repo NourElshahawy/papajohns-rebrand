@@ -145,6 +145,7 @@ export const strings = {
     makeYours: { ar: "اعمل بيتزاك إنت", en: "Make your own" },
     skip: { ar: "تخطي", en: "Skip" },
     replaying: { ar: "بتتعمل دلوقتي…", en: "Being made…" },
+    broken: { ar: "اللينك مش مظبوط", en: "This link looks broken" },
   },
 
   footer: {

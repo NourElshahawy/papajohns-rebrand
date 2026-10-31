@@ -27,12 +27,23 @@
     var(--shadow-object-lift);
 }
 
-/* كل الكلام مكتوب بالطباشير */
+/* كل الكلام مكتوب بالطباشير — أبيض 100% بهالة 1px، من غير blur */
 .footer__board,
 .footer__board a {
   font-family: var(--font-hand);
   color: var(--chalk);
-  filter: blur(0.2px);
+  text-shadow: 0 0 1px var(--chalk-glow);
+}
+
+/* حبيبات الطباشير: ماسك نويز على حاويات الكلام بس (السبورة نفسها مش متأثرة) */
+.footer__brand,
+.footer__board > nav,
+.footer__contact,
+.footer__bottom {
+  -webkit-mask-image: var(--chalk-grain);
+  mask-image: var(--chalk-grain);
+  -webkit-mask-size: 120px 120px;
+  mask-size: 120px 120px;
 }
 
 .footer__logo {
@@ -44,7 +55,6 @@
 .footer__tagline {
   margin-top: var(--sp-2);
   font-size: var(--fs-lg);
-  color: var(--chalk-dim);
 }
 
 .footer__title {
@@ -141,7 +151,6 @@
 
 .footer__rights {
   font-size: var(--fs-md);
-  color: var(--chalk-dim);
 }
 
 .footer__credit {
@@ -217,6 +226,6 @@
   }
 
   .footer__phone {
-    font-size: 2.6rem;
+    font-size: 2.5rem; /* 40px */
   }
 }

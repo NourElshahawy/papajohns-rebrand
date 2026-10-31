@@ -20,7 +20,10 @@ import { MAX_CUTS, nextKeyboardCut, sectorsOf } from "../../lib/slices";
 import { shareUrl, takeIncomingPizza } from "../../lib/share";
 
 /** البيتزا اللي جاية في اللينك (?p=) — بتتقري مرة واحدة لما الموقع يفتح والـparam بيتشال من العنوان */
-const INCOMING = takeIncomingPizza();
+const INCOMING_LINK = takeIncomingPizza();
+const INCOMING = INCOMING_LINK?.pizza ?? null;
+const LINK_BROKEN = Boolean(INCOMING_LINK) && !INCOMING;
+const BROKEN_TOAST_MS = 3500;
 const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin;
 /** العرض: تايمر أقصر، والقطع بفرق 300ms بعد حركة القطّاعة (350ms) */
 const REPLAY_BAKE_SECONDS = 1;
@@ -85,6 +88,13 @@ export default function Scene() {
   // "ابعت بيتزاك": incoming = بيتزا جاية من لينك (قبل ما يدوس شوفها)، replay = العرض الشغال/اللي خلص
   const [incoming, setIncoming] = useState(INCOMING);
   const [replay, setReplay] = useState(null);
+  // ?p= موجود بس مش بيتفك → toast صغير بدل ما نسكت
+  const [linkBroken, setLinkBroken] = useState(LINK_BROKEN);
+  useEffect(() => {
+    if (!linkBroken) return undefined;
+    const id = setTimeout(() => setLinkBroken(false), BROKEN_TOAST_MS);
+    return () => clearTimeout(id);
+  }, [linkBroken]);
   const replaying = Boolean(replay) && phase !== "done";
 
   // سهم "انزل" بيختفي بعد أول scroll
@@ -480,6 +490,21 @@ export default function Scene() {
             onDone={order.handDone}
           />
         )}
+
+        <AnimatePresence>
+          {linkBroken && (
+            <motion.p
+              key="broken"
+              className="scene__toast"
+              role="status"
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
+              {t("share.broken")}
+            </motion.p>
+          )}
+        </AnimatePresence>
 
         {replaying && (
           <div className="scene__replay-bar">

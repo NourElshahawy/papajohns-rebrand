@@ -87,10 +87,13 @@
   --flour-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* السبورة (الفوتر) */
-  --slate: #2a2f2d;
-  --slate-light: #3a403d;
-  --chalk: rgba(255, 255, 255, 0.9);
+  --slate: #262a29;
+  --slate-light: #343a37;
+  --chalk: #ffffff;
   --chalk-dim: rgba(255, 255, 255, 0.6);
+  /* ملمس الطباشير: هالة 1px + ماسك نويز خفيف على حاويات الكلام (مش blur) */
+  --chalk-glow: rgba(255, 255, 255, 0.6);
+  --chalk-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -1.6 0 0 0 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --chalk-dust: rgba(255, 255, 255, 0.06);
   --wood-ledge: #7c5631;
   --eraser-felt: #4a4a4a;

@@ -231,6 +231,23 @@
   color: var(--pj-ink-soft);
 }
 
+/* "اللينك مش مظبوط" */
+.scene__toast {
+  position: absolute;
+  top: calc(var(--header-h) + var(--sp-2));
+  inset-inline: 0;
+  z-index: 6;
+  width: fit-content;
+  margin-inline: auto;
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--pj-ink);
+  color: var(--pj-white);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  box-shadow: var(--shadow-sm);
+}
+
 .scene__replay-skip {
   padding: 2px var(--sp-3);
   border-radius: var(--radius-pill);

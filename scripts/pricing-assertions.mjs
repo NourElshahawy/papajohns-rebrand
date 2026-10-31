@@ -132,6 +132,19 @@ check("17d 12-topping cap", many.toppings.length, 12);
 check("17e name sanitising (<>, control chars, 24 max)", sanitizeName("<b>Pizza of the very long day!!</b>"), "bPizza of the very long ");
 check("17f unknown indexes dropped, cuts capped at 4", JSON.stringify(decodePizza("v1.999.s.99.0-999-3.0-90-45-135-30.")), JSON.stringify({ basePizzaId: null, size: "small", crust: "original", toppings: ["pizzaSauce", "cream"], cuts: [0, 90, 45, 135], name: "" }));
 check("17g name with dots survives", decodePizza(encodePizza({ ...shared, name: "Dr. Who" })).name, "Dr. Who");
+// messengers strip trailing punctuation → no empty trailing parts, and missing trailing parts = empty
+const unnamed = { ...shared, name: "" };
+const unnamedToken = encodePizza(unnamed);
+check("17h unnamed: no trailing separator", /\.$/.test(unnamedToken) || unnamedToken.split(".").length, 6);
+check("17i unnamed round-trip", JSON.stringify(decodePizza(unnamedToken)), JSON.stringify(unnamed));
+check("17j no cuts + no name ends with the toppings part", encodePizza({ ...unnamed, cuts: [] }).split(".").length, 5);
+const oldUnnamed = unnamedToken + "."; // v1 links shared before this fix
+check("17k trailing dot removed by a messenger", JSON.stringify(decodePizza(oldUnnamed.slice(0, -1))), JSON.stringify(unnamed));
+check("17l trailing dot (or slash) kept", [oldUnnamed, unnamedToken + "/"].every((s) => JSON.stringify(decodePizza(s)) === JSON.stringify(unnamed)), true);
+const viaUrl = (q) => decodePizza(new URLSearchParams(q).get("p"));
+const named = encodePizza({ ...shared, name: "نور" });
+check("17m ?p= percent-encoded twice", viaUrl("p=" + encodeURIComponent(encodeURIComponent(named)))?.name, "نور");
+check("17n whole token encoded twice (dots too)", viaUrl("p=" + encodeURIComponent(encodeURIComponent(named).replace(/\./g, "%2E")))?.name, "نور");
 
 // 16. إيد الشيف: placed/handled بيتشالوا مع الشيل والتفضية، والشكل يظهر بس بعد TOPPING_PLACED
 const h0 = run(add("pizzaSauce", "pepperoni"));
