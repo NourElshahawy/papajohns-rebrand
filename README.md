@@ -87,6 +87,29 @@ npm run test:pricing   # assertions الأسعار وحالة الطلب
   **اعمل بيتزاك إنت** بيرجع للبداية العادية. العرض كله ~11 ثانية، واتجاهه ثابت لو اللغة اتغيرت في النص.
 - الـOG ثابت (صورة الموقع العامة) — اللينك مش بيولّد صورة لكل بيتزا.
 
+## رحلة التوصيل (`DeliveryJourney`)
+بعد ما العلبة تتقفل (phase `done` بس، وبعد عرض بيتزا متشاركة كمان) بيظهر تحت المشهد قسم 170dvh (150 على الموبايل):
+طريق طباشير متقطع (3px، 10/8، برعشة إيد) على الرخامة من مكان العلبة لحد بيت، بمنحنيين، والفرن في الأول وكوبري على
+"النيل" في النص. البيت مكتوب عليه المنطقة اللي اتختارت على الفوطة (`useSelectedArea`) أو "عندك".
+- **الـpager**: آخر صفحة المشهد = أول العروض (`lib/pager` → `pageBottoms`)، فالـhero + الرحلة صفحة واحدة بتعمل scroll عادي؛
+  بعد آخرها خطوة العجلة بتقلب للعروض، ولفوق من العروض بنرجع لآخر الرحلة (`goToPage(i, { fromBelow })`).
+- **التقدم** = `scrollY / (آخر الرحلة − ارتفاع الشاشة)` من أول الصفحة (العلبة بتتحرك من مكانها على طول والكاميرا ماشية معاها)،
+  عليه spring (90/20) — reduced-motion من غير spring. مفيش scroll-jacking.
+- العلبة المقفولة (`PizzaBox sealed`) على موتوسيكل طباشير (بيظهر من 2% لـ98%، العجل بيلف مع التقدم) بتمشي بـ`getPointAtLength`
+  وبتميل مع الطريق؛ الطريق بيترسم قدامها بـ8% (mask بـ`stroke-dashoffset`). المشهد بيخفي علبته أول ما تتحرك (نفس المكان بالظبط).
+- عند 98%: العلبة بتقعد قدام باب البيت (نطة صغيرة)، "وصلت! 🎉"، وتاج كرافت فيه "اطلب تاني" + اتصل / واتساب.
+  "تخطي التوصيل" لازق فوق طول الرحلة. "اطلب تاني" (هنا أو في الإيصال) بيرجع لأول الصفحة والرحلة بتتشال.
+- الطباشير الأبيض على الرخامة الفاتحة: كل خط مرسوم مرتين (ظل غامق 6px تحت + أبيض 3px فوق — `--route-chalk` / `--route-halo`).
+
+## الإضاءة حسب وقت اليوم (`useDaylight` + `Daylight`)
+`hooks/useDaylight.js` بيحسب الوضع من ساعة الجهاز كل 10 دقايق — `morning` (6–11) / `day` (11–17) / `evening` (17–21) / `night` (21–6) —
+وبيحطه على `<html data-daylight>`. `Daylight` = طبقات ثابتة (opacity 1.2s، الألوان في `--daylight-*`):
+- morning: تدرّج بارد من فوق 35% (multiply، فوق الرخامة وتحت المحتوى).
+- evening: شمس واطية من ناحية الـstart 28% + الظلال أدفى وأطول 20% بطبقة تانية مايلة (`--shadow-md/lg/object`)، و`--pj-ink-soft` أغمق شوية.
+- night: لمبة دافية (screen) فوق الترابيزة + كحلي 22% فوق كل حاجة؛ الورق (`--paper`) دافي والسبورة بتنوّر (`--chalkboard-glow`).
+- زرار "جرّب الإضاءة" في السبورة بيلف: تلقائي → الصبح → الضهر → المغرب → بالليل، والاختيار في `sessionStorage` للـsession.
+- التباين (WCAG AA ≥ 4.5:1) متحسب لكل وضع: عنوان/وصف الـhero، الإيصال، التذاكر، الزراير، السبورة — أقل قيمة 4.69.
+
 ## التنظيم
 ```
 src/
@@ -96,12 +119,15 @@ src/
     pager.js                التنقل بين الصفحات + مزامنة العنوان
     piecePositions.js       أماكن القطع على البيتزا — مشترك مع scripts/optimize-images.mjs
     share.js                "ابعت بيتزاك": encodePizza / decodePizza / shareUrl / takeIncomingPizza
+    whatsappOrder.js        رسالة واتساب جاهزة بالطلب (الإيصال + تاج "وصلت")
     img.js                  responsive() → src/srcSet/sizes للصور اللي ليها نسختين (600/1200)
   hooks/
     usePizzaOrder.js        reducer الـbuilder + computeTotals()
     useSectionPager.js      العجلة/الكيبورد/الـhash
     useHorizontalScroller.js  الشرايط الأفقية (أسهم + فيد + سحب + كيبورد، RTL)
     useFocusTrap.js
+    useDaylight.js          الإضاءة حسب الساعة + DaylightContext (زرار الفوتر)
+    useSelectedArea.js      المنطقة اللي اتختارت على الفوطة (البيت في آخر الرحلة)
   data/
     pizzas.js crusts.js priceTiers.js   المنيو والأسعار الحقيقية
     toppings.js             المكونات + الصور (chip / layer / piece) + available
@@ -113,7 +139,7 @@ src/
   styles/                   tokens.css (الألوان/الخطوط/المسافات/الكيرسر/الفوكس) + base.css
   components/<Name>/<Name>.jsx + <Name>.css
     Header LangToggle Scene Pizza ToppingsPanel ToppingChip PresetsBar OrderCard AnimatedNumber BakingTimer
-    SlicedPizza SliceLayer CutterIcon ChefHand
+    SlicedPizza SliceLayer CutterIcon ChefHand DeliveryJourney Daylight
     Peel PizzaBox FlourDust CursorFollower StackPage SectionHeading ScrollArrows Lightbox
     Offers MenuSection Quality Branches BranchesMap BranchTicket Footer
 scripts/

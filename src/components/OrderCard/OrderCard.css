@@ -10,7 +10,7 @@
   max-height: calc(100dvh - var(--header-h) - 48px);
   margin: 12px auto;
   padding: var(--sp-4) var(--sp-4) var(--sp-6);
-  background-color: var(--pj-white);
+  background-color: var(--paper);
   background-image: repeating-linear-gradient(0deg, var(--paper-grain) 0 1px, transparent 1px 4px);
   font-size: var(--fs-sm);
   /* drop-shadow (مش box-shadow) عشان السنون كمان ياخدوا ظل */
@@ -49,16 +49,16 @@
 .order-card::before {
   bottom: 100%;
   background-image:
-    linear-gradient(45deg, var(--pj-white) 8px, transparent 0),
-    linear-gradient(-45deg, var(--pj-white) 8px, transparent 0);
+    linear-gradient(45deg, var(--paper) 8px, transparent 0),
+    linear-gradient(-45deg, var(--paper) 8px, transparent 0);
   background-position: left bottom;
 }
 
 .order-card::after {
   top: 100%;
   background-image:
-    linear-gradient(135deg, var(--pj-white) 8px, transparent 0),
-    linear-gradient(-135deg, var(--pj-white) 8px, transparent 0);
+    linear-gradient(135deg, var(--paper) 8px, transparent 0),
+    linear-gradient(-135deg, var(--paper) 8px, transparent 0);
   background-position: left top;
 }
 

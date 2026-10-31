@@ -148,6 +148,27 @@ export const strings = {
     broken: { ar: "اللينك مش مظبوط", en: "This link looks broken" },
   },
 
+  // رحلة التوصيل بعد ما العلبة تتقفل (DeliveryJourney)
+  journey: {
+    label: { ar: "رحلة التوصيل", en: "Delivery journey" },
+    hint: { ar: "اتفرج على التوصيل", en: "Watch the delivery" },
+    skip: { ar: "تخطي التوصيل", en: "Skip the delivery" },
+    oven: { ar: "الفرن", en: "Oven" },
+    nile: { ar: "النيل", en: "The Nile" },
+    home: { ar: "عندك", en: "Your place" },
+    delivered: { ar: "وصلت! 🎉", en: "Delivered! 🎉" },
+  },
+
+  // الإضاءة حسب وقت اليوم (زرار في السبورة)
+  daylight: {
+    try: { ar: "جرّب الإضاءة", en: "Try the lighting" },
+    auto: { ar: "تلقائي", en: "Auto" },
+    morning: { ar: "الصبح", en: "Morning" },
+    day: { ar: "الضهر", en: "Day" },
+    evening: { ar: "المغرب", en: "Evening" },
+    night: { ar: "بالليل", en: "Night" },
+  },
+
   footer: {
     credit: { ar: "فكرة وتنفيذ: نور الشهاوي", en: "Concept & build: Nour Elshahawy" },
     creditMessage: {

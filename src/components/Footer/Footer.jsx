@@ -4,6 +4,7 @@ import { sectionLinks } from "../../routes";
 import { contact, logoByLang } from "../../data/contact";
 import { goToSection } from "../../lib/pager";
 import { DROP } from "../../lib/drop";
+import { useDaylightControl } from "../../hooks/useDaylight";
 import "./Footer.css";
 
 /** أيقونات السوشيال مرسومة بالطباشير (stroke بس) */
@@ -34,6 +35,8 @@ const socials = [
  */
 export default function Footer() {
   const { t, lang } = useLang();
+  const daylight = useDaylightControl();
+  const dark = daylight.mode === "evening" || daylight.mode === "night";
   return (
     <motion.footer className="footer" {...DROP}>
       <div className="footer__board">
@@ -79,6 +82,22 @@ export default function Footer() {
 
         <div className="footer__bottom">
           <p className="footer__rights">{t("common.rights")}</p>
+          {/* "جرّب الإضاءة": تلقائي → الصبح → الضهر → المغرب → بالليل (للعرض) */}
+          <button type="button" className="footer__daylight" onClick={daylight.cycle}>
+            <svg className="footer__daylight-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              {dark ? (
+                <path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" />
+              ) : (
+                <>
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
+                </>
+              )}
+            </svg>
+            <span>
+              {t("daylight.try")}: {t(`daylight.${daylight.override ?? "auto"}`)}
+            </span>
+          </button>
           <a
             className="footer__credit"
             href={`${contact.creditWhatsapp}?text=${encodeURIComponent(t("footer.creditMessage"))}`}

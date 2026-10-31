@@ -1,0 +1,60 @@
+/* كل طبقة fixed لوحدها (من غير wrapper) عشان الـblend يبقى مع الرخامة/الصفحة نفسها */
+.daylight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--daylight-fade);
+}
+
+/* الصبح: برودة خفيفة من فوق */
+.daylight--morning {
+  background: var(--daylight-morning);
+  mix-blend-mode: multiply;
+}
+
+/* المغرب: شمس واطية من ناحية الـstart */
+.daylight--evening {
+  background: var(--daylight-evening);
+  mix-blend-mode: multiply;
+}
+
+.daylight--evening:dir(ltr) {
+  background: var(--daylight-evening-ltr);
+}
+
+/* بالليل: لمبة دافية فوق الترابيزة */
+.daylight--lamp {
+  background: var(--daylight-lamp);
+  mix-blend-mode: screen;
+}
+
+/* بالليل: كحلي فوق كل حاجة (الهيدر والإيصال كمان) */
+.daylight--night {
+  z-index: 90;
+  background: var(--daylight-night);
+  mix-blend-mode: multiply;
+}
+
+:root[data-daylight="morning"] .daylight--morning {
+  opacity: var(--daylight-morning-opacity);
+}
+
+:root[data-daylight="evening"] .daylight--evening {
+  opacity: var(--daylight-evening-opacity);
+}
+
+:root[data-daylight="night"] .daylight--lamp {
+  opacity: 1;
+}
+
+:root[data-daylight="night"] .daylight--night {
+  opacity: var(--daylight-night-opacity);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .daylight {
+    transition: none;
+  }
+}

@@ -1,0 +1,226 @@
+/* رحلة التوصيل: مساحة شفافة تحت المشهد — الخريطة بالطباشير على الرخامة نفسها */
+.delivery-journey {
+  position: relative;
+  height: 170dvh;
+}
+
+/* الخريطة + العلبة: بتبدأ من نص العلبة في المشهد (top سالب) لحد آخر الرحلة. الإحداثيات بالبكسل (فيزيائية زي الخريطة) */
+.delivery-journey__track {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+}
+
+/* تحت محتوى المشهد (z −1 = فوق الرخامة بس) */
+.delivery-journey__map {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: visible;
+}
+
+.delivery-journey__map path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* المعالم مرسومة مرتين: ظل غامق عريض تحت، وطباشير 3px فوق */
+.delivery-journey__halo {
+  stroke: var(--route-halo);
+  stroke-width: 6;
+}
+
+.delivery-journey__chalk {
+  stroke: var(--route-chalk);
+  stroke-width: 3;
+}
+
+.delivery-journey__thin {
+  opacity: 0.75;
+}
+
+.delivery-journey__label {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  text-anchor: middle;
+  fill: var(--route-chalk);
+  stroke: var(--route-halo);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+
+.delivery-journey__label--home {
+  font-size: 28px;
+}
+
+/* الطريق: متقطع 10/8 بيترسم قدام العلبة (mask) */
+.delivery-journey__route {
+  stroke: var(--route-chalk);
+  stroke-width: 3;
+  stroke-dasharray: 10 8;
+}
+
+.delivery-journey__route--halo {
+  stroke: var(--route-halo);
+  stroke-width: 6;
+}
+
+.delivery-journey__reveal {
+  fill: none;
+  stroke: var(--pj-white);
+  stroke-width: 18;
+  stroke-linecap: round;
+}
+
+/* ---------- العلبة على الموتوسيكل ---------- */
+.delivery-journey__rider {
+  position: absolute;
+  z-index: 2;
+  will-change: transform;
+}
+
+.delivery-journey__box {
+  --box: 100%;
+  position: absolute;
+  inset: 0;
+}
+
+.delivery-journey__scooter {
+  position: absolute;
+  inset-inline-start: -20%;
+  top: 68%;
+  width: 140%;
+  filter: drop-shadow(0 0 1.5px var(--route-halo));
+}
+
+.delivery-journey__scooter-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.delivery-journey__scooter-svg path,
+.delivery-journey__scooter-svg circle {
+  fill: none;
+  stroke: var(--route-chalk);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- "تخطي التوصيل" — لازق فوق طول الرحلة ---------- */
+.delivery-journey__skip {
+  position: sticky;
+  top: calc(var(--header-h) + var(--sp-2));
+  z-index: 5;
+  display: block;
+  width: fit-content;
+  margin-inline: auto;
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-sm);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- وصلت ---------- */
+.delivery-journey__arrived {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.delivery-journey__delivered {
+  position: absolute;
+  inset-inline: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1;
+  text-align: center;
+  color: var(--route-chalk);
+  text-shadow:
+    0 0 1px var(--chalk-glow),
+    0 0 3px var(--route-halo),
+    0 2px 8px var(--route-halo);
+}
+
+/* تاج كرافت: اطلب تاني + الطلب الحقيقي */
+.delivery-journey__tag {
+  position: absolute;
+  bottom: var(--sp-6);
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  width: min(100% - 2 * var(--sp-4), 440px);
+  margin-inline: auto;
+  padding: var(--sp-4) var(--sp-6);
+  background:
+    repeating-linear-gradient(115deg, var(--kraft-fiber) 0 2px, transparent 2px 7px),
+    var(--box-kraft);
+  color: var(--kraft-ink);
+  clip-path: polygon(0 4%, 4% 0, 50% 3%, 96% 0, 100% 6%, 98% 50%, 100% 94%, 95% 100%, 50% 97%, 4% 100%, 0 95%, 2% 50%);
+  filter: drop-shadow(0 6px 10px var(--scene-shadow));
+  pointer-events: auto;
+  transform: rotate(-1deg);
+}
+
+.delivery-journey__again {
+  min-height: 46px;
+}
+
+.delivery-journey__real {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.delivery-journey__real-btn {
+  flex: 1;
+  min-height: 40px;
+  padding-inline: var(--sp-2);
+  font-size: var(--fs-xs);
+}
+
+.delivery-journey__real-btn--wa {
+  background: var(--wa-green-strong);
+  color: var(--pj-white);
+}
+
+.delivery-journey__real-btn--wa:hover {
+  background: var(--wa-green-deep);
+}
+
+@media (max-width: 960px) {
+  .delivery-journey {
+    height: 150dvh;
+  }
+
+  /* المعالم متصغّرة ×0.62 — الخط والكلام بيكبروا عشان يفضلوا 3px / ~16px */
+  .delivery-journey__halo {
+    stroke-width: 9;
+  }
+
+  .delivery-journey__chalk {
+    stroke-width: 4.8;
+  }
+
+  .delivery-journey__label {
+    font-size: 26px;
+  }
+
+  .delivery-journey__label--home {
+    font-size: 32px;
+  }
+
+  .delivery-journey__tag {
+    bottom: var(--sp-4);
+    padding: var(--sp-3) var(--sp-4);
+  }
+}

@@ -19,15 +19,18 @@ const STICKER_DELAY = 2.5;
  * وبعدين ستيكر "في الطريق" بيتختم.
  * offscreen = مكان الدخول/الخروج (ناحية الـend).
  * fillDelay = ثواني زيادة قبل ما الغطا يتقفل (الشرايح بتقع في العلبة واحدة ورا التانية).
+ * sealed = العلبة مقفولة بستيكراتها من الأول، من غير أي حركة (رحلة التوصيل).
  */
-export default function PizzaBox({ offscreen, fillDelay = 0, name = "" }) {
+export default function PizzaBox({ offscreen, fillDelay = 0, name = "", sealed = false }) {
   const { t, lang } = useLang();
-  const slide = {
-    initial: { x: offscreen },
-    animate: { x: 0 },
-    exit: { x: offscreen, transition: { duration: 0.9, ease: "easeIn" } },
-    transition: SLIDE_TRANSITION,
-  };
+  const slide = sealed
+    ? { initial: false }
+    : {
+        initial: { x: offscreen },
+        animate: { x: 0 },
+        exit: { x: offscreen, transition: { duration: 0.9, ease: "easeIn" } },
+        transition: SLIDE_TRANSITION,
+      };
 
   return (
     <>
@@ -38,7 +41,7 @@ export default function PizzaBox({ offscreen, fillDelay = 0, name = "" }) {
       <motion.div className="pizza-box pizza-box--lid" {...slide}>
         <motion.div
           className="pizza-box__lid"
-          initial={{ rotateX: 180 }}
+          initial={sealed ? false : { rotateX: 180 }}
           animate={{ rotateX: 0 }}
           transition={{ type: "spring", stiffness: 70, damping: 14, delay: LID_CLOSE_DELAY + fillDelay }}
         >
@@ -49,7 +52,7 @@ export default function PizzaBox({ offscreen, fillDelay = 0, name = "" }) {
             </span>
             <motion.span
               className="pizza-box__sticker"
-              initial={{ opacity: 0, scale: 1.6, rotate: -8 }}
+              initial={sealed ? false : { opacity: 0, scale: 1.6, rotate: -8 }}
               animate={{ opacity: 1, scale: 1, rotate: -8 }}
               transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay }}
             >
@@ -58,7 +61,7 @@ export default function PizzaBox({ offscreen, fillDelay = 0, name = "" }) {
             {name && (
               <motion.span
                 className="pizza-box__name"
-                initial={{ opacity: 0, scale: 1.5, rotate: 4 }}
+                initial={sealed ? false : { opacity: 0, scale: 1.5, rotate: 4 }}
                 animate={{ opacity: 1, scale: 1, rotate: 4 }}
                 transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay + 0.35 }}
               >

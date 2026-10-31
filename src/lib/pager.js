@@ -24,10 +24,17 @@ export function pageTops() {
   return getPages().map((p, i) => (i === 0 ? 0 : Math.round(p.getBoundingClientRect().top + y)));
 }
 
-/** آخر كل صفحة في الـdocument (المشهد = ارتفاع الشاشة) */
+/**
+ * آخر كل صفحة في الـdocument. المشهد = لحد أول الصفحة اللي بعده — بعد الطلب رحلة التوصيل (DeliveryJourney)
+ * بتتحط تحته من غير data-page، فالـhero + الرحلة = صفحة واحدة طويلة بتعمل scroll عادي.
+ */
 export function pageBottoms() {
   const y = window.scrollY;
-  return getPages().map((p, i) => (i === 0 ? window.innerHeight : Math.round(p.getBoundingClientRect().bottom + y)));
+  const pages = getPages();
+  return pages.map((p, i) => {
+    if (i === 0) return pages[1] ? Math.round(pages[1].getBoundingClientRect().top + y) : window.innerHeight;
+    return Math.round(p.getBoundingClientRect().bottom + y);
+  });
 }
 
 /** الصفحة الحالية = آخر صفحة بدايتها عند أو فوق أول الشاشة */
@@ -69,12 +76,14 @@ function jump(top) {
   window.scrollTo({ top, behavior: "instant" });
 }
 
-export function goToPage(index) {
+/** fromBelow: طالع لصفحة أطول من الشاشة (العجلة/الكيبورد لفوق) → نوصل لآخرها مش لأولها */
+export function goToPage(index, { fromBelow = false } = {}) {
   const tops = pageTops();
   if (!tops.length) return;
   const i = Math.min(Math.max(index, 0), tops.length - 1);
   const max = document.documentElement.scrollHeight - window.innerHeight;
-  const target = Math.min(tops[i], max);
+  const top = fromBelow ? Math.max(tops[i], pageBottoms()[i] - window.innerHeight) : tops[i];
+  const target = Math.min(top, max);
   const from = window.scrollY;
   cancelAnimationFrame(frame);
 

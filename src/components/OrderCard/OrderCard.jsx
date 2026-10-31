@@ -5,6 +5,7 @@ import { crustById, crusts } from "../../data/crusts";
 import { SIZES } from "../../data/priceTiers";
 import { contact, logoByLang } from "../../data/contact";
 import { MAX_NAME } from "../../lib/share";
+import { whatsappOrderUrl } from "../../lib/whatsappOrder";
 import AnimatedNumber from "../AnimatedNumber/AnimatedNumber";
 import "./OrderCard.css";
 
@@ -47,22 +48,6 @@ function useHasMore(ref, deps) {
 }
 
 const SWIPE_PX = 30;
-
-/** رسالة واتساب جاهزة بالطلب (اسم البيتزا، المقاس، العجينة، المكونات، الإجمالي، لينك الصفحة) */
-function whatsappOrderUrl({ t, lang, totals, sizeName, crustName }) {
-  const m = (k) => t(`builder.waMessage.${k}`);
-  const sep = lang === "ar" ? "، " : ", ";
-  const lines = [
-    m("intro"),
-    `${m("pizza")}: ${totals.pizza.name[lang]}`,
-    `${m("size")}: ${sizeName}`,
-    `${m("crust")}: ${crustName}`,
-    `${m("toppings")}: ${totals.lines.map((l) => l.topping.name[lang]).join(sep)}`,
-    `${m("total")}: ${totals.total} ${t("common.egp")}`,
-    `${window.location.origin}${window.location.pathname}${window.location.search}`,
-  ];
-  return `${contact.whatsappUrl}?text=${encodeURIComponent(lines.join("\n"))}`;
-}
 
 /** "ابعت بيتزاك لصاحبك": navigator.share على الموبايل، وغير كده (أو لو اترفض) wa.me */
 function sharePizza(e, { text, waHref }) {
@@ -368,7 +353,7 @@ export default function OrderCard({
               </a>
               <a
                 className="btn order-card__real-btn order-card__real-btn--wa"
-                href={whatsappOrderUrl({ t, lang, totals, sizeName, crustName: crustById[crust]?.name[lang] })}
+                href={whatsappOrderUrl({ t, lang, totals, size, crust })}
                 target="_blank"
                 rel="noreferrer"
               >

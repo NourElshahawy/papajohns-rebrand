@@ -103,9 +103,9 @@
   height: var(--ticket-h);
   border-radius: 2px;
   /* ورق خفيف (نفس فكرة الإيصال) + حافة مخرّمة فوق */
-  background-color: var(--pj-white);
+  background-color: var(--paper);
   background-image:
-    radial-gradient(circle at 4px 0, transparent 1.6px, var(--pj-white) 2px),
+    radial-gradient(circle at 4px 0, transparent 1.6px, var(--paper) 2px),
     repeating-linear-gradient(0deg, var(--paper-grain) 0 1px, transparent 1px 4px);
   background-size: 8px 4px, auto;
   background-repeat: repeat-x, repeat;

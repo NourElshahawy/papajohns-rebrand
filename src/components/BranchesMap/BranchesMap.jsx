@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { allAreas, regions } from "../../data/branches";
 import BranchTicket from "../BranchTicket/BranchTicket";
+import { useSelectedArea } from "../../hooks/useSelectedArea";
 import "./BranchesMap.css";
 
 /*
@@ -103,6 +104,7 @@ export default function BranchesMap() {
   const [active, setActive] = useState(regions[0].id);
   const [activeArea, setActiveArea] = useState(null);
   const [ticket, setTicket] = useState(null); // area id
+  const { setAreaId } = useSelectedArea();
   const isSheet = useIsSheet();
   const activeRegion = regions.find((r) => r.id === active);
   const ticketArea = allAreas.find((a) => a.id === ticket);
@@ -112,6 +114,7 @@ export default function BranchesMap() {
     setActive(regionId);
     setActiveArea(a.id);
     setTicket(a.id);
+    setAreaId(a.id);
   };
   const count = allAreas.length.toLocaleString(lang === "ar" ? "ar-EG" : "en-US");
 

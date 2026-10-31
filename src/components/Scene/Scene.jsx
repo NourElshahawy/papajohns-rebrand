@@ -14,6 +14,7 @@ import CursorFollower from "../CursorFollower/CursorFollower";
 import SlicedPizza from "../SlicedPizza/SlicedPizza";
 import SliceLayer from "../SliceLayer/SliceLayer";
 import ChefHand from "../ChefHand/ChefHand";
+import DeliveryJourney from "../DeliveryJourney/DeliveryJourney";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { rasterizePizza } from "../../lib/rasterizePizza";
 import { MAX_CUTS, nextKeyboardCut, sectorsOf } from "../../lib/slices";
@@ -96,8 +97,13 @@ export default function Scene() {
     return () => clearTimeout(id);
   }, [linkBroken]);
   const replaying = Boolean(replay) && phase !== "done";
+  // رحلة التوصيل: العلبة اتحركت من مكانها → علبة المشهد بتستخبى (الرحلة بترسم نفس العلبة في نفس المكان)
+  const [departed, setDeparted] = useState(false);
 
-  // سهم "انزل" بيختفي بعد أول scroll
+  // سهم "انزل" بيختفي بعد أول scroll — وبيرجع في done ("اتفرج على التوصيل")
+  useEffect(() => {
+    if (phase === "done") setScrolled(window.scrollY > 10);
+  }, [phase]);
   useEffect(() => {
     if (scrolled) return undefined;
     const onScroll = () => window.scrollY > 10 && setScrolled(true);
@@ -170,6 +176,8 @@ export default function Scene() {
   const onTimerDone = useCallback(() => setBakeStep((s) => (s === "timer" ? "return" : s)), []);
 
   const reset = () => {
+    // الرحلة بتتشال مع done — نرجع لأول المشهد الأول عشان الصفحة ماتتنطش للعروض
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" });
     setRound((r) => r + 1);
     setFrozenDir(null);
     setSnapshot(null);
@@ -271,7 +279,7 @@ export default function Scene() {
             <div className="scene__spot-area">
               <div className="scene__spot">
                 <div className="scene__spotlight" aria-hidden />
-                <div className="scene__shift">
+                <div className={`scene__shift ${phase === "done" && departed ? "is-departed" : ""}`}>
                   <AnimatePresence>
                     {isBaking && (
                       <Peel
@@ -471,6 +479,15 @@ export default function Scene() {
             <span aria-hidden>↓</span>
           </a>
         )}
+        {phase === "done" && !scrolled && (
+          <button
+            type="button"
+            className="scene__scroll-hint scene__scroll-hint--journey"
+            onClick={() => window.scrollTo({ top: window.innerHeight * 0.6, behavior: reduceMotion ? "instant" : "smooth" })}
+          >
+            <span aria-hidden>↓</span> {t("journey.hint")}
+          </button>
+        )}
 
         {isSlicing && cuts.length < MAX_CUTS && (
           <SliceLayer pizzaRef={sizerRef} cuts={cuts} onCut={order.addCut} onDragging={setCutting} apiRef={sliceApi} />
@@ -522,6 +539,20 @@ export default function Scene() {
 
         {dragPoint && <CursorFollower start={dragPoint} />}
       </section>
+
+      {/* بعد ما العلبة تتقفل: scroll لتحت = العلبة رايحة للعميل */}
+      {phase === "done" && (
+        <DeliveryJourney
+          key={state.orderId}
+          sceneRef={sceneRef}
+          name={state.name}
+          totals={totals}
+          size={state.size}
+          crust={state.crust}
+          onDepart={setDeparted}
+          onAgain={reset}
+        />
+      )}
     </>
   );
 }

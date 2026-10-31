@@ -81,7 +81,7 @@ export function useSectionPager() {
       acc += dy;
       if (Math.abs(acc) > WHEEL_THRESHOLD) {
         acc = 0;
-        goToPage(currentPage() + dir);
+        goToPage(currentPage() + dir, { fromBelow: dir < 0 });
       }
     };
 
@@ -93,16 +93,18 @@ export function useSectionPager() {
       if (e.key === " " && el?.matches?.("button, a, [role='tab'], summary")) return;
 
       let target = null;
+      let fromBelow = false;
       if (e.key === "Home") target = 0;
       else if (e.key === "End") target = getPages().length - 1;
       else if (KEYS[e.key]) {
         const dir = e.key === " " && e.shiftKey ? -1 : KEYS[e.key];
         if (canScrollWithin(el, dir) || insideTallPage(dir)) return;
         target = currentPage() + dir;
+        fromBelow = dir < 0;
       } else return;
 
       e.preventDefault();
-      if (!isPaging()) goToPage(target);
+      if (!isPaging()) goToPage(target, { fromBelow });
     };
 
     // العنوان (كل الأجهزة): القسم الظاهر → replaceState؛ back/forward → نروح للقسم اللي في الـhash
