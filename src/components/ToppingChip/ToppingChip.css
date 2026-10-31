@@ -1,0 +1,99 @@
+.topping-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-2) var(--sp-1);
+  border-radius: var(--radius-md);
+  background: var(--glass);
+  border: 2px solid transparent;
+  touch-action: pan-x pan-y;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+
+/* ظل السحب: طبقة ظل جاهزة بنغيّر الـopacity بتاعتها بس */
+.topping-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--shadow-drag);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast);
+}
+
+.topping-chip.is-dragging::after {
+  opacity: 1;
+}
+
+.topping-chip:hover {
+  background: var(--glass-strong);
+}
+
+.topping-chip:focus-visible {
+  outline: 3px solid var(--pj-red);
+  outline-offset: 2px;
+}
+
+.topping-chip.is-selected {
+  border-color: var(--pj-green);
+  background: var(--pj-green-soft);
+}
+
+.topping-chip__dish {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+}
+
+.topping-chip__dish img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.topping-chip__name {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.topping-chip__check {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pj-green);
+  color: var(--pj-white);
+  font-size: var(--fs-xs);
+  font-weight: 900;
+}
+
+@media (max-width: 960px) {
+  .topping-chip {
+    padding: var(--sp-1) 2px;
+  }
+
+  .topping-chip__dish {
+    width: 48px;
+    height: 48px;
+  }
+
+  .topping-chip__name {
+    font-size: 0.6875rem;
+  }
+
+  .topping-chip__check {
+    width: 18px;
+    height: 18px;
+  }
+}

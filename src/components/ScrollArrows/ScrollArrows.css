@@ -1,0 +1,82 @@
+.scroll-arrows {
+  --arrows-top: 50%;
+  position: relative;
+  min-width: 0;
+}
+
+/* الشريط: السكرول بار مخفي — الأسهم والفيد هما اللي بيقولوا إن فيه أكتر */
+.scroll-arrows__track {
+  --fade-left: 0px;
+  --fade-right: 0px;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* 48px فيد على أي طرف لسه وراه محتوى (الـmask بيستخدم الـalpha بس) */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--pj-ink) var(--fade-left),
+    var(--pj-ink) calc(100% - var(--fade-right)),
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    var(--pj-ink) var(--fade-left),
+    var(--pj-ink) calc(100% - var(--fade-right)),
+    transparent
+  );
+}
+
+.scroll-arrows__track::-webkit-scrollbar {
+  display: none;
+}
+
+.scroll-arrows__track:focus-visible {
+  outline: 2px solid var(--pj-red);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* وقت السحب بالماوس: من غير snap ومن غير ضغطات على الكروت */
+.scroll-arrows__track.is-dragging {
+  scroll-snap-type: none;
+}
+
+.scroll-arrows__track.is-dragging > * {
+  pointer-events: none;
+}
+
+.scroll-arrows__btn {
+  position: absolute;
+  top: calc(var(--arrows-top) - 18px);
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--pj-white);
+  box-shadow: var(--shadow-md);
+  color: var(--pj-red);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.scroll-arrows__btn:hover {
+  transform: scale(1.08);
+}
+
+.scroll-arrows__btn--start {
+  inset-inline-start: calc(-1 * var(--sp-2));
+}
+
+.scroll-arrows__btn--end {
+  inset-inline-end: calc(-1 * var(--sp-2));
+}
+
+.scroll-arrows__btn span {
+  margin-top: -3px;
+}

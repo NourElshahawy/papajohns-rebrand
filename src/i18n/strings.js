@@ -1,0 +1,111 @@
+/** النصوص الثابتة — عربي + إنجليزي. المفاتيح بالإنجليزي، القيم بالاتنين. */
+export const strings = {
+  brand: { ar: "بابا جونز مصر", en: "Papa John's Egypt" },
+  tagline: { ar: "مكونات أفضل. بيتزا أفضل.", en: "Better Ingredients. Better Pizza." },
+
+  nav: {
+    build: { ar: "اعمل بيتزاك", en: "Build your pizza" },
+    offers: { ar: "العروض", en: "Offers" },
+    menu: { ar: "المنيو", en: "Menu" },
+    quality: { ar: "الجودة", en: "Quality" },
+    branches: { ar: "الفروع", en: "Branches" },
+    hotline: { ar: "الخط الساخن", en: "Hotline" },
+    whatsapp: { ar: "كلمنا واتساب", en: "Chat on WhatsApp" },
+    call: { ar: "اتصل بالخط الساخن", en: "Call the hotline" },
+    openMenu: { ar: "افتح القائمة", en: "Open menu" },
+    primary: { ar: "أقسام الصفحة", en: "Page sections" },
+  },
+
+  menu: {
+    title: { ar: "المنيو", en: "Menu" },
+    subtitle: { ar: "أكتر من بيتزا — اختار اللي يكمّل طلبك", en: "More than pizza — pick what completes your order" },
+    rollsSquad: { ar: "جديد رولز سكواد", en: "New Rolls Squad" },
+    promotions: { ar: "العروض", en: "Promotions" },
+    pizzas: { ar: "البيتزا", en: "Pizzas" },
+    appetizers: { ar: "المقبلات", en: "Appetizers" },
+    papadias: { ar: "كرانشي بابادياس", en: "Crunchy Papadias" },
+    salads: { ar: "السلطات", en: "Salads" },
+    sauces: { ar: "الصوص", en: "Sauces" },
+    beverages: { ar: "المشروبات", en: "Beverages" },
+    desserts: { ar: "الحلويات", en: "Desserts" },
+  },
+
+  offers: {
+    title: { ar: "العروض", en: "Offers" },
+    subtitle: { ar: "عروض بابا جونز للّمة والعزومات", en: "Papa John's deals for every get-together" },
+    eyebrow: { ar: "عرض", en: "Deal" },
+  },
+
+  quality: {
+    title: { ar: "الجودة", en: "Quality" },
+    imageAlt: { ar: "بيتزا بابا جونز", en: "Papa John's pizza" },
+    lines: [
+      { ar: "من ١٩٨٤ وإحنا ماشيين على مبدأ واحد: مكونات أفضل، بيتزا أفضل.", en: "Since 1984 we've followed one idea: better ingredients, better pizza." },
+      {
+        ar: "بنهتم بفريقنا وبنديهم أحسن خامات، لأن ده اللي بيطلع بيتزا أحسن.",
+        en: "We take care of our people and give them the best to work with — that's what makes a better pizza.",
+      },
+      {
+        ar: "بنستثمر في الجودة أكتر من المعتاد في السوق عشان الطعم والخدمة يفضلوا ثابتين في كل طلب.",
+        en: "We invest in quality beyond the industry norm so taste and service stay consistent on every order.",
+      },
+    ],
+  },
+
+  branches: {
+    title: { ar: "الفروع", en: "Branches" },
+    subtitle: { ar: "بابا جونز قريب منك في محافظات كتير", en: "Papa John's is near you across Egypt" },
+    count: { ar: "{n} منطقة في مصر — اختار منطقتك", en: "{n} areas across Egypt — pick yours" },
+    openMaps: { ar: "افتح في الخرائط", en: "Open in Maps" },
+    call: { ar: "اتصل {n}", en: "Call {n}" },
+    noBranches: { ar: "اتصل بالخط الساخن {n} لأقرب فرع", en: "Call our hotline {n} for your nearest branch" },
+    branchesIn: { ar: "فروع {area}", en: "Branches in {area}" },
+    mapLabel: { ar: "خريطة مناطق بابا جونز في مصر", en: "Map of Papa John's areas in Egypt" },
+  },
+
+  builder: {
+    startOrder: { ar: "ابدأ طلبك", en: "Start your order" },
+    makeItYours: { ar: "اعملها على ذوقك", en: "Make it yours" },
+    ingredients: { ar: "المكونات", en: "Ingredients" },
+    dragHint: { ar: "اسحب المكوّن على العجينة أو اضغط عليه", en: "Drag an ingredient onto the dough, or tap it" },
+    tapHint: { ar: "اضغط على المكوّن عشان تضيفه", en: "Tap an ingredient to add it" },
+    presets: { ar: "وصفات جاهزة", en: "Ready recipes" },
+    yourPizza: { ar: "بيتزاك", en: "Your pizza" },
+    base: { ar: "الأساس", en: "Base" },
+    size: { ar: "المقاس", en: "Size" },
+    crust: { ar: "العجينة", en: "Crust" },
+    free: { ar: "مجاني", en: "Free" },
+    total: { ar: "الإجمالي", en: "Total" },
+    details: { ar: "تفاصيل الطلب", en: "Order details" },
+    placeOrder: { ar: "اطلب دلوقتي", en: "Place order" },
+    needSauce: { ar: "ابدأ بالصوص الأول", en: "Start with a sauce" },
+    baking: { ar: "في الفرن…", en: "Baking…" },
+    onItsWay: { ar: "في الطريق", en: "On its way" },
+    orderNumber: { ar: "رقم الطلب", en: "Order no." },
+    arriving: { ar: "هتوصل خلال 30–45 دقيقة", en: "Arriving in 30–45 min" },
+    orderAgain: { ar: "اطلب تاني", en: "Order again" },
+    remove: { ar: "شيل", en: "Remove" },
+    startOver: { ar: "ابدأ من جديد", en: "Start over" },
+    orderType: { ar: "الطلب", en: "Order" },
+    date: { ar: "التاريخ", en: "Date" },
+    stampBaking: { ar: "في الفرن", en: "In the oven" },
+    scrollHint: { ar: "انزل للعروض", en: "Scroll to offers" },
+    timerLeft: { ar: "الوقت الباقي", en: "Time left" },
+    presetsPrev: { ar: "الوصفات اللي قبل", en: "Previous recipes" },
+    presetsNext: { ar: "وصفات تانية", en: "More recipes" },
+    pizzaLabel: { ar: "البيتزا — اضغط على مكوّن عشان تشيله", en: "Your pizza — click an ingredient to remove it" },
+  },
+
+  footer: {
+    follow: { ar: "تابعنا", en: "Follow us" },
+    sections: { ar: "الأقسام", en: "Sections" },
+  },
+
+  common: {
+    egp: { ar: "ج.م", en: "EGP" },
+    close: { ar: "اقفل", en: "Close" },
+    prev: { ar: "السابق", en: "Previous" },
+    next: { ar: "التالي", en: "Next" },
+    rights: { ar: "© 2026 بابا جونز مصر. جميع الحقوق محفوظة.", en: "© 2026 Papa John's Egypt. All rights reserved." },
+  },
+};

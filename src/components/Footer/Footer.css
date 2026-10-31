@@ -1,0 +1,86 @@
+/* الفوتر جزء من آخر صفحة (الفروع) — مش snap لوحده */
+.footer {
+  background: var(--pj-ink);
+  color: var(--on-dark);
+}
+
+.footer__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: var(--sp-8);
+  padding-block: var(--sp-12);
+}
+
+.footer__logo {
+  width: 150px;
+  height: auto;
+}
+
+.footer__tagline {
+  margin-top: var(--sp-3);
+  color: var(--on-dark-muted);
+}
+
+.footer__title {
+  margin-bottom: var(--sp-3);
+  color: var(--pj-white);
+  font-size: var(--fs-md);
+}
+
+.footer__title--follow {
+  margin-top: var(--sp-6);
+}
+
+.footer__links li + li {
+  margin-top: var(--sp-2);
+}
+
+.footer__links a:hover,
+.footer__links a:focus-visible {
+  color: var(--pj-white);
+  text-decoration: underline;
+}
+
+.footer__phone {
+  font-family: var(--font-en);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  color: var(--pj-white);
+}
+
+.footer__social {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.footer__social a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--on-dark-chip);
+  transition: background var(--dur-fast);
+}
+
+.footer__social a:hover,
+.footer__social a:focus-visible {
+  background: var(--pj-red);
+}
+
+.footer__bottom {
+  padding-block: var(--sp-4);
+  border-top: 1px solid var(--on-dark-line);
+  font-size: var(--fs-sm);
+  color: var(--on-dark-muted);
+}
+
+@media (max-width: 720px) {
+  .footer__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .footer__brand {
+    grid-column: 1 / -1;
+  }
+}

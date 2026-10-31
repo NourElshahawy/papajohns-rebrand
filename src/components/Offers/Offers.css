@@ -1,0 +1,93 @@
+/* شريط أفقي (الفيد/السحب/الأسهم من ScrollArrows + useHorizontalScroller) */
+.offers__track {
+  gap: var(--sp-4);
+  padding: var(--sp-2) var(--sp-2) var(--sp-4);
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--sp-2);
+}
+
+.offers__item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}
+
+/* البوسترات 800×1132 — الكارت 3:4 بيوري عرض البوستر كله (بيقص شوية من فوق وتحت بس) */
+.offers__card {
+  position: relative;
+  display: block;
+  width: 260px;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  /* placeholder art لو مفيش صورة: كارت أحمر + دواير خفيفة */
+  background:
+    radial-gradient(circle at 85% 18%, var(--sheen) 0 46px, transparent 47px),
+    radial-gradient(circle at 85% 18%, transparent 0 70px, var(--sheen) 71px 74px, transparent 75px),
+    linear-gradient(150deg, var(--pj-red), var(--pj-red-dark));
+  color: var(--pj-white);
+  text-align: start;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--dur-base) var(--ease-out);
+}
+
+.offers__card:disabled {
+  cursor: default;
+}
+
+/* رفعة عند الـhover */
+.offers__card--image:hover,
+.offers__card--image:focus-visible {
+  transform: translateY(-6px);
+}
+
+.offers__card:focus-visible {
+  outline: 3px solid var(--pj-red);
+  outline-offset: 3px;
+}
+
+.offers__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.offers__caption {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+  padding: var(--sp-12) var(--sp-4) var(--sp-4);
+}
+
+.offers__card--image .offers__caption {
+  background: linear-gradient(to top, var(--offer-shade), transparent);
+}
+
+.offers__eyebrow {
+  padding: 2px var(--sp-3);
+  border-radius: var(--radius-pill);
+  background: var(--pj-white);
+  color: var(--pj-red);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+}
+
+.offers__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 1px 6px var(--scene-shadow-strong);
+}
+
+@media (max-width: 760px) {
+  .offers__card {
+    width: 72vw;
+  }
+}

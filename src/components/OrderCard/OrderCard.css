@@ -1,0 +1,543 @@
+/* ---------- ورقة الإيصال ---------- */
+.order-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: min(300px, 100%);
+  min-height: 0;
+  /* الورقة بتطول مع البنود لحد ارتفاع المسرح، وبعدها القائمة بس هي اللي بتعمل scroll */
+  max-height: calc(100dvh - var(--header-h) - 48px);
+  margin: 12px auto;
+  padding: var(--sp-4) var(--sp-4) var(--sp-6);
+  background-color: var(--pj-white);
+  background-image: repeating-linear-gradient(0deg, var(--paper-grain) 0 1px, transparent 1px 4px);
+  font-size: var(--fs-sm);
+  /* drop-shadow (مش box-shadow) عشان السنون كمان ياخدوا ظل */
+  filter: drop-shadow(0 10px 18px var(--scene-shadow));
+}
+
+/* baking/done: الإيصال للقراية بس — مسافات أقل عشان القائمة تاخد المساحة */
+.order-card--baking,
+.order-card--done {
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-4);
+}
+
+.order-card--baking .order-card__total,
+.order-card--done .order-card__total,
+.order-card--done .order-card__done {
+  padding-top: var(--sp-2);
+}
+
+.order-card--done .order-card__cta {
+  min-height: 42px;
+}
+
+/* حافة مخرّمة zig-zag فوق وتحت */
+.order-card::before,
+.order-card::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 12px;
+  background-repeat: repeat-x;
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+
+.order-card::before {
+  bottom: 100%;
+  background-image:
+    linear-gradient(45deg, var(--pj-white) 8px, transparent 0),
+    linear-gradient(-45deg, var(--pj-white) 8px, transparent 0);
+  background-position: left bottom;
+}
+
+.order-card::after {
+  top: 100%;
+  background-image:
+    linear-gradient(135deg, var(--pj-white) 8px, transparent 0),
+    linear-gradient(-135deg, var(--pj-white) 8px, transparent 0);
+  background-position: left top;
+}
+
+.order-card__handle {
+  display: none;
+}
+
+/* ديسكتوب: الـbody شفاف للـlayout — كل سطر في الإيصال عنصر مباشر في العمود.
+   كله ثابت (flex: none) ماعدا القائمة: هي بس اللي بتصغر وبتعمل scroll. */
+.order-card__body {
+  display: contents;
+}
+
+.order-card > *,
+.order-card__body > *,
+.order-card__bar > * {
+  flex: none;
+}
+
+/* ---------- الهيدر ---------- */
+.order-card__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.order-card__logo {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-1) var(--sp-3);
+  background: var(--pj-red);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+}
+
+.order-card__logo img {
+  width: auto;
+  height: 26px;
+}
+
+.order-card__brand {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.order-card__rule {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1.5px dashed var(--pj-line);
+}
+
+/* ---------- بيانات الطلب ---------- */
+.order-card__meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--pj-ink-soft);
+}
+
+.order-card__meta dd {
+  margin: 0;
+  text-align: end;
+  color: var(--pj-ink);
+  font-weight: 600;
+}
+
+.order-card__num {
+  font-family: var(--font-en);
+  font-variant-numeric: tabular-nums;
+}
+
+.order-card__sizes {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.order-card__size {
+  padding: 1px var(--sp-2);
+  border: 1px solid var(--pj-line);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pj-ink-soft);
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.order-card__size.is-active {
+  border-color: var(--pj-red);
+  color: var(--pj-red);
+}
+
+.order-card__select {
+  max-width: 100%;
+  padding: 0 0 1px;
+  border: 0;
+  border-bottom: 1px dashed var(--pj-ink-soft);
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--pj-ink);
+  text-align: end;
+}
+
+/* ---------- البنود: grid ثابت [الاسم | ملاحظة | السعر] ---------- */
+.order-card__items-head {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: calc(-1 * var(--sp-2));
+}
+
+.order-card__clear {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pj-red);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.order-card__body > .order-card__lines,
+.order-card__lines {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.order-card__lines::-webkit-scrollbar {
+  display: none;
+}
+
+/* فيد 24px تحت لما فيه بنود لسه تحت */
+.order-card__lines.has-more {
+  -webkit-mask-image: linear-gradient(to bottom, var(--pj-ink) calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, var(--pj-ink) calc(100% - 24px), transparent);
+}
+
+.order-card__line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 72px 40px;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 26px;
+}
+
+.order-card__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-card__name small {
+  margin-inline-start: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--pj-ink-soft);
+}
+
+.order-card__qual {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-1);
+}
+
+.order-card__free {
+  font-style: normal;
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  color: var(--pj-green);
+}
+
+/* × بيظهر مع hover على السطر — المكان محجوز دايمًا فمفيش حاجة بتتحرك */
+.order-card__remove {
+  flex: 0 0 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pj-line);
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+}
+
+.order-card__line:hover .order-card__remove,
+.order-card__remove:focus-visible {
+  opacity: 1;
+}
+
+.order-card__remove:hover {
+  background: var(--pj-red);
+  color: var(--pj-white);
+}
+
+@media (hover: none) {
+  .order-card__remove {
+    opacity: 1;
+  }
+}
+
+.order-card__price {
+  font-family: var(--font-en);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: end;
+}
+
+/* ---------- الإجمالي ---------- */
+.order-card__total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-top: var(--sp-3);
+  border-top: 1.5px dashed var(--pj-line);
+  font-weight: 800;
+}
+
+.order-card__total strong {
+  font-family: var(--font-en);
+  font-size: var(--fs-xl);
+  font-variant-numeric: tabular-nums;
+  color: var(--pj-red);
+}
+
+.order-card__total small {
+  font-size: var(--fs-xs);
+  color: var(--pj-ink-soft);
+}
+
+/* done: رقم الطلب + الوصول تحت الإجمالي، بخط متقطع */
+.order-card__done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding-top: var(--sp-3);
+  border-top: 1.5px dashed var(--pj-line);
+}
+
+.order-card__arriving {
+  text-align: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pj-green);
+}
+
+.order-card__barcode-wrap {
+  position: relative;
+}
+
+/* الختم فوق الباركود: المساحة بتكبر لارتفاع الختم والباركود في النص — مفيش حاجة فوق حاجة */
+.order-card__barcode-wrap:has(.order-card__stamp) {
+  display: flex;
+  align-items: center;
+  height: 64px;
+}
+
+.order-card__barcode-wrap:has(.order-card__stamp) .order-card__barcode {
+  flex: 1;
+}
+
+/* باركود ديكور */
+.order-card__barcode {
+  height: 30px;
+  opacity: 0.2;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--pj-ink) 0 1px,
+    transparent 1px 3px,
+    var(--pj-ink) 3px 5px,
+    transparent 5px 6px,
+    var(--pj-ink) 6px 7px,
+    transparent 7px 10px,
+    var(--pj-ink) 10px 13px,
+    transparent 13px 15px
+  );
+}
+
+.order-card__cta {
+  width: 100%;
+}
+
+/* ---------- الختم ---------- */
+/* المكان المحجوز بين الهيدر وبيانات الطلب (baking/done) */
+.order-card__stamp-slot {
+  position: relative;
+  height: 64px;
+}
+
+.order-card__stamp {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 15%;
+  width: 70%;
+  margin: 0;
+  translate: 0 -50%;
+  padding: var(--sp-1) var(--sp-2);
+  border: 3px solid var(--pj-red);
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 2px var(--pj-white), inset 0 0 0 3.5px var(--pj-red);
+  color: transparent;
+  -webkit-text-stroke: 1.2px var(--pj-red);
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+/* نسخة "peek" للموبايل بس (فوق الـsheet المقفول) */
+.order-card__stamp--peek {
+  display: none;
+}
+
+/* الشريط (الإجمالي + الزرار) شريط مستقل على الموبايل بس — على الديسكتوب ولاده جزء من عمود الإيصال.
+   الترتيب: [الـbody] → الإجمالي → الباركود → (done) → الزرار */
+.order-card__bar {
+  display: contents;
+}
+
+.order-card__total {
+  order: 2;
+}
+
+.order-card__barcode-wrap {
+  order: 3;
+}
+
+.order-card__done {
+  order: 4;
+}
+
+.order-card__cta {
+  order: 5;
+}
+
+/* ---------- Mobile: bottom sheet ---------- */
+@media (max-width: 960px) {
+  .order-card {
+    width: 100%;
+    max-height: none;
+    margin: 12px 0 0;
+    padding: 0 var(--sp-4);
+    gap: 0;
+    filter: drop-shadow(0 -6px 14px var(--scene-shadow));
+  }
+
+  .order-card.is-expanded {
+    height: 70dvh;
+  }
+
+  .order-card::after {
+    display: none;
+  }
+
+  /* مقبض السحب: فوق السنون عشان مايزوّدش طول الشريط */
+  .order-card__handle {
+    position: absolute;
+    top: -22px;
+    inset-inline-start: calc(50% - 32px);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 28px;
+    touch-action: none;
+  }
+
+  .order-card__grip {
+    width: 40px;
+    height: 5px;
+    border-radius: var(--radius-pill);
+    background: var(--pj-line);
+    box-shadow: 0 0 0 2px var(--pj-white);
+  }
+
+  .order-card__body {
+    display: none;
+  }
+
+  .order-card.is-expanded .order-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-top: var(--sp-4);
+    padding-bottom: var(--sp-6);
+    overflow-y: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to bottom, var(--pj-ink) calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to bottom, var(--pj-ink) calc(100% - 24px), transparent);
+  }
+
+  .order-card__body::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* الشريط: 64px — الإجمالي على ناحية والزرار على الناحية التانية */
+  .order-card__done {
+    order: 5;
+  }
+
+  .order-card__bar {
+    order: 6;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    height: 64px;
+    flex: 0 0 64px;
+  }
+
+  .order-card.is-expanded .order-card__bar {
+    border-top: 1.5px dashed var(--pj-line);
+  }
+
+  .order-card__total {
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    line-height: 1.1;
+  }
+
+  .order-card__total > span {
+    font-size: var(--fs-xs);
+    color: var(--pj-ink-soft);
+  }
+
+  .order-card__total strong {
+    font-size: var(--fs-lg);
+  }
+
+  .order-card__cta {
+    flex: 0 0 auto;
+    width: auto;
+    min-height: 44px;
+    padding-inline: var(--sp-6);
+    font-size: var(--fs-sm);
+  }
+
+  .order-card__barcode-wrap,
+  .order-card__done {
+    display: none;
+  }
+
+  .order-card.is-expanded .order-card__done {
+    display: flex;
+    padding-bottom: var(--sp-2);
+  }
+
+  /* الـsheet مفتوح: القائمة جوه الـbody اللي بيعمل scroll كله */
+  .order-card.is-expanded .order-card__body > .order-card__lines {
+    flex: none;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+
+  /* الـsheet مقفول: الختم فوق الشريط عشان مايغطيش الإجمالي */
+  .order-card:not(.is-expanded) .order-card__stamp--peek {
+    display: block;
+    top: -60px;
+    width: auto;
+    inset-inline-start: auto;
+    inset-inline-end: var(--sp-4);
+    translate: none;
+    padding-inline: var(--sp-4);
+    background: var(--glass-strong);
+    mix-blend-mode: normal;
+  }
+}

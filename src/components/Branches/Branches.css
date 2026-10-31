@@ -1,0 +1,9 @@
+/* آخر صفحة: المحتوى في النص والفوتر لازق تحت */
+.branches {
+  padding-bottom: 0;
+}
+
+.branches > .container {
+  margin-block: auto;
+  padding-bottom: var(--sp-12);
+}

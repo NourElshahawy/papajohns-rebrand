@@ -1,0 +1,23 @@
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border: 1.5px solid var(--pj-line);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+
+.lang-toggle:hover {
+  border-color: var(--pj-red);
+  background: var(--pj-red-soft);
+}
+
+.lang-toggle__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pj-green);
+}

@@ -1,0 +1,138 @@
+/* ============================================================
+   Design tokens — Papa John's Egypt rebrand
+   كل الألوان والخطوط والمسافات هنا. أي تغيير في الهوية يتعمل هنا بس.
+   ============================================================ */
+:root {
+  /* Brand */
+  --pj-red: #c8102e;
+  --pj-red-dark: #a30d25;
+  --pj-red-soft: #fde8ec;
+  --pj-green: #1b7a3e;
+  --pj-green-soft: #e6f4ea;
+  --pj-cream: #fff8ef;
+  --pj-ink: #1e1b1b;
+  --pj-ink-soft: #5c5555;
+  --pj-line: #e9e1d8;
+  --pj-white: #ffffff;
+
+  /* Scene (الترابيزة) */
+  --scene-bg: #ece8e3;
+  --scene-shadow: rgba(30, 27, 27, 0.25);
+  --scene-shadow-strong: rgba(30, 27, 27, 0.35);
+  --box-kraft: #c9a26b;
+  --box-kraft-dark: #a88553;
+
+  /* Wood (مضرب البيتزا) */
+  --wood-light: #dcae74;
+  --wood: #bf8a4f;
+  --wood-dark: #8d5c2e;
+  --wood-grain: rgba(110, 66, 26, 0.16);
+
+  /* فوطة المطبخ (خريطة الفروع) — نفس أحمر الفوطة اللي في bg/table.jpg */
+  --towel-red: rgba(196, 30, 45, 0.55);
+  --towel-white: #f7f3ee;
+  --towel-weave: rgba(30, 27, 27, 0.04);
+  --towel-map-fill: rgba(255, 255, 255, 0.16);
+
+  /* خلفية الـLightbox */
+  --lightbox-scrim: rgba(18, 12, 12, 0.88);
+
+  /* gradient تحت اسم العرض على البوستر */
+  --offer-shade: rgba(20, 12, 12, 0.78);
+
+  /* WhatsApp pill */
+  --wa-green: #25d366;
+  --wa-green-dark: #128c4b;
+
+  /* Glass (الكروت فوق الرخامة) */
+  --glass: rgba(255, 255, 255, 0.78);
+  --glass-strong: rgba(255, 255, 255, 0.92);
+  --glass-line: rgba(255, 255, 255, 0.7);
+  --sheen: rgba(255, 255, 255, 0.28);
+  --ink-veil: rgba(30, 27, 27, 0.06);
+
+  /* On dark (الفوتر) */
+  --on-dark: rgba(255, 255, 255, 0.85);
+  --on-dark-muted: rgba(255, 255, 255, 0.55);
+  --on-dark-line: rgba(255, 255, 255, 0.12);
+  --on-dark-chip: rgba(255, 255, 255, 0.1);
+
+  /* Receipt */
+  --paper-grain: rgba(30, 27, 27, 0.03);
+
+  /* Stacked pages فوق المشهد */
+  --page-bg: rgba(250, 248, 245, 0.94);
+  --shadow-page: 0 -14px 36px rgba(30, 27, 27, 0.18);
+
+  /* Idle stage */
+  --spotlight: rgba(255, 255, 255, 0.18);
+  --dust: rgba(255, 255, 255, 0.85);
+
+  /* Branded cursor — جوانتي الشيف (Scene بس). الألوان جوه الـdata-URI لازم تبقى literal:
+     --cursor-glove = لون الجوانتي، --cursor-cuff = الحتة البيضا (والـoutline).
+     point = الافتراضي (hotspot طرف الصباع)، open = فوق أي حاجة تفاعلية. grab = CursorFollower. */
+  --cursor-glove: #c8102e;
+  --cursor-cuff: #ffffff;
+  --cursor-point: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 48 48'%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='%23c8102e'%3E%3Cpath d='M17 28V9a4.5 4.5 0 0 1 9 0v19z'/%3E%3Cpath d='M26 27v-4a3.5 3.5 0 0 1 7 0v4zM33 28v-3a3.5 3.5 0 0 1 7 0v3z'/%3E%3Cpath d='M12 31c0-3 2-5 5-5h19c4 0 7 3 7 7v3c0 5-4 8-9 8H21c-5 0-9-3-9-8z'/%3E%3Cpath d='M12 31l-4-5a3 3 0 0 1 4.5-4L18 27'/%3E%3C/g%3E%3Cpath d='M13 41h25v4a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z' fill='%23fff' stroke='%23c8102e' stroke-width='1.5'/%3E%3C/svg%3E") 14 3, auto;
+  --cursor-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 48 48'%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='%23c8102e'%3E%3Cpath d='M13 30l-6-9a3 3 0 0 1 5-3.5l5 6'/%3E%3Cpath d='M17 27V9a3.5 3.5 0 0 1 7 0v16M24 25V6a3.5 3.5 0 0 1 7 0v19M31 26V9a3.5 3.5 0 0 1 7 0v17'/%3E%3Cpath d='M13 30c0-3 2-4 4-4h20c3 0 6 3 6 7v3c0 5-4 8-9 8H22c-5 0-9-3-9-8z'/%3E%3C/g%3E%3Cpath d='M14 41h25v4a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z' fill='%23fff' stroke='%23c8102e' stroke-width='1.5'/%3E%3C/svg%3E") 16 4, pointer;
+  --cursor-grab-shadow: rgba(200, 16, 46, 0.35);
+
+  /* Kitchen timer */
+  --timer-track: #f1d6d9;
+  --timer-dial: #eeedeb; /* لون الميناء في public/ui/timer.png */
+
+  /* Typography */
+  --font-ar: "Cairo", "Segoe UI", Tahoma, sans-serif;
+  --font-en: "Poppins", "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-ar);
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.5rem;
+  --fs-3xl: 3.5rem;
+
+  /* Spacing */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-6: 1.5rem;
+  --sp-8: 2rem;
+  --sp-12: 3rem;
+  --sp-16: 4rem;
+
+  /* Shape & elevation */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 8px rgba(30, 27, 27, 0.08);
+  --shadow-md: 0 8px 24px rgba(30, 27, 27, 0.14);
+  --shadow-lg: 0 20px 48px rgba(30, 27, 27, 0.22);
+  --shadow-drag: 0 18px 32px rgba(30, 27, 27, 0.3);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 320ms;
+  --dur-slow: 800ms;
+
+  /* Layout */
+  --container: 1200px;
+  /* الهيدر بيقعد على الشريط السادة فوق صورة الخلفية (~95px من 941px).
+     الخلفية cover من فوق، فارتفاع الشريط = 95 × max(100vw/1672, 100vh/941) */
+  --header-h: max(64px, 5.68vw, 10.1vh);
+}
+
+[lang="en"] {
+  --font-display: var(--font-en);
+}
+
+/* موبايل: هيدر مضغوط 56px (الشريط السادة في الصورة أقصر من كده على شاشة ضيقة — الهيدر ليه خلفية) */
+@media (max-width: 900px) {
+  :root {
+    --header-h: 56px;
+  }
+}

@@ -1,0 +1,352 @@
+/*
+ * المشهد = الشاشة كلها (sticky)، والهيدر الثابت قاعد فوقه؛ الأقسام اللي بعده بتطلع فوقه زي صفحات.
+ * الخلفية (الرخامة) ثابتة على الـbody.
+ *
+ * المقاسات:
+ *   --dough  العجينة (~420px على الديسكتوب)
+ *   --box    العلبة = 1.12 × العجينة (البيتزا بعد ما تصغر 8% تقعد جوه الورقة)
+ *   --slot-h المساحة تحت العجينة (العنوان في idle / الوصفات في building)
+ *
+ * في done العلبة المفتوحة طولها 2 × --box (الغطا مفرود فوق القاعدة)، فالعجينة والعلبة
+ * بينزلوا مع بعض (--done-shift) لحد ما العلبة كلها تبقى في نص المسرح.
+ * عشان كده --dough ≤ 0.43 من ارتفاع المسرح.
+ */
+.scene {
+  --side: clamp(260px, 22vw, 330px);
+  --slot-h: 170px;
+  --stage-h: calc(100dvh - var(--header-h) - 3rem);
+  --dough: min(420px, calc(var(--stage-h) * 0.43), calc((100vw - 2 * var(--side) - 6rem) / 1.15));
+  --box: calc(var(--dough) * 1.12);
+  --done-shift: calc(var(--slot-h) / 2 + var(--box) / 2);
+  --done-final: 0px; /* مكان العلبة المقفولة في الآخر (نسبة لمكان العجينة) */
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100dvh;
+  min-height: 560px;
+  overflow: clip;
+}
+
+.scene__layout {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr) var(--side);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--sp-6);
+  width: min(100% - 2 * var(--sp-4), 1400px);
+  height: 100%;
+  margin-inline: auto;
+  padding-block: calc(var(--header-h) + var(--sp-6)) var(--sp-6);
+}
+
+/* ---------- الجناب ---------- */
+.scene__side {
+  position: relative;
+  z-index: 5; /* المكوّن اللي بيتسحب لازم يعدّي فوق العجينة */
+  align-self: center;
+  min-width: 0;
+}
+
+/* كارت الطلب عمره ما يطلع برّه المشهد: بيصغّر وقائمة المكونات بس هي اللي بتعمل scroll */
+.scene__side--end {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding-bottom: var(--sp-3);
+}
+
+.scene__order {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  min-height: 0;
+}
+
+/* ---------- المسرح ---------- */
+.scene__stage {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--slot-h);
+  min-width: 0;
+}
+
+.scene__spot-area {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.scene__spot {
+  position: relative;
+  width: var(--dough);
+  height: var(--dough);
+}
+
+/* "سبوت لايت" ناعم ورا العجينة (~2.2× حجمها) — مابيكبرش مع المقاس */
+.scene__spotlight {
+  position: absolute;
+  inset: -60%;
+  border-radius: 50%;
+  background: radial-gradient(circle closest-side, var(--spotlight), transparent);
+  pointer-events: none;
+  transition: opacity var(--dur-slow) var(--ease-out);
+}
+
+.scene--baking .scene__spotlight,
+.scene--done .scene__spotlight {
+  opacity: 0;
+}
+
+.scene__shift {
+  position: absolute;
+  inset: 0;
+}
+
+/* العلبة المفتوحة بتدخل → البيتزا والعلبة ينزلوا مع بعض عشان الغطا المفرود يبان،
+   ولما الغطا يتقفل (~2.7s، شوف PizzaBox) العلبة المقفولة ترجع مكان العجينة */
+.scene--done .scene__shift {
+  animation: scene-box-settle 3.8s var(--ease-out) both;
+}
+
+@keyframes scene-box-settle {
+  0% {
+    transform: translateY(0);
+  }
+  24% {
+    transform: translateY(var(--done-shift));
+  }
+  76% {
+    transform: translateY(var(--done-shift));
+  }
+  100% {
+    transform: translateY(var(--done-final));
+  }
+}
+
+.scene__carrier {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.scene__breathe,
+.scene__sizer {
+  width: 100%;
+  height: 100%;
+}
+
+.scene__timer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+}
+
+/* ---------- تحت العجينة ---------- */
+.scene__slot {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding-top: var(--sp-4);
+}
+
+.scene__presets {
+  width: 100%;
+  min-width: 0;
+}
+
+/* طالع ~24px لفوق عشان الزرار مايلمسش آخر الشاشة على 1366×768 */
+.scene__intro {
+  margin-top: calc(-1 * var(--sp-6));
+  text-align: center;
+}
+
+.scene__title {
+  font-size: clamp(var(--fs-xl), 3.6vw, var(--fs-2xl));
+  color: var(--pj-ink);
+}
+
+.scene__subtitle {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--pj-ink-soft);
+}
+
+.scene__cta {
+  margin-top: var(--sp-4);
+  min-height: 56px;
+  padding-inline: var(--sp-12);
+  font-size: var(--fs-lg);
+}
+
+/* ---------- سهم "انزل" ---------- */
+.scene__scroll-hint {
+  position: absolute;
+  bottom: var(--sp-3);
+  inset-inline-start: calc(50% - 18px);
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--glass-strong);
+  box-shadow: var(--shadow-sm);
+  font-weight: 800;
+  color: var(--pj-red);
+  animation: scene-hint-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes scene-hint-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- الكيرسر (ماوس بس، جوه المشهد بس) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .scene,
+  .scene * {
+    cursor: var(--cursor-point);
+  }
+
+  .scene :is(button:not(:disabled), a, select, [role="tab"], .topping-chip, .presets-bar__list, .pizza--interactive .pizza__layer--spread, .pizza--interactive .pizza__piece, .pizza--interactive .pizza__speck),
+  .scene :is(button:not(:disabled), a, .topping-chip, .presets-bar__list, .pizza--interactive .pizza__piece) * {
+    cursor: var(--cursor-open);
+  }
+
+  /* وقت السحب: CursorFollower مكان الكيرسر */
+  .scene.is-dragging,
+  .scene.is-dragging * {
+    cursor: none;
+  }
+}
+
+/* ---------- Mobile: عمود واحد ---------- */
+/*
+ * كله لازم يتلم في 100dvh (المشهد sticky):
+ *   هيدر 56 · العجينة 54vw · الوصفات (56px) · صف المكونات (72px) · شريط الإيصال 64.
+ * في idle العجينة بتكبر لـ62vw بـtransform (من غير ما الـlayout يتنط) — المساحة محجوزة بـ--idle-pad.
+ */
+@media (max-width: 960px) {
+  .scene {
+    --sheet-bar: 64px;
+    --dough: min(54vw, 260px, calc(100dvh - var(--header-h) - var(--sheet-bar) - 320px));
+    --idle-scale: 1.148; /* 62vw / 54vw */
+    --idle-pad: calc(var(--dough) * 0.074); /* (idle-scale - 1) / 2 */
+    /* الغطا المفتوح يبدأ عند أول العجينة بالظبط، والعلبة تكمّل لتحت */
+    --done-shift: calc(var(--box) * 1.5 - var(--dough) / 2);
+    /* العلبة المقفولة في نص المساحة بين الهيدر والشريط */
+    --done-final: calc(
+      (100dvh - var(--header-h) - var(--sheet-bar)) / 2 - var(--sp-3) - var(--idle-pad) - var(--dough) / 2
+    );
+    min-height: 0;
+  }
+
+  .scene__layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-2);
+    width: 100%;
+    padding: calc(var(--header-h) + var(--sp-3)) var(--sp-3) calc(var(--sheet-bar) + var(--sp-2));
+  }
+
+  /* idle: العجينة + العنوان في النص، ومفيش شريط تحت */
+  .scene--idle .scene__layout {
+    justify-content: center;
+    padding-bottom: var(--sp-6);
+  }
+
+  .scene__stage {
+    order: 1;
+    flex: 0 0 auto;
+    grid-template-rows: auto auto;
+  }
+
+  /* building/baking: العجينة + الوصفات في نص المساحة، وصف المكونات لازق فوق شريط الإيصال (قريب من الصباع).
+     done: من فوق (--done-final محسوب على كده) */
+  .scene--building .scene__stage,
+  .scene--baking .scene__stage {
+    margin-block: auto;
+  }
+
+  .scene__spot-area {
+    padding-block: var(--idle-pad);
+  }
+
+  .scene__spot {
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .scene--idle .scene__spot {
+    transform: scale(var(--idle-scale));
+  }
+
+  .scene--done .scene__spot-area {
+    place-items: start center;
+    min-height: calc(var(--box) * 2);
+  }
+
+  /* التايمر في نص المساحة الظاهرة */
+  .scene__timer {
+    position: fixed;
+    inset: var(--header-h) 0 var(--sheet-bar);
+  }
+
+  .scene__slot {
+    padding-top: var(--sp-2);
+  }
+
+  .scene__intro {
+    margin-top: var(--idle-pad);
+  }
+
+  .scene__title {
+    font-size: var(--fs-xl);
+  }
+
+  .scene__subtitle {
+    font-size: var(--fs-md);
+  }
+
+  .scene__cta {
+    min-height: 52px;
+    padding-inline: var(--sp-8);
+  }
+
+  .scene__side--start {
+    order: 2;
+    align-self: stretch;
+  }
+
+  /* bottom sheet لازق في تحت المشهد (= تحت الشاشة لأن المشهد sticky) */
+  .scene__side--end {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+
+  .scene__scroll-hint {
+    bottom: var(--sp-2);
+  }
+}
+
+/* شاشات أوسع من 482px: العجينة واقفة عند 260px وفي idle 280px */
+@media (min-width: 482px) and (max-width: 960px) {
+  .scene {
+    --idle-scale: 1.077;
+    --idle-pad: calc(var(--dough) * 0.039);
+  }
+}

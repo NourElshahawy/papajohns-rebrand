@@ -1,0 +1,51 @@
+/* إحداثيات الماوس (clientX/Y) فيزيائية — فهنا left/top مقصودين مش logical */
+.cursor-follower {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  pointer-events: none;
+}
+
+.cursor-follower__glove {
+  position: relative;
+  display: block;
+}
+
+.cursor-follower__hand {
+  fill: var(--cursor-glove);
+  stroke: var(--cursor-cuff);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.cursor-follower__cuff {
+  fill: var(--cursor-cuff);
+  stroke: var(--cursor-glove);
+  stroke-width: 1.5;
+}
+
+/* ظل ناعم بينبض تحت الإيد */
+.cursor-follower__shadow {
+  position: absolute;
+  inset: 4px -2px -6px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--cursor-grab-shadow), transparent);
+  animation: cursor-follower-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes cursor-follower-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}

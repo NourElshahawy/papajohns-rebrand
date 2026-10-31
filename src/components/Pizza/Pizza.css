@@ -1,0 +1,90 @@
+/* البيتزا بتملا الـcontainer بتاعها (مربع). كل المقاسات نسبة من العرض. */
+.pizza {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pizza__dough {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* ظل تلامس + ظل ناعم أوسع: العجينة هي البطل */
+  filter: drop-shadow(0 4px 6px var(--scene-shadow)) drop-shadow(0 24px 30px var(--scene-shadow-strong));
+  pointer-events: none;
+}
+
+.pizza--still .pizza__dough {
+  filter: drop-shadow(0 3px 4px var(--scene-shadow));
+}
+
+.pizza__layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- صوص / جبنة: دايرة ~78% من العجينة ---------- */
+.pizza__layer--spread {
+  inset: 11%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.pizza__layer--cheese {
+  inset: 13%;
+}
+
+.pizza__layer-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- القطع ---------- */
+.pizza__piece,
+.pizza__speck {
+  position: absolute;
+  width: 11%;
+  aspect-ratio: 1;
+  /* السنتر على النقطة — margin بالنسبة المئوية بيتحسب من العرض في الاتجاهين */
+  margin-inline-start: -5.5%;
+  margin-block-start: -5.5%;
+}
+
+.pizza__piece img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1.5px var(--scene-shadow));
+}
+
+.pizza--baked .pizza__piece img {
+  filter: drop-shadow(0 1px 1.5px var(--scene-shadow)) saturate(1.15) contrast(1.05);
+}
+
+.pizza__speck {
+  width: 1.8%;
+  margin-inline-start: -0.9%;
+  margin-block-start: -0.9%;
+}
+
+.pizza__speck-dot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 40% 60% 50% 50%;
+}
+
+/* ---------- التفاعل: الضغط على مكوّن بيشيله (الكيرسر من Scene) ---------- */
+.pizza--interactive .pizza__layer--spread,
+.pizza--interactive .pizza__piece,
+.pizza--interactive .pizza__speck {
+  pointer-events: auto;
+}

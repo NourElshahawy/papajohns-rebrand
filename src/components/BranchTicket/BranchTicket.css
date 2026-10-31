@@ -1,0 +1,162 @@
+/* ورقة بيضا بحافة مخرّمة فوق وتحت (زي إيصال الطلب) */
+.branch-ticket {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: 290px;
+  max-height: 100%;
+  padding: var(--sp-4);
+  background-color: var(--pj-white);
+  background-image: repeating-linear-gradient(0deg, var(--paper-grain) 0 1px, transparent 1px 4px);
+  filter: drop-shadow(0 12px 22px var(--scene-shadow-strong));
+}
+
+.branch-ticket::before,
+.branch-ticket::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 10px;
+  background-repeat: repeat-x;
+  background-size: 14px 14px;
+  pointer-events: none;
+}
+
+.branch-ticket::before {
+  bottom: 100%;
+  background-image:
+    linear-gradient(45deg, var(--pj-white) 7px, transparent 0),
+    linear-gradient(-45deg, var(--pj-white) 7px, transparent 0);
+  background-position: left bottom;
+}
+
+.branch-ticket::after {
+  top: 100%;
+  background-image:
+    linear-gradient(135deg, var(--pj-white) 7px, transparent 0),
+    linear-gradient(-135deg, var(--pj-white) 7px, transparent 0);
+  background-position: left top;
+}
+
+.branch-ticket__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1.5px dashed var(--pj-line);
+}
+
+.branch-ticket__title {
+  font-size: var(--fs-md);
+  color: var(--pj-red);
+}
+
+.branch-ticket__close {
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pj-line);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.branch-ticket__close:hover,
+.branch-ticket__close:focus-visible {
+  background: var(--pj-red);
+  color: var(--pj-white);
+}
+
+.branch-ticket__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* فيد تحت: فيه فروع لسه تحت */
+  -webkit-mask-image: linear-gradient(to bottom, var(--pj-ink) calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, var(--pj-ink) calc(100% - 24px), transparent);
+  padding-bottom: var(--sp-4);
+}
+
+.branch-ticket__list::-webkit-scrollbar {
+  display: none;
+}
+
+.branch-ticket__row {
+  display: flex;
+  gap: var(--sp-2);
+}
+
+.branch-ticket__pin {
+  flex: 0 0 18px;
+  margin-top: 2px;
+  color: var(--pj-red);
+}
+
+.branch-ticket__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.branch-ticket__name {
+  font-size: var(--fs-sm);
+}
+
+.branch-ticket__address {
+  font-family: var(--font-ar);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+  color: var(--pj-ink-soft);
+}
+
+.branch-ticket__maps {
+  align-self: flex-start;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pj-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.branch-ticket__none {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--pj-ink-soft);
+}
+
+.branch-ticket__call {
+  flex: 0 0 auto;
+  width: 100%;
+  min-height: 42px;
+  font-family: var(--font-display);
+}
+
+/* ---------- موبايل: bottom sheet ---------- */
+.branch-ticket__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: var(--lightbox-scrim);
+}
+
+.branch-ticket--sheet {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1501;
+  width: auto;
+  max-height: 70dvh;
+  padding: var(--sp-6) var(--sp-4) var(--sp-4);
+  filter: drop-shadow(0 -6px 18px var(--scene-shadow-strong));
+}
+
+.branch-ticket--sheet::after {
+  display: none;
+}

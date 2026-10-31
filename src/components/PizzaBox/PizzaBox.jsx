@@ -1,0 +1,64 @@
+import { motion } from "framer-motion";
+import { useLang } from "../../i18n/LangContext";
+import { logoByLang } from "../../data/contact";
+import "./PizzaBox.css";
+
+const SLIDE_TRANSITION = { duration: 0.9, ease: [0.22, 1, 0.36, 1] };
+const LID_CLOSE_DELAY = 1.5;
+const STICKER_DELAY = 2.5;
+
+/**
+ * علبة البيتزا المفتوحة (من فوق) — طبقتين منفصلتين عشان البيتزا تقعد بينهم:
+ *   .pizza-box--base  (z 1) قاعدة العلبة ← تحت البيتزا
+ *   .pizza-box--lid   (z 3) الغطا ← فوق البيتزا لما يتقفل
+ * من غير wrapper (fragment) عشان الـz-index يتقارن مع البيتزا في نفس الـstacking context.
+ * المقاس من --box (بيتعرّف في Scene).
+ *
+ * الغطا مفتوح ومفرود فوق القاعدة (rotateX 180° حوالين حافته العليا) وبيتقفل بـspring،
+ * وبعدين ستيكر "في الطريق" بيتختم.
+ * offscreen = مكان الدخول/الخروج (ناحية الـend).
+ */
+export default function PizzaBox({ offscreen }) {
+  const { t, lang } = useLang();
+  const slide = {
+    initial: { x: offscreen },
+    animate: { x: 0 },
+    exit: { x: offscreen, transition: { duration: 0.9, ease: "easeIn" } },
+    transition: SLIDE_TRANSITION,
+  };
+
+  return (
+    <>
+      <motion.div className="pizza-box pizza-box--base" aria-hidden {...slide}>
+        <img className="pizza-box__img" src="/box/base-inner.png" alt="" draggable={false} />
+      </motion.div>
+
+      <motion.div className="pizza-box pizza-box--lid" {...slide}>
+        <motion.div
+          className="pizza-box__lid"
+          initial={{ rotateX: 180 }}
+          animate={{ rotateX: 0 }}
+          transition={{ type: "spring", stiffness: 70, damping: 14, delay: LID_CLOSE_DELAY }}
+        >
+          <div className="pizza-box__face pizza-box__face--outer">
+            <img className="pizza-box__img" src="/box/lid-outer.png" alt="" draggable={false} />
+            <span className="pizza-box__logo">
+              <img src={logoByLang[lang]} alt={t("brand")} draggable={false} />
+            </span>
+            <motion.span
+              className="pizza-box__sticker"
+              initial={{ opacity: 0, scale: 1.6, rotate: -8 }}
+              animate={{ opacity: 1, scale: 1, rotate: -8 }}
+              transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY }}
+            >
+              {t("builder.onItsWay")}
+            </motion.span>
+          </div>
+          <div className="pizza-box__face pizza-box__face--inner" aria-hidden>
+            <img className="pizza-box__img" src="/box/lid-inner.png" alt="" draggable={false} />
+          </div>
+        </motion.div>
+      </motion.div>
+    </>
+  );
+}

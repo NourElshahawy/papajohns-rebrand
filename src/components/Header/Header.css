@@ -1,0 +1,274 @@
+/* الهيدر شفاف وقاعد على الشريط السادة اللي فوق صورة الرخامة، وثابت فوق كل الصفحات */
+.header {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 100;
+  height: var(--header-h);
+}
+
+/* خلفية زجاج بتظهر (opacity بس) لما الصفحات تعدّي تحته */
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--glass-strong);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  transition: opacity var(--dur-base) var(--ease-out);
+  pointer-events: none;
+}
+
+.header.is-scrolled::before {
+  opacity: 1;
+}
+
+.header__inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--sp-4);
+  width: min(100% - 2 * var(--sp-4), 1320px);
+  height: 100%;
+  margin-inline: auto;
+}
+
+/* اللوجو أبيض — بيتحط على "تاب" أحمر نازل من فوق */
+.header__logo {
+  justify-self: start;
+  align-self: start;
+  display: grid;
+  place-items: center;
+  height: calc(var(--header-h) - var(--sp-2));
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--pj-red);
+  border-end-start-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.header__logo img {
+  width: auto;
+  height: 100%;
+  max-height: 52px;
+}
+
+/* ---------- Links ---------- */
+.header__links {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.header__link {
+  display: inline-block;
+  padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--radius-pill);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.header__link:hover,
+.header__link:focus-visible {
+  background: var(--pj-red-soft);
+  color: var(--pj-red);
+}
+
+/* ---------- Actions ---------- */
+.header__actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.header__phone {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--wa-green);
+  color: var(--pj-white);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.header__phone a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  transition: background var(--dur-fast);
+}
+
+.header__phone a:hover,
+.header__phone a:focus-visible {
+  background: var(--wa-green-dark);
+}
+
+.header__phone-wa {
+  padding-inline: var(--sp-3) var(--sp-1);
+}
+
+/* الرقم dir="ltr" جوه pill ممكن يكون RTL — padding متساوي عشان مايتقصش عند الحافة المدورة */
+.header__phone-num {
+  padding-inline: var(--sp-3);
+  font-family: var(--font-en);
+  font-weight: 800;
+  font-size: var(--fs-lg);
+  letter-spacing: 0.03em;
+}
+
+.header .lang-toggle {
+  background: var(--glass);
+}
+
+.header__nav-lang {
+  display: none;
+}
+
+/* ---------- Burger (mobile) ---------- */
+.header__burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+}
+
+.header__burger span {
+  display: block;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--pj-ink);
+  transition: transform var(--dur-base) var(--ease-out), opacity var(--dur-fast);
+}
+
+.header__burger.is-open span:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+
+.header__burger.is-open span:nth-child(2) {
+  opacity: 0;
+}
+
+.header__burger.is-open span:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
+@media (max-width: 1100px) {
+  .header__link {
+    padding-inline: var(--sp-2);
+  }
+}
+
+/* ---------- Mobile: لوجو + الرقم + برجر، واللينكات في dropdown ---------- */
+@media (max-width: 900px) {
+  .header__inner {
+    grid-template-columns: auto 1fr;
+  }
+
+  .header__burger {
+    display: flex;
+  }
+
+  .header__actions {
+    gap: var(--sp-2);
+  }
+
+  .header__actions .lang-toggle {
+    display: none;
+  }
+
+  .header__nav-lang {
+    display: block;
+    padding: var(--sp-2) var(--sp-4);
+  }
+
+  .header__nav {
+    position: absolute;
+    top: 100%;
+    inset-inline: var(--sp-4);
+    padding: var(--sp-3);
+    background: var(--glass-strong);
+    backdrop-filter: blur(12px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translateY(-8px);
+    visibility: hidden;
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), visibility var(--dur-base);
+  }
+
+  .header__nav.is-open {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+
+  .header__links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .header__link {
+    display: block;
+    padding: var(--sp-3) var(--sp-4);
+    font-size: var(--fs-lg);
+  }
+
+  .header__phone-num {
+    font-size: var(--fs-md);
+  }
+}
+
+@media (max-width: 420px) {
+  .header__logo {
+    padding-inline: var(--sp-3);
+  }
+}
+
+/* ---------- Phone: هيدر 56px بخلفية نص شفافة عشان يفضل مقروء فوق الرخامة ---------- */
+@media (max-width: 900px) {
+  .header::before {
+    opacity: 1;
+    background: var(--glass);
+  }
+
+  .header__inner {
+    gap: var(--sp-2);
+    width: calc(100% - 2 * var(--sp-3));
+  }
+
+  .header__logo {
+    height: calc(var(--header-h) - var(--sp-1));
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  .header__logo img {
+    max-height: 32px;
+  }
+
+  .header__phone a {
+    min-height: 36px;
+  }
+
+  .header__phone-wa {
+    padding-inline: var(--sp-2) var(--sp-1);
+  }
+
+  .header__phone-num {
+    padding-inline: var(--sp-2);
+    font-size: var(--fs-md);
+  }
+
+  .header__burger {
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+  }
+}

@@ -1,0 +1,100 @@
+/* الطبقتين في نفس المكان: مربع --box متسنتر على البيتزا */
+.pizza-box {
+  position: absolute;
+  width: var(--box, 112%);
+  height: var(--box, 112%);
+  inset-block-start: calc(50% - var(--box, 112%) / 2);
+  inset-inline-start: calc(50% - var(--box, 112%) / 2);
+  pointer-events: none;
+}
+
+.pizza-box--base {
+  z-index: 1;
+}
+
+.pizza-box--lid {
+  z-index: 3;
+  perspective: 1400px;
+}
+
+/* الصور الـ3 مقاساتها مختلفة شوية — بنفردها على نفس المربع */
+.pizza-box__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.pizza-box--base .pizza-box__img {
+  filter: drop-shadow(0 18px 24px var(--scene-shadow));
+}
+
+/* ---------- الغطا: بيلف حوالين حافته العليا ---------- */
+.pizza-box__lid {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.pizza-box__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.pizza-box__face--outer .pizza-box__img {
+  filter: drop-shadow(0 14px 22px var(--scene-shadow-strong));
+}
+
+/* lid-outer.png نص شفاف (alpha < 255) — من غير بطانة البيتزا بتبان من ورا الغطا */
+.pizza-box__face--outer::before {
+  content: "";
+  position: absolute;
+  inset: 2.5%;
+  background: var(--box-kraft);
+}
+
+/* وش الغطا من جوه — مقلوب، فبيبان لما الغطا يتفتح لفوق */
+.pizza-box__face--inner {
+  transform: rotateX(180deg);
+}
+
+.pizza-box__face--inner .pizza-box__img {
+  filter: drop-shadow(0 -8px 18px var(--scene-shadow));
+}
+
+/* اللوجو (أبيض) على بادج أحمر تحت الدايرة */
+.pizza-box__logo {
+  position: absolute;
+  inset-block-start: 77%;
+  inset-inline-start: 34%;
+  width: 32%;
+  padding: 2% 3%;
+  background: var(--pj-red);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}
+
+.pizza-box__logo img {
+  width: 100%;
+  height: auto;
+}
+
+.pizza-box__sticker {
+  position: absolute;
+  inset-block-start: 12%;
+  inset-inline-start: 58%;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--pj-white);
+  border: 3px solid var(--pj-red);
+  border-radius: var(--radius-sm);
+  color: var(--pj-red);
+  font-weight: 900;
+  font-size: clamp(var(--fs-sm), 2.2vw, var(--fs-lg));
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}

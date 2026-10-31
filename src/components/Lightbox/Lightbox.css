@@ -1,0 +1,103 @@
+/* الصفحة ماتتحركش وهو مفتوح */
+html[data-scroll-locked],
+html[data-scroll-locked] body {
+  overflow: hidden;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  padding: var(--sp-6) var(--sp-16);
+  background: var(--lightbox-scrim);
+}
+
+.lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0;
+  max-height: 100%;
+}
+
+/* البوستر بالطول كله */
+.lightbox__img {
+  max-width: 100%;
+  max-height: calc(100dvh - 7rem);
+  width: auto;
+  height: auto;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.lightbox__caption {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  color: var(--pj-white);
+  font-weight: 800;
+}
+
+.lightbox__count {
+  font-family: var(--font-en);
+  font-size: var(--fs-sm);
+  color: var(--on-dark-muted);
+}
+
+.lightbox__close,
+.lightbox__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--pj-white);
+  color: var(--pj-red);
+  font-size: var(--fs-xl);
+  font-weight: 800;
+  line-height: 1;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.lightbox__close:hover,
+.lightbox__nav:hover {
+  transform: scale(1.08);
+}
+
+.lightbox__close {
+  top: var(--sp-4);
+  inset-inline-end: var(--sp-4);
+}
+
+.lightbox__nav {
+  top: calc(50% - 22px);
+}
+
+.lightbox__nav--prev {
+  inset-inline-start: var(--sp-4);
+}
+
+.lightbox__nav--next {
+  inset-inline-end: var(--sp-4);
+}
+
+.lightbox__nav span,
+.lightbox__close span {
+  margin-top: -3px;
+}
+
+@media (max-width: 760px) {
+  .lightbox {
+    padding: var(--sp-16) var(--sp-3);
+  }
+
+  .lightbox__nav {
+    top: auto;
+    bottom: var(--sp-4);
+  }
+}

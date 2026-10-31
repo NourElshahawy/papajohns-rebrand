@@ -1,0 +1,282 @@
+.branches-map {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-4);
+}
+
+/* الفوطة + التذكرة (التذكرة متعلقة على جنب الفوطة على الديسكتوب) */
+.branches-map__stage {
+  position: relative;
+  width: min(100%, 520px);
+}
+
+.branches-map__stage > .branch-ticket {
+  top: 4%;
+  /* فيزيائي زي الخريطة: على يمين الفوطة (ناحية البحر الأحمر)، طالعة شوية برّاها */
+  left: calc(100% - 80px);
+  max-height: 92%;
+}
+
+@media (max-width: 1060px) {
+  .branches-map__stage > .branch-ticket {
+    left: auto;
+    right: 2%;
+  }
+}
+
+/* ---------- الفوطة: كاروهات أحمر × أبيض زي اللي في صورة الخلفية ---------- */
+.branches-map__towel {
+  position: relative;
+  width: 100%;
+  height: min(420px, 46dvh);
+  min-height: 300px;
+  padding: var(--sp-6);
+  border-radius: var(--radius-sm);
+  background:
+    /* نسيج خفيف */
+    repeating-linear-gradient(45deg, var(--towel-weave) 0 1px, transparent 1px 4px),
+    /* الكاروهات: شريطين نص شفافين بيتقاطعوا فيغمقوا */
+    repeating-linear-gradient(0deg, var(--towel-red) 0 26px, transparent 26px 52px),
+    repeating-linear-gradient(90deg, var(--towel-red) 0 26px, transparent 26px 52px),
+    var(--towel-white);
+  box-shadow: var(--shadow-lg);
+  transform: rotate(-2deg);
+}
+
+/* المساحة اللي الخريطة والنقط متحطين عليها (نفس نسبة الـviewBox) */
+.branches-map__canvas {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 110 / 90;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* الخريطة فيزيائية (شمال فوق، شرق يمين) — left/top هنا مقصودين مش logical */
+.branches-map__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px var(--scene-shadow-strong));
+}
+
+.branches-map__egypt {
+  fill: var(--towel-map-fill);
+  stroke: var(--pj-white);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.branches-map__nile {
+  fill: none;
+  stroke: var(--pj-white);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-dasharray: 1 0;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.9;
+}
+
+/* ---------- النقط ---------- */
+.branches-map__dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: var(--pj-white);
+  box-shadow:
+    0 0 0 2px var(--pj-red),
+    var(--shadow-sm);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+/* منطقة ضغط أكبر من النقطة */
+.branches-map__dot::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+}
+
+.branches-map__dot::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--pj-white);
+  animation: branches-map-pulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.branches-map__dot:hover,
+.branches-map__dot:focus-visible {
+  transform: scale(1.15);
+}
+
+.branches-map__dot.is-active {
+  z-index: 3;
+  background: var(--pj-green);
+  box-shadow:
+    0 0 0 3px var(--pj-white),
+    var(--shadow-md);
+}
+
+.branches-map__dot.is-active::after {
+  box-shadow: 0 0 0 3px var(--pj-green);
+}
+
+@keyframes branches-map-pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* ---------- الستيكرز اللي بتطلع جنب النقطة ---------- */
+.branches-map__pop {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+  width: max-content;
+  max-width: min(260px, 70vw);
+  margin: 14px 0 0 14px;
+  pointer-events: none;
+}
+
+/* النقطة في النص الشرقي → الستيكرز ناحية الغرب */
+.branches-map__pop.is-west {
+  justify-content: flex-end;
+  translate: calc(-100% - 28px) 0;
+}
+
+.branches-map__sticker--area {
+  pointer-events: auto;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.branches-map__sticker--area:hover,
+.branches-map__sticker--area:focus-visible {
+  transform: scale(1.08);
+}
+
+.branches-map__sticker {
+  padding: 2px var(--sp-2);
+  background: var(--pj-white);
+  border: 2px solid var(--pj-red);
+  border-radius: var(--radius-sm);
+  color: var(--pj-red);
+  font-size: var(--fs-xs);
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.branches-map__sticker--title {
+  border-color: var(--pj-green);
+  background: var(--pj-green);
+  color: var(--pj-white);
+}
+
+.branches-map__sticker.is-current {
+  border-color: var(--pj-green);
+  color: var(--pj-green);
+}
+
+/* ---------- السطر وكل المناطق ---------- */
+.branches-map__count {
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  font-weight: 800;
+}
+
+.branches-map__areas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-1);
+  max-width: 760px;
+}
+
+.branches-map__chip {
+  padding: 2px var(--sp-3);
+  border: 1.5px solid var(--pj-line);
+  border-radius: var(--radius-pill);
+  background: var(--glass-strong);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  transition: border-color var(--dur-fast), color var(--dur-fast);
+}
+
+.branches-map__chip:hover,
+.branches-map__chip:focus-visible {
+  border-color: var(--pj-red);
+  color: var(--pj-red);
+}
+
+.branches-map__chip.is-region {
+  border-color: var(--pj-green);
+}
+
+.branches-map__chip.is-current {
+  border-color: var(--pj-green);
+  background: var(--pj-green);
+  color: var(--pj-white);
+}
+
+@media (max-width: 760px) {
+  .branches-map__towel {
+    height: min(340px, 44dvh);
+    padding: var(--sp-4);
+    transform: rotate(-1.5deg);
+  }
+
+  /* الموبايل: الستيكرز جوه الفوطة تحت (جنب النقطة كانت بتطلع برّه الشاشة) */
+  .branches-map__pop,
+  .branches-map__pop.is-west {
+    left: 4%;
+    right: 4%;
+    top: auto;
+    bottom: 4%;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    justify-content: center;
+    translate: none;
+  }
+
+  .branches-map__areas {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: var(--sp-1);
+    scrollbar-width: none;
+  }
+
+  .branches-map__chip {
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .branches-map__dot::after {
+    animation: none;
+  }
+}

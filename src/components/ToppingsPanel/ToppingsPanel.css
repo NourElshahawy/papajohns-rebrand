@@ -1,0 +1,104 @@
+.toppings-panel {
+  padding: var(--sp-4);
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.toppings-panel__title {
+  font-size: var(--fs-lg);
+  color: var(--pj-red);
+}
+
+.toppings-panel__hint {
+  margin-top: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--pj-ink-soft);
+}
+
+/* السحب للماوس بس — على اللمس بنقول "اضغط" */
+.toppings-panel__hint--drag {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toppings-panel__hint--drag {
+    display: block;
+  }
+
+  .toppings-panel__hint--tap {
+    display: none;
+  }
+}
+
+.toppings-panel__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-block: var(--sp-3);
+}
+
+.toppings-panel__tab {
+  padding: var(--sp-1) var(--sp-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--pj-ink-soft);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+
+.toppings-panel__tab:hover {
+  color: var(--pj-red);
+}
+
+.toppings-panel__tab.is-active {
+  background: var(--pj-red);
+  color: var(--pj-white);
+}
+
+.toppings-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-2);
+}
+
+/* ---------- Mobile: صف أفقي ---------- */
+@media (max-width: 960px) {
+  .toppings-panel {
+    padding: var(--sp-2);
+    border-radius: var(--radius-md);
+  }
+
+  .toppings-panel__title,
+  .toppings-panel__hint {
+    display: none;
+  }
+
+  .toppings-panel__tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-block: 0 var(--sp-2);
+    scrollbar-width: none;
+  }
+
+  .toppings-panel__tab {
+    flex: 0 0 auto;
+  }
+
+  .toppings-panel__grid {
+    display: flex;
+    gap: var(--sp-1);
+    overflow-x: auto;
+    padding-bottom: var(--sp-1);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .toppings-panel__grid .topping-chip {
+    flex: 0 0 72px;
+    scroll-snap-align: start;
+  }
+}

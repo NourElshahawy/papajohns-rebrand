@@ -1,0 +1,111 @@
+/*
+ * الإحداثيات من الصورة نفسها (1254×1254) — فيزيائية (left/top) لأن الصورة مابتتعكسش مع اتجاه الصفحة:
+ *   جسم التايمر: سنتر 49.8% / 48.6%، نص قطر 45.8% (الخلفية البيضا برّه بتتقص بـclip-path)
+ *   سنتر الميناء: 49.8% / 46.5%
+ *   المؤشر المطبوع + المقبض لحد ~42% من العرض حوالين السنتر → الغطا
+ */
+.baking-timer {
+  --dial-x: 49.8%;
+  --dial-y: 46.5%;
+  width: 200px;
+  height: 200px;
+}
+
+.baking-timer__body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 16px 22px var(--scene-shadow));
+}
+
+/* "تكة" كل ثانية: ±2° بالتبادل */
+.baking-timer__body.is-ticking {
+  animation: baking-timer-tick 2s linear infinite;
+}
+
+@keyframes baking-timer-tick {
+  0%,
+  10%,
+  50%,
+  60%,
+  100% {
+    transform: rotate(0deg);
+  }
+  4% {
+    transform: rotate(2deg);
+  }
+  54% {
+    transform: rotate(-2deg);
+  }
+}
+
+.baking-timer__photo {
+  width: 100%;
+  height: 100%;
+  clip-path: circle(45.8% at 49.8% 48.6%);
+}
+
+/* بيغطي المؤشر والمقبض المطبوعين في الصورة */
+.baking-timer__cover {
+  position: absolute;
+  left: calc(var(--dial-x) - 21.2%);
+  top: calc(var(--dial-y) - 21.2%);
+  width: 42.4%;
+  height: 42.4%;
+  border-radius: 50%;
+  background: var(--timer-dial);
+}
+
+/* المؤشر: بيلف من قاعدته في سنتر الميناء */
+.baking-timer__pointer {
+  position: absolute;
+  left: calc(var(--dial-x) - 3px);
+  top: calc(var(--dial-y) - 40px);
+  width: 6px;
+  height: 40px;
+  transform-origin: 50% 100%;
+  background: var(--pj-ink);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.baking-timer__hub {
+  position: absolute;
+  left: calc(var(--dial-x) - 8px);
+  top: calc(var(--dial-y) - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--pj-ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.baking-timer__hub::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: var(--timer-dial);
+}
+
+.baking-timer__readout {
+  position: absolute;
+  left: calc(var(--dial-x) - 30px);
+  top: calc(var(--dial-y) + 14px);
+  width: 60px;
+  padding: 1px 0;
+  border-radius: var(--radius-sm);
+  background: var(--pj-white);
+  box-shadow: var(--shadow-sm);
+  font-family: var(--font-en);
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--pj-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .baking-timer__body.is-ticking {
+    animation: none;
+  }
+}

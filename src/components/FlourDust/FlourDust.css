@@ -1,0 +1,39 @@
+.flour-dust {
+  position: absolute;
+  inset: -8%;
+  pointer-events: none;
+}
+
+.flour-dust__dot {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--dust);
+  box-shadow: 0 0 2px var(--scene-shadow);
+  opacity: 0;
+  animation-name: flour-dust-drift;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes flour-dust-drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  25% {
+    opacity: var(--o);
+  }
+  75% {
+    opacity: var(--o);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flour-dust {
+    display: none;
+  }
+}

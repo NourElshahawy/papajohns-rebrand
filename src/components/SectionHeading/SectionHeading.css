@@ -1,0 +1,24 @@
+.section-heading {
+  margin-bottom: var(--sp-6);
+  text-align: center;
+}
+
+.section-heading__title {
+  display: inline-block;
+  padding: var(--sp-1) var(--sp-6);
+  border-radius: var(--radius-pill);
+  background: var(--pj-red);
+  color: var(--pj-white);
+  font-size: clamp(var(--fs-lg), 3vw, var(--fs-xl));
+  box-shadow: var(--shadow-sm);
+}
+
+.section-heading__subtitle {
+  display: table;
+  margin: var(--sp-2) auto 0;
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--radius-pill);
+  background: var(--glass);
+  font-weight: 600;
+  color: var(--pj-ink-soft);
+}
