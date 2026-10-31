@@ -113,6 +113,13 @@ export const strings = {
     orderType: { ar: "الطلب", en: "Order" },
     date: { ar: "التاريخ", en: "Date" },
     stampBaking: { ar: "في الفرن", en: "In the oven" },
+    // "قطّعها بنفسك"
+    stampReady: { ar: "جاهزة — قطّعها", en: "Ready — slice it" },
+    sliceHint: { ar: "اسحب عرض البيتزا عشان تقطّعها", en: "Drag across the pizza to slice it" },
+    cut: { ar: "اقطع", en: "Cut" },
+    boxIt: { ar: "عبّيها في العلبة", en: "Box it" },
+    skip: { ar: "تخطي", en: "Skip" },
+    slices: { ar: "{n} شرايح", en: "{n} slices" },
     scrollHint: { ar: "انزل للعروض", en: "Scroll to offers" },
     timerLeft: { ar: "الوقت الباقي", en: "Time left" },
     presetsPrev: { ar: "الوصفات اللي قبل", en: "Previous recipes" },

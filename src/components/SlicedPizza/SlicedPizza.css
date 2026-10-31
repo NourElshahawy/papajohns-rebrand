@@ -1,0 +1,31 @@
+/* نفس مربع الـPizza (بتملا الـsizer) */
+.sliced-pizza {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* الـfilter على الغلاف برّه الـclip: الظل بيرسم على حافة القطع نفسها (خط أغمق رفيع + ظل على الرخامة) */
+.sliced-pizza__slice {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 1px var(--slice-edge)) drop-shadow(0 3px 4px var(--scene-shadow));
+  pointer-events: none;
+}
+
+/* البيتزا كاملة (0 قطع): نفس ظل العجينة */
+.sliced-pizza--whole .sliced-pizza__slice {
+  filter: drop-shadow(0 4px 6px var(--scene-shadow)) drop-shadow(0 24px 30px var(--scene-shadow-strong));
+}
+
+.sliced-pizza__clip {
+  position: absolute;
+  inset: 0;
+}
+
+.sliced-pizza__img {
+  width: 100%;
+  height: 100%;
+}

@@ -80,6 +80,10 @@ export default function OrderCard({
   generation,
   orderId,
   canOrder,
+  cuts = 0,
+  canCut = false,
+  onCut,
+  onFinishSlicing,
   presetBusy = false,
   onFinishPreset,
   onSize,
@@ -102,7 +106,9 @@ export default function OrderCard({
     dateStyle: "medium",
     timeStyle: "short",
   }).format(now);
-  const stamp = phase === "baking" ? t("builder.stampBaking") : phase === "done" ? t("builder.onItsWay") : null;
+  const STAMPS = { baking: "builder.stampBaking", slicing: "builder.stampReady", done: "builder.onItsWay" };
+  const stamp = STAMPS[phase] ? t(STAMPS[phase]) : null;
+  const slicing = phase === "slicing";
 
   // مكان الختم: "slot" (بين الهيدر والبيانات) أو "barcode" — مرة لكل مرحلة
   const [stampPlace, setStampPlace] = useState({ phase: null, at: "slot" });
@@ -301,6 +307,25 @@ export default function OrderCard({
         {stamp && stampAt === "barcode" && stampEl("barcode")}
       </div>
 
+      {/* "قطّعها بنفسك": عبّيها من أول قطع، وتخطي قبل أي قطع */}
+      {slicing && (
+        <div className="order-card__slicing">
+          <p className="order-card__slices" role="status">
+            {cuts ? t("builder.slices").replace("{n}", cuts * 2) : null}
+          </p>
+          {cuts > 0 && canCut && (
+            <button type="button" className="btn btn--ghost order-card__slice-btn" onClick={onFinishSlicing}>
+              {t("builder.boxIt")}
+            </button>
+          )}
+          {!cuts && (
+            <button type="button" className="order-card__skip" onClick={onFinishSlicing}>
+              {t("builder.skip")}
+            </button>
+          )}
+        </div>
+      )}
+
       {phase === "done" && (
         <div className="order-card__done">
           {/* الطلب هنا تجريبي — الطلب الحقيقي بالتليفون أو واتساب بالتفاصيل جاهزة (REVIEW J1) */}
@@ -356,6 +381,16 @@ export default function OrderCard({
             {presetBusy ? t("builder.presetBusy") : canOrder ? t("builder.placeOrder") : t("builder.needSauce")}
           </button>
         )}
+        {slicing &&
+          (canCut ? (
+            <button type="button" className="btn btn--primary order-card__cta" onClick={onCut}>
+              {t("builder.cut")}
+            </button>
+          ) : (
+            <button type="button" className="btn btn--primary order-card__cta" onClick={onFinishSlicing}>
+              {t("builder.boxIt")}
+            </button>
+          ))}
         {phase === "done" && (
           <motion.button
             type="button"

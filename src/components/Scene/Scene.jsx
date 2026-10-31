@@ -11,6 +11,10 @@ import OrderCard from "../OrderCard/OrderCard";
 import BakingTimer from "../BakingTimer/BakingTimer";
 import FlourDust from "../FlourDust/FlourDust";
 import CursorFollower from "../CursorFollower/CursorFollower";
+import SlicedPizza from "../SlicedPizza/SlicedPizza";
+import SliceLayer from "../SliceLayer/SliceLayer";
+import { rasterizePizza } from "../../lib/rasterizePizza";
+import { MAX_CUTS, nextKeyboardCut, sectorsOf } from "../../lib/slices";
 import { goToSection } from "../../lib/pager";
 import "./Scene.css";
 
@@ -45,7 +49,8 @@ const BREATHE_TRANSITION = { duration: 6, repeat: Infinity, ease: "easeInOut" };
 
 /**
  * المشهد: الترابيزة من فوق (الـhero والمنتج في نفس الوقت).
- * idle → building → baking → done. الـScene هو الوحيد اللي ماسك الـstate؛ الباقي presentational.
+ * idle → building → baking → slicing ("قطّعها بنفسك") → done.
+ * slicing: البيتزا بتترسم مرة واحدة على canvas (snapshot) وبعدها SlicedPizza = f(snapshot, cuts). الـScene هو الوحيد اللي ماسك الـstate؛ الباقي presentational.
  */
 export default function Scene() {
   const order = usePizzaOrder();
@@ -60,6 +65,9 @@ export default function Scene() {
   // اتجاه الرحلة (المضرب/العلبة) واتجاه المشهد بيتجمّدوا من لحظة الطلب لحد "اطلب تاني":
   // تغيير اللغة وسط الخَبز مايقلبش الحركة (REVIEW B1). null = تبع اللغة الحالية
   const [frozenDir, setFrozenDir] = useState(null);
+  const [snapshot, setSnapshot] = useState(null); // dataURL للبيتزا المستوية (slicing)
+  const [cutting, setCutting] = useState(false); // سحبة قطع شغالة
+  const sliceApi = useRef(null);
 
   // سهم "انزل" بيختفي بعد أول scroll
   useEffect(() => {
@@ -75,7 +83,39 @@ export default function Scene() {
   const endOff = `${-startSign * 110}vw`;
 
   const isBaking = phase === "baking";
-  const baked = phase === "done" || (isBaking && BAKED_STEPS.includes(bakeStep));
+  const isSlicing = phase === "slicing";
+  const baked = phase === "done" || isSlicing || (isBaking && BAKED_STEPS.includes(bakeStep));
+  const { cuts } = state;
+  // الشرايح بتتعرض من أول ما الـsnapshot يجهز؛ في done من غير قطع البيتزا بتدخل العلبة زي الأول
+  const showSliced = Boolean(snapshot) && (isSlicing || (phase === "done" && cuts.length > 0));
+  const sliceCount = sectorsOf(cuts).length;
+  /** الغطا بيستنى الشرايح تقع في العلبة (stagger 60ms + 0.55s) */
+  const boxFillDelay = phase === "done" && cuts.length ? sliceCount * 0.06 + 0.55 : 0;
+
+  // أول ما نوصل لـslicing: نرسم البيتزا مرة واحدة (2× المقاس الظاهر) — بعدها الـDOM Pizza بيتشال
+  useEffect(() => {
+    if (!isSlicing || snapshot) return undefined;
+    const el = sizerRef.current;
+    if (!el) return undefined;
+    let alive = true;
+    const rtl = getComputedStyle(el).direction === "rtl";
+    rasterizePizza(state.toppings, el.getBoundingClientRect().width, { rtl })
+      .then((url) => alive && setSnapshot(url))
+      .catch(() => {
+        /* لو الرسم فشل: البيتزا تفضل DOM والقطع بيتسجل بس */
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isSlicing, snapshot, state.toppings]);
+
+  /** زرار "اقطع": القطع الجاي بالترتيب (0°، 90°، 45°…) بنفس حركة السحب */
+  const keyboardCut = () => {
+    const angle = nextKeyboardCut(cuts);
+    if (angle === null) return;
+    if (sliceApi.current) sliceApi.current.cut(angle);
+    else order.addCut(angle);
+  };
   const inOven = isBaking && OVEN_STEPS.includes(bakeStep);
   const peelX = bakeStep === "peelIn" || bakeStep === "return" ? 0 : startOff;
 
@@ -96,6 +136,7 @@ export default function Scene() {
   const reset = () => {
     setRound((r) => r + 1);
     setFrozenDir(null);
+    setSnapshot(null);
     order.reset();
   };
 
@@ -114,7 +155,7 @@ export default function Scene() {
         id="builder"
         data-page
         dir={frozenDir ?? undefined}
-        className={`scene scene--${phase} ${dragPoint ? "is-dragging" : ""}`}
+        className={`scene scene--${phase} ${dragPoint || cutting ? "is-dragging" : ""}`}
         aria-label={t("nav.build")}
       >
         <div className="scene__layout">
@@ -160,7 +201,7 @@ export default function Scene() {
                     )}
                   </AnimatePresence>
 
-                  <AnimatePresence>{phase === "done" && <PizzaBox key={state.orderId} offscreen={endOff} />}</AnimatePresence>
+                  <AnimatePresence>{phase === "done" && <PizzaBox key={state.orderId} offscreen={endOff} fillDelay={boxFillDelay} />}</AnimatePresence>
 
                   <AnimatePresence>
                     <motion.div
@@ -188,13 +229,17 @@ export default function Scene() {
                           animate={{ scale: phase === "done" ? 1 : SIZE_SCALE[state.size] }}
                           transition={SIZE_SPRING}
                         >
-                          <Pizza
-                            toppings={state.toppings}
-                            generation={state.generation}
-                            baked={baked}
-                            interactive={phase === "building"}
-                            onRemove={order.removeTopping}
-                          />
+                          {showSliced ? (
+                            <SlicedPizza snapshot={snapshot} cuts={cuts} boxing={phase === "done"} boxDelay={0.9} />
+                          ) : (
+                            <Pizza
+                              toppings={state.toppings}
+                              generation={state.generation}
+                              baked={baked}
+                              interactive={phase === "building"}
+                              onRemove={order.removeTopping}
+                            />
+                          )}
                         </motion.div>
                       </motion.div>
                     </motion.div>
@@ -250,6 +295,18 @@ export default function Scene() {
                     <PresetsBar activeId={state.basePizzaId} onSelect={order.applyPreset} />
                   </motion.div>
                 )}
+                {isSlicing && !cuts.length && (
+                  <motion.p
+                    key="slice-hint"
+                    className="scene__hint"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4 }}
+                  >
+                    {t("builder.sliceHint")}
+                  </motion.p>
+                )}
               </AnimatePresence>
               {phase !== "idle" && <h1 className="visually-hidden">{t("builder.makeItYours")}</h1>}
             </div>
@@ -274,6 +331,10 @@ export default function Scene() {
                     totals={totals}
                     orderId={state.orderId}
                     canOrder={canOrder}
+                    cuts={cuts.length}
+                    canCut={cuts.length < MAX_CUTS}
+                    onCut={keyboardCut}
+                    onFinishSlicing={order.finishSlicing}
                     presetBusy={order.presetBusy}
                     onFinishPreset={order.finishPreset}
                     onSize={order.setSize}
@@ -299,6 +360,10 @@ export default function Scene() {
           >
             <span aria-hidden>↓</span>
           </a>
+        )}
+
+        {isSlicing && cuts.length < MAX_CUTS && (
+          <SliceLayer pizzaRef={sizerRef} cuts={cuts} onCut={order.addCut} onDragging={setCutting} apiRef={sliceApi} />
         )}
 
         {dragPoint && <CursorFollower start={dragPoint} />}

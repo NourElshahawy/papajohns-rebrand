@@ -1,0 +1,32 @@
+.cutter-icon {
+  display: block;
+  overflow: visible;
+}
+
+.cutter-icon__handle-outline {
+  stroke: var(--pj-white);
+  stroke-width: 11;
+  stroke-linecap: round;
+}
+
+.cutter-icon__handle {
+  stroke: var(--pj-red);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.cutter-icon__wheel {
+  fill: var(--steel);
+  stroke: var(--pj-white);
+  stroke-width: 2;
+}
+
+.cutter-icon__ring {
+  fill: none;
+  stroke: var(--steel-dark);
+  stroke-width: 1;
+}
+
+.cutter-icon__hub {
+  fill: var(--steel-dark);
+}

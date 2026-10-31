@@ -34,13 +34,18 @@ npm run test:pricing   # assertions الأسعار وحالة الطلب
   وفتح الصفحة على `#menu` بيوصل لأول القسم بالظبط.
 
 ### مراحل الـbuilder (`hooks/usePizzaOrder.js`)
-`idle → building → baking → done → (RESET) building`
+`idle → building → baking → slicing → done → (RESET) building`
 - **building**: بانل المكونات (سحب بالماوس / ضغطة)، الإيصال، شريط "وصفات جاهزة". المقاس بيكبّر/يصغّر البيتزا (0.82 / 1 / 1.16).
   الوصفة بتنزل مكوّن مكوّن (`presetPending` + `PRESET_STEP`)؛ طول ما هي بتنزل الطلب والمقاس والعجينة متقفلين،
   وضغطة "اطلب" بتخلّصها على طول (`PRESET_FINISH`).
 - **baking**: المضرب ياخد البيتزا للفرن → تايمر المطبخ → ترجع مستوية. اتجاه الحركة واتجاه المشهد بيتجمّدوا من لحظة الطلب
   لحد "اطلب تاني" (تغيير اللغة وسط الخَبز مايقلبش الحركة).
-- **done**: العلبة + "في الطريق". **الطلب على الموقع تجريبي**: الإيصال بيقول "طلب تجريبي —"، وفيه "عشان تطلبها فعلًا":
+- **slicing** ("قطّعها بنفسك"): البيتزا بتترسم مرة واحدة على canvas (`lib/rasterizePizza.js`، 2× المقاس، WebP)
+  و`SlicedPizza` = f(snapshot, cuts): كل شريحة نفس الصورة جوه clip-path. سحبة عرض البيتزا (ماوس/لمس) = قطع
+  (`SliceLayer`): لازم تعدّي في الدايرة وطولها ≥ 60% من القطر، والقطع الأقرب من 20° لقطع موجود مابيتحسبش.
+  3 قطع بحد أقصى (6 شرايح). زرار "اقطع" بيقطع 0° ثم 90° ثم 45°. "عبّيها في العلبة" / "تخطي" → done.
+  الهندسة كلها في `lib/slices.js` (دوال صافية — جاهزة لإعادة بيتزا متشاركة).
+- **done**: العلبة + "في الطريق" (الشرايح بتقع في العلبة واحدة ورا التانية قبل ما الغطا يتقفل). **الطلب على الموقع تجريبي**: الإيصال بيقول "طلب تجريبي —"، وفيه "عشان تطلبها فعلًا":
   اتصل 19277 أو "ابعت الطلب واتساب" برسالة جاهزة (البيتزا، المقاس، العجينة، المكونات، الإجمالي، لينك الصفحة).
 - **الأسعار** (`computeTotals`، كلها derived):
   - من غير صوص: مفيش أي سعر (لا أساس ولا إضافات) والطلب مقفول.
@@ -80,6 +85,7 @@ src/
   styles/                   tokens.css (الألوان/الخطوط/المسافات/الكيرسر/الفوكس) + base.css
   components/<Name>/<Name>.jsx + <Name>.css
     Header LangToggle Scene Pizza ToppingsPanel ToppingChip PresetsBar OrderCard AnimatedNumber BakingTimer
+    SlicedPizza SliceLayer CutterIcon
     Peel PizzaBox FlourDust CursorFollower StackPage SectionHeading ScrollArrows Lightbox
     Offers MenuSection Quality Branches BranchesMap BranchTicket Footer
 scripts/

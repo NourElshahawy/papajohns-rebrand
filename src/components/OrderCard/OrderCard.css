@@ -342,6 +342,42 @@
   background: var(--wa-green-deep);
 }
 
+/* ---------- قطّعها بنفسك ---------- */
+.order-card__slicing {
+  order: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1.5px dashed var(--pj-line);
+}
+
+.order-card__slices:empty {
+  display: none;
+}
+
+.order-card__slices {
+  font-family: var(--font-hand);
+  font-size: var(--fs-lg);
+  line-height: 1.2;
+  color: var(--pj-ink-soft);
+  text-align: center;
+}
+
+.order-card__slice-btn {
+  width: 100%;
+  min-height: 40px;
+}
+
+.order-card__skip {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--pj-ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* وصفة لسه بتنزل: شكله مقفول، والضغطة بتخلّص الوصفة */
 .order-card__cta.is-busy {
   opacity: 0.6;
@@ -559,6 +595,23 @@
   .order-card__barcode-wrap,
   .order-card__done {
     display: none;
+  }
+
+  /* slicing: عبّيها/تخطي ظاهرين حتى والـsheet مقفول */
+  .order-card__slicing {
+    flex-direction: row;
+    justify-content: center;
+    padding-block: var(--sp-3) 0;
+    border-top: 0;
+  }
+
+  .order-card__slices {
+    display: none;
+  }
+
+  .order-card__slice-btn {
+    width: auto;
+    padding-inline: var(--sp-6);
   }
 
   /* done: "عشان تطلبها فعلًا" ظاهر حتى والـsheet مقفول */

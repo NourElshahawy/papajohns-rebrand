@@ -18,8 +18,9 @@ const STICKER_DELAY = 2.5;
  * الغطا مفتوح ومفرود فوق القاعدة (rotateX 180° حوالين حافته العليا) وبيتقفل بـspring،
  * وبعدين ستيكر "في الطريق" بيتختم.
  * offscreen = مكان الدخول/الخروج (ناحية الـend).
+ * fillDelay = ثواني زيادة قبل ما الغطا يتقفل (الشرايح بتقع في العلبة واحدة ورا التانية).
  */
-export default function PizzaBox({ offscreen }) {
+export default function PizzaBox({ offscreen, fillDelay = 0 }) {
   const { t, lang } = useLang();
   const slide = {
     initial: { x: offscreen },
@@ -39,7 +40,7 @@ export default function PizzaBox({ offscreen }) {
           className="pizza-box__lid"
           initial={{ rotateX: 180 }}
           animate={{ rotateX: 0 }}
-          transition={{ type: "spring", stiffness: 70, damping: 14, delay: LID_CLOSE_DELAY }}
+          transition={{ type: "spring", stiffness: 70, damping: 14, delay: LID_CLOSE_DELAY + fillDelay }}
         >
           <div className="pizza-box__face pizza-box__face--outer">
             <img className="pizza-box__img" {...responsive("/box/lid-outer", BOX_SIZES)} alt="" draggable={false} />
@@ -50,7 +51,7 @@ export default function PizzaBox({ offscreen }) {
               className="pizza-box__sticker"
               initial={{ opacity: 0, scale: 1.6, rotate: -8 }}
               animate={{ opacity: 1, scale: 1, rotate: -8 }}
-              transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY }}
+              transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay }}
             >
               {t("builder.onItsWay")}
             </motion.span>

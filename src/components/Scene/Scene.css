@@ -158,6 +158,14 @@
 }
 
 /* طالع لفوق عشان الزرار مايلمسش آخر الشاشة ولا سهم "انزل" على 1366×768 (REVIEW A3) */
+/* slicing: "اسحب عرض البيتزا…" تحت البيتزا، بيختفي بعد أول قطع */
+.scene__hint {
+  font-family: var(--font-hand);
+  font-size: clamp(var(--fs-lg), 2vw, 1.6rem);
+  color: var(--pj-ink-soft);
+  text-align: center;
+}
+
 .scene__intro {
   margin-top: calc(-1 * var(--sp-8));
   text-align: center;
@@ -274,7 +282,8 @@
   /* building/baking: العجينة + الوصفات في نص المساحة، وصف المكونات لازق فوق شريط الإيصال (قريب من الصباع).
      done: من فوق (--done-final محسوب على كده) */
   .scene--building .scene__stage,
-  .scene--baking .scene__stage {
+  .scene--baking .scene__stage,
+  .scene--slicing .scene__stage {
     margin-block: auto;
   }
 
@@ -389,12 +398,14 @@
   /* idle / الخَبز / العلبة: مفيش بانل — المسرح بياخد العرض كله */
   .scene--idle .scene__layout,
   .scene--baking .scene__layout,
+  .scene--slicing .scene__layout,
   .scene--done .scene__layout {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: var(--sp-4);
   }
 
   .scene--baking .scene__layout,
+  .scene--slicing .scene__layout,
   .scene--done .scene__layout {
     padding-bottom: calc(var(--sheet-bar) + var(--sp-2));
   }

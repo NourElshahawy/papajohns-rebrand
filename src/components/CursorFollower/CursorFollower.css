@@ -10,7 +10,8 @@
   pointer-events: none;
 }
 
-.cursor-follower__glove {
+.cursor-follower__glove,
+.cursor-follower__cutter {
   position: relative;
   display: block;
 }

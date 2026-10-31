@@ -3,12 +3,13 @@ import { BUILDER_BASE_PIZZA_ID, pizzaById, pizzas } from "../data/pizzas";
 import { crustById } from "../data/crusts";
 import { getPizzaPrice } from "../data/priceTiers";
 import { EXTRA_TOPPING_PRICE, FREE_TOPPINGS, toppingById } from "../data/toppings";
+import { isNewCut, normalizeCut } from "../lib/slices";
 
 /**
  * حالة الـbuilder كلها في reducer واحد.
- * phase: idle → building → baking → done → (reset) building
+ * phase: idle → building → baking → slicing → done → (reset) building
  */
-export const PHASES = ["idle", "building", "baking", "done"];
+export const PHASES = ["idle", "building", "baking", "slicing", "done"];
 
 /** الفرق بين كل مكوّن والتاني لما وصفة جاهزة بتتحط على العجينة */
 const PRESET_STAGGER_MS = 120;
@@ -26,6 +27,8 @@ export const initialOrder = {
   // بيزيد مع كل "تفضية" (ابدأ من جديد / وصفة جاهزة / اطلب تاني). Pizza وOrderCard بيعملوا key
   // للطبقات والبنود بيه، فالقديم يخرج بأنيميشن والجديد يتعمل mount نضيف حتى لو نفس الـid.
   generation: 0,
+  // "قطّعها بنفسك": زوايا القطع بالدرجات [0, 180) — بحد أقصى 3 (8 شرايح). الشرايح = f(cuts) (lib/slices)
+  cuts: [],
 };
 
 /** إضافة مكوّن (الصوص حصري: بيشيل اللي قبله). null = مفيش تغيير */
@@ -126,8 +129,17 @@ export function orderReducer(state, action) {
       if (state.phase !== "building" || !hasSauce(state.toppings) || state.presetPending.length) return state;
       return { ...state, phase: "baking", orderId: action.orderId ?? makeOrderId() };
 
+    // الفرن خلص → البيتزا ترجع النص وتستنى السكينة
     case "BAKE_DONE":
-      return state.phase === "baking" ? { ...state, phase: "done" } : state;
+      return state.phase === "baking" ? { ...state, phase: "slicing", cuts: [] } : state;
+
+    case "ADD_CUT":
+      if (state.phase !== "slicing" || !isNewCut(state.cuts, action.angle)) return state;
+      return { ...state, cuts: [...state.cuts, normalizeCut(action.angle)] };
+
+    // "عبّيها في العلبة" / "تخطي"
+    case "FINISH_SLICING":
+      return state.phase === "slicing" ? { ...state, phase: "done" } : state;
 
     // "اطلب تاني": نرجع على البناء على طول (البانل يرجع)، مش على شاشة البداية
     case "RESET":
@@ -213,6 +225,8 @@ export function usePizzaOrder() {
         dispatch({ type: "PLACE_ORDER" });
       },
       bakeDone: () => dispatch({ type: "BAKE_DONE" }),
+      addCut: (angle) => dispatch({ type: "ADD_CUT", angle }),
+      finishSlicing: () => dispatch({ type: "FINISH_SLICING" }),
       reset: () => {
         clearPresetTimers();
         dispatch({ type: "RESET" });

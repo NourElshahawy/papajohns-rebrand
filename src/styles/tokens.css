@@ -117,6 +117,12 @@
   --cursor-point: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 48 48'%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='%23c8102e'%3E%3Cpath d='M17 28V9a4.5 4.5 0 0 1 9 0v19z'/%3E%3Cpath d='M26 27v-4a3.5 3.5 0 0 1 7 0v4zM33 28v-3a3.5 3.5 0 0 1 7 0v3z'/%3E%3Cpath d='M12 31c0-3 2-5 5-5h19c4 0 7 3 7 7v3c0 5-4 8-9 8H21c-5 0-9-3-9-8z'/%3E%3Cpath d='M12 31l-4-5a3 3 0 0 1 4.5-4L18 27'/%3E%3C/g%3E%3Cpath d='M13 41h25v4a2 2 0 0 1-2 2H15a2 2 0 0 1-2-2z' fill='%23fff' stroke='%23c8102e' stroke-width='1.5'/%3E%3C/svg%3E") 14 3, auto;
   --cursor-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 48 48'%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linejoin='round' stroke-linecap='round' fill='%23c8102e'%3E%3Cpath d='M13 30l-6-9a3 3 0 0 1 5-3.5l5 6'/%3E%3Cpath d='M17 27V9a3.5 3.5 0 0 1 7 0v16M24 25V6a3.5 3.5 0 0 1 7 0v19M31 26V9a3.5 3.5 0 0 1 7 0v17'/%3E%3Cpath d='M13 30c0-3 2-4 4-4h20c3 0 6 3 6 7v3c0 5-4 8-9 8H22c-5 0-9-3-9-8z'/%3E%3C/g%3E%3Cpath d='M14 41h25v4a2 2 0 0 1-2 2H16a2 2 0 0 1-2-2z' fill='%23fff' stroke='%23c8102e' stroke-width='1.5'/%3E%3C/svg%3E") 16 4, pointer;
   --cursor-grab-shadow: rgba(200, 16, 46, 0.35);
+  /* قطّاعة البيتزا (وقت slicing) — نفس CutterIcon. hotspot = حافة العجلة تحت */
+  --cursor-cutter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 48 48'%3E%3Cpath d='M22 26L40 8' stroke='%23fff' stroke-width='11' stroke-linecap='round'/%3E%3Cpath d='M22 26L40 8' stroke='%23c8102e' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='30' r='13' fill='%23b9bdc1' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='18' cy='30' r='9.5' fill='none' stroke='%237d8287'/%3E%3Ccircle cx='18' cy='30' r='3.5' fill='%237d8287'/%3E%3C/svg%3E") 10 25, crosshair;
+
+  /* الشرايح */
+  --slice-edge: rgba(70, 35, 10, 0.55);
+  --crumb: #c8955a;
 
   /* Kitchen timer */
   --timer-track: #f1d6d9;

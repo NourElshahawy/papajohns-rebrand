@@ -1,0 +1,82 @@
+/* طبقة القطع: فوق المسرح وتحت الإيصال (scene__side z 5) — لمس/سحب من غير scroll */
+.slice-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  touch-action: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene .slice-layer {
+    cursor: var(--cursor-cutter);
+  }
+}
+
+/* الإحداثيات فيزيائية (clientX/Y − rect) — left/top مقصودين */
+.slice-layer__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.slice-layer__guide {
+  stroke: var(--pj-ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+  opacity: 0.45;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.slice-layer__guide.is-fading {
+  opacity: 0;
+}
+
+/* أثر القطع: خط رفيع غامق بيبهت */
+.slice-layer__cut {
+  stroke: var(--slice-edge);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.slice-layer__sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px var(--scene-shadow-strong));
+}
+
+/* فتافيت عند نقطة خروج القطّاعة */
+.slice-layer__crumbs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.slice-layer__crumb {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--crumb);
+  opacity: 0;
+  animation: slice-layer-crumb 0.55s ease-out 0.3s forwards;
+}
+
+@keyframes slice-layer-crumb {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateX(18px) scale(0.5);
+  }
+}

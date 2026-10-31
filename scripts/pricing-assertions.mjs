@@ -102,6 +102,21 @@ check("14d B2 PRESET_FINISH adds all ingredients", finished.toppings.length, piz
 check("14e B2 finished preset prices as Super Papa = 251", computeTotals(finished).total, 251);
 check("14f B2 order allowed after finish", orderReducer(finished, { type: "PLACE_ORDER" }).phase, "baking");
 
+// 15. "قطّعها بنفسك": baking → slicing → done، 3 قطع بحد أقصى، القطع القريب (< 20°) مابيتحسبش
+const { sectorsOf } = await mod("src/lib/slices.js");
+const baking = orderReducer(finished, { type: "PLACE_ORDER" });
+const slicing = orderReducer(baking, { type: "BAKE_DONE" });
+check("15a BAKE_DONE → slicing", slicing.phase, "slicing");
+const cut = (st, angle) => orderReducer(st, { type: "ADD_CUT", angle });
+const c1 = cut(slicing, 0);
+check("15b first cut → 2 slices", sectorsOf(c1.cuts).length, 2);
+check("15c duplicate within 20° ignored", cut(c1, 192).cuts.length, 1);
+const c3 = cut(cut(c1, 90), 45);
+check("15d 3 cuts → 6 slices", sectorsOf(c3.cuts).length, 6);
+check("15e 4th cut ignored", cut(c3, 135).cuts.length, 3);
+check("15f FINISH_SLICING → done", orderReducer(c3, { type: "FINISH_SLICING" }).phase, "done");
+check("15g RESET clears cuts", orderReducer(orderReducer(c3, { type: "FINISH_SLICING" }), { type: "RESET" }).cuts.length, 0);
+
 // 12. size can be changed after ordering (reducer has no phase guard) — REVIEW B3 (polish, not in this fix pass)
 const baked = orderReducer({ ...run(add("pizzaSauce")), phase: "done" }, { type: "SET_SIZE", size: "large" });
 check("12 [B3 polish, open] SET_SIZE ignored in done phase", baked.size, "medium");
