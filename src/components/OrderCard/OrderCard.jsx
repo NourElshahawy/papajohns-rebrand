@@ -103,7 +103,8 @@ export default function OrderCard({
   const editable = phase === "building";
   const availableCrusts = crusts.filter((c) => c.sizes.includes(size));
   const sizeName = SIZES.find((s) => s.id === size)?.name[lang];
-  const dateText = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG" : "en-GB", {
+  // أرقام لاتيني زي الإجمالي والأسعار (REVIEW D1)
+  const dateText = new Intl.DateTimeFormat(lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(now);
@@ -337,7 +338,7 @@ export default function OrderCard({
       {slicing && (
         <div className="order-card__slicing">
           <p className="order-card__slices" role="status">
-            {cuts ? t("builder.slices").replace("{n}", cuts * 2) : null}
+            {cuts === 1 ? t("builder.slicesTwo") : cuts ? t("builder.slices").replace("{n}", cuts * 2) : null}
           </p>
           {cuts > 0 && canCut && (
             <button type="button" className="btn btn--ghost order-card__slice-btn" onClick={onFinishSlicing}>
@@ -395,13 +396,15 @@ export default function OrderCard({
           <strong>
             <AnimatedNumber value={totals.total} /> <small>{t("common.egp")}</small>
           </strong>
+          {/* الموبايل والـsheet مقفول: سطر "طلب تجريبي —" مستخبي — البادج ده بيوضح إن الطلب تجريبي */}
+          {phase === "done" && <em className="order-card__demo-badge">{t("builder.demoBadge")}</em>}
         </div>
 
         {editable && (
           // وصفة لسه بتنزل: الزرار شكله مقفول، والضغطة بتخلّص الوصفة على طول (REVIEW B2)
           <button
             type="button"
-            className={`btn btn--primary order-card__cta ${presetBusy ? "is-busy" : ""}`}
+            className={`btn btn--primary order-card__cta ${presetBusy ? "is-busy" : ""} ${!canOrder && !presetBusy ? "order-card__cta--hint" : ""}`}
             disabled={!canOrder && !presetBusy}
             aria-disabled={presetBusy || undefined}
             onClick={presetBusy ? onFinishPreset : onPlaceOrder}

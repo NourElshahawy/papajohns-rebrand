@@ -1,190 +1,162 @@
 # Papa John's Egypt — Rebrand (Build-Your-Pizza)
 
-React 19 + Vite 8 + Framer Motion. صفحة واحدة. عربي RTL افتراضي + إنجليزي (`?lang=en` أو زرار اللغة).
+موقع صفحة واحدة: **ترابيزة مطبخ من فوق** تعمل عليها البيتزا بنفسك، تخبزها، تقطّعها، تبعتها لصاحبك، وتتفرج عليها رايحة لحد البيت.
+React 19 + Vite 8 + Framer Motion. عربي RTL افتراضي + إنجليزي (`?lang=en` أو زرار اللغة).
+
+- **الموقع:** https://papajohns-rebrand.vercel.app
+- **الحالة:** [REVIEW.md](REVIEW.md) و[REVIEW-2.md](REVIEW-2.md) (جداول حالة) · اللي لسه مفتوح: [BACKLOG.md](BACKLOG.md)
+
+## التشغيل
 
 ```bash
 npm install
 npm run dev            # http://localhost:5173
-npm run build
-npx oxlint src
-npm run images         # يبني صور public/ من assets-src/ (sharp)
-npm run test:pricing   # assertions الأسعار وحالة الطلب
+npm run build          # dist/
+npm run preview        # يجرّب الـbuild (http://localhost:4173)
+npx oxlint src         # lint
+npm run test:pricing   # 66 assertion: الأسعار، حالة الطلب، لينكات المشاركة، قفل العرض
+npm run images         # يبني صور public/ من assets-src/ (sharp) — شوف "الصور"
 ```
 
-## الصفحة
-صفحة واحدة = **ترابيزة مطبخ واحدة من فوق**. الرخامة ثابتة ورا الصفحة كلها، وكل قسم (`StackPage`) مساحة شفافة
-بارتفاع الشاشة عليها "حاجات" محطوطة — مفيش كروت بيضا. العناوين تاجات كرافت بخيط أحمر (`SectionHeading`)، والدخول
-فيزيائي (الحاجة بتقع وتستقر — `lib/drop.js`). خط اليد `--font-hand` (Aref Ruqaa / Caveat). الهيدر ثابت وبياخد خلفية
-كريمي بعد أول scroll.
+### متغيرات البيئة
+| المتغير | الملف | بيستخدم في |
+|---|---|---|
+| `VITE_SITE_URL` | `.env` (متسجّل في git) | canonical، og:image، sitemap، ولينك "ابعت بيتزاك". حالياً `https://papajohns-rebrand.vercel.app` — غيّره لو الدومين اتغير (ويفضل يتحط كمان في Vercel → Settings → Environment Variables). |
 
+## المميزات
+
+| الميزة | فين | باختصار |
+|---|---|---|
+| **الـbuilder** | `Scene`, `ToppingsPanel`, `PresetsBar`, `OrderCard`, `hooks/usePizzaOrder.js` | سحب/ضغطة للمكونات، "وصفات جاهزة"، المقاس بيكبّر البيتزا، الإيصال بأسعار حقيقية (`computeTotals`). |
+| **إيد الشيف** | `ChefHand` | كل مكوّن بيدخل طابور والإيد بتحطه: مغرفة للصوص، رشّة للجبنة، مسكة بقطعة للباقي. reduced-motion = من غير إيد. |
+| **الفرن** | `Peel`, `BakingTimer` | المضرب ياخدها للفرن، تايمر المطبخ، وترجع مستوية. الاتجاه بيتجمّد من لحظة الطلب. |
+| **قطّعها بنفسك** | `SliceLayer`, `SlicedPizza`, `lib/slices.js`, `lib/rasterizePizza.js` | سحبة عرض البيتزا = قطع (لحد 4 = 8 شرايح)، أو زرار "اقطع"؛ "عبّيها في العلبة" (في الإيصال + زرار كرافت تحت البيتزا). |
+| **العلبة** | `PizzaBox` | الشرايح بتقع في العلبة، الغطا بيتقفل، وستيكر "في الطريق" + اسم البيتزا (مقاسهم من الغطا، cqi). |
+| **ابعت بيتزاك + العرض** | `lib/share.js`, Scene | "سمّي بيتزاك (اختياري)"، واتساب / نسخ اللينك؛ اللي يفتح اللينك يتفرج عليها بتتعمل (~10 ثواني) أو "تخطي". |
+| **رحلة التوصيل** | `DeliveryJourney` | بعد العلبة: scroll لتحت = العلبة على موتوسيكل طباشير من الفرن، فوق كوبري النيل، لحد بيت عليه منطقتك — "وصلت!". |
+| **الإضاءة حسب الوقت** | `useDaylight`, `Daylight` | صبح / ضهر / مغرب / بالليل من ساعة الجهاز؛ "جرّب الإضاءة" في السبورة بيلف عليهم للعرض. |
+| **باقي الصفحة** | `Offers`, `MenuSection`, `Quality`, `Branches`, `Footer` | تلاجة العروض (Lightbox)، المنيو، الجودة، "خريطة الفوطة" بالفروع، والسبورة. |
+
+## مصادر البيانات
+
+| البيانات | الملف | المصدر | التاريخ |
+|---|---|---|---|
+| البيتزا، الـtiers والأسعار | `src/data/pizzas.js`, `priceTiers.js` | https://papajohnsegypt.com/pizzas.php | 30 أكتوبر 2026 |
+| العجينة | `src/data/crusts.js` | https://papajohnsegypt.com | 30 أكتوبر 2026 |
+| المنيو (غير البيتزا) | `src/data/menu.js` (+ `remote` = لينك الصورة الأصلي) | https://papajohnsegypt.com | 31 أكتوبر 2026 |
+| العروض | `src/data/offers.js` + `public/offers/` | بوسترات الحملات من الموقع الرسمي (الأسعار مكتوبة على البوستر) | 30 أكتوبر 2026 |
+| الفروع | `src/data/branches.js` | عناوين الفروع المنشورة على https://papajohnsegypt.com (عربي بس، زي ما هي) | 30 أكتوبر 2026 |
+| التواصل | `src/data/contact.js` | الخط الساخن 19277؛ https://www.facebook.com/PapaJohnsEgypt ، https://www.instagram.com/papajohnsegypt — **لسه محتاجين تأكيد العميل** ([BACKLOG](BACKLOG.md)) | — |
+
+> الطلب على الموقع **تجريبي**: الإيصال بيقول "طلب تجريبي"، والطلب الحقيقي بـ"اتصل 19277" أو "ابعت الطلب واتساب" برسالة جاهزة بالتفاصيل.
+
+## الصور
+- **الأصول** (PNG/JPG بالدقة الكاملة) في `assets-src/` — **برّه git** (`.gitignore`) وبرّه الـbuild.
+  **⚠️ اعمل لها backup** (Drive/S3) — من غيرها مش هتقدر تعيد توليد صور `public/` بمقاسات تانية.
+- **الموقع** بيستخدم `public/` اللي بيطلّعه `npm run images` (`scripts/optimize-images.mjs`، sharp devDependency):
+
+| المكان | النسخ | بيستخدم في |
+|---|---|---|
+| `pizza/*`, `box/*`, `toppings/*-layer` | WebP 1200 + 600 | العجينة، الصوص/الجبنة، العلبة — `srcset` |
+| `toppings/*-piece`, `toppings/*-chip` | WebP 256 | القطع على البيتزا، أطباق البانل |
+| `bg/*` | JPG q80 1920 + 1280 | خلفية الرخامة |
+| `menu/**`, `offers/*` | WebP 800 (q72) | كروت المنيو، بوسترات العروض |
+| `hand/*` | WebP 900 + `anchors.json` | إيد الشيف (sauce / cheese / pinch) |
+| `ui/timer`, `Logo/*`, `presets/<id>.webp` | WebP 400 / 420 / 96 | التايمر، اللوجو، thumbnails الوصفات (`lib/piecePositions.js`) |
+
+وكمان: favicons + `site.webmanifest`، `og/og-image.jpg` (1200×630)، `robots.txt`، `sitemap.xml`.
+`scripts/fetch-menu-images.mjs` بينزل صور المنيو الأصلية من الموقع الرسمي لـ`assets-src/menu/` (`node scripts/fetch-menu-images.mjs`).
+
+**إضافة مكوّن:** صور في `assets-src/toppings/<id>-{layer,piece,chip}.png` → `npm run images` → سطر في `src/data/toppings.js` **في آخر القايمة**
+(ترتيب `pizzas.js` / `crusts.js` / `toppings.js` جزء من فورمات لينك المشاركة — تغيير الترتيب = `v2`).
+
+## Demo script (أقل من 3 دقايق — نبدأ بالمغرب)
+1. قبل ما العميل يدخل: افتح الموقع على 1366×768 أو أكبر، `End`، واضغط "جرّب الإضاءة" في السبورة لحد **المغرب**، وبعدين `Home` (من 5 لـ9 بالليل "تلقائي" بيبقى مغرب لوحده).
+2. الـhero: "البراند كله على ترابيزة واحدة" → **ابدأ طلبك**.
+3. **إيد الشيف:** اضغط صوص، موتزاريلا، بيبروني — الإيد بتحط كل واحد. اسحب مشروم على العجينة.
+4. **وصفة:** اختار من **وصفات جاهزة** (الإيد بتسرّع). غيّر المقاس لـ**كبير** — السعر بيعدّ.
+5. **اطلب دلوقتي:** المضرب للفرن، التايمر.
+6. **قطّعها:** اسحب مرتين عرض البيتزا (السكينة والفتافيت). اكتب اسم زي **نور** في "سمّي بيتزاك (اختياري)" → **عبّيها في العلبة**: الغطا بيتقفل بـ"في الطريق" و"بيتزا نور".
+7. **ابعت بيتزاك:** **انسخ اللينك** → افتحه في تاب جديد → **شوفها بتتعمل** (~10 ثواني).
+8. **التوصيل:** في التاب الأول، scroll لتحت: العلبة ماشية على الطريق، الفرن، النيل، البيت — **وصلت!** (لو اخترت منطقة على الفوطة قبلها، اسمها مكتوب على البيت).
+9. **باقي الصفحة:** خطوة عجلة لكل قسم: العروض (بوستر → Lightbox)، المنيو، الجودة، الفروع (منطقة → تذكرة فيها "اتصل 19277").
+10. **اللغة والإضاءة:** **EN** في الهيدر (الصفحة كلها بتتقلب)، وفي السبورة **بالليل** (اللمبة) — نخلص على السبورة.
+
+**أسئلة متوقعة:** مصادر البيانات (الجدول فوق)، ربط الطلب بـbackend حقيقي (الـreducer بيطلّع طلب جاهز: بيتزا/مقاس/عجينة/مكونات/إجمالي → API الطلبات/POS + دفع Paymob/Fawry + توجيه للفرع بالمنطقة؛ تقدير 3–5 أسابيع)،
+وتكلفة الصيانة (استضافة static على Vercel مجانًا/~20$ شهريًا؛ البيانات ملفات JS — CMS زي Sanity لو التسويق هيعدّل بنفسه، ~أسبوع إعداد).
+
+## الصفحة والتقنية
+
+### الأقسام (`StackPage` + `lib/pager.js` + `hooks/useSectionPager.js`)
 | الصفحة | الـid | ملاحظات |
 |---|---|---|
-| المشهد (Scene) | `#builder` | الـbuilder كله (المراحل تحت) |
-| العروض | `#offers` | باب تلاجة (`bg/fridge`) والبوسترات بولارويد بمغناطيس؛ الضغط → Lightbox. موبايل: صف بيتسحب |
-| المنيو | `#menu` | تذاكر طلب متشبّكة (التابات) + أطباق سيراميك CSS وتاج كرافت بالسعر؛ صفين بيتسحبوا أفقي |
-| الجودة | `#quality` | 3 سطور "مكتوبة بالصباع" في رقعة دقيق (clip-path wipe) + دودل 1984 |
-| الفروع + الفوتر | `#branches` | "خريطة الفوطة" + فوطة صغيرة بالمناطق + تذكرة الفروع؛ الفوتر = سبورة طباشير جوه آخر صفحة |
+| المشهد (Scene) + رحلة التوصيل | `#builder` | الـhero + الرحلة (بعد الطلب) = صفحة واحدة طويلة بتعمل scroll عادي |
+| العروض | `#offers` | باب تلاجة والبوسترات بمغناطيس؛ الضغط → Lightbox. موبايل: صف بيتسحب |
+| المنيو | `#menu` | تذاكر الطلب (التابات) + أطباق؛ صفين أفقي |
+| الجودة | `#quality` | 3 سطور "مكتوبة بالصباع" في رقعة دقيق + دودل 1984 |
+| الفروع + الفوتر | `#branches` | "خريطة الفوطة" + تذكرة الفروع؛ الفوتر = سبورة طباشير |
 
-### التنقل بين الأقسام (`lib/pager.js` + `hooks/useSectionPager.js`)
-- **من غير CSS scroll-snap.** كل `[data-page]` محطة؛ الأنيميشن بإيدينا (rAF، ease-in-out-cubic، 750ms).
-- ديسكتوب (`min-width: 960px` + ماوس): خطوة عجلة (|Σ deltaY| > 40) أو ↑ ↓ PgUp PgDn Space Home End = صفحة.
-  مابيتدخلش وقت السحب، ولا فوق حاجة لسه بتعمل scroll (قائمة الإيصال)، ولا وهو فيه dialog مفتوح، ولا جوه صفحة أطول من الشاشة.
-- اللمس: scroll عادي. reduced-motion: نطّ من غير أنيميشن.
-- **العنوان:** لينك قسم = `pushState(#id)` (back/forward بيتنقلوا بين الأقسام)، الـscroll = `replaceState` للقسم الظاهر،
-  وفتح الصفحة على `#menu` بيوصل لأول القسم بالظبط.
+- ديسكتوب (ماوس): خطوة عجلة أو ↑ ↓ PgUp PgDn Space Home End = صفحة (750ms، من غير scroll-snap)؛ جوه صفحة أطول من الشاشة scroll عادي. اللمس: scroll عادي.
+- العنوان: لينك قسم = `pushState(#id)`؛ الـscroll = `replaceState`. الدخول "الفيزيائي" للأقسام `lib/drop.js` (`IN_VIEW`: أي بكسل 12% جوه الشاشة).
 
-### مراحل الـbuilder (`hooks/usePizzaOrder.js`)
+### مراحل الطلب (`hooks/usePizzaOrder.js`)
 `idle → building → baking → slicing → done → (RESET) building`
-- **building**: بانل المكونات (سحب بالماوس / ضغطة)، الإيصال، شريط "وصفات جاهزة". المقاس بيكبّر/يصغّر البيتزا (0.82 / 1 / 1.16).
-  الوصفة بتنزل مكوّن مكوّن (`presetPending` + `PRESET_STEP`)؛ طول ما هي بتنزل الطلب والمقاس والعجينة متقفلين،
-  وضغطة "اطلب" بتخلّصها على طول (`PRESET_FINISH`).
-- **baking**: المضرب ياخد البيتزا للفرن → تايمر المطبخ → ترجع مستوية. اتجاه الحركة واتجاه المشهد بيتجمّدوا من لحظة الطلب
-  لحد "اطلب تاني" (تغيير اللغة وسط الخَبز مايقلبش الحركة).
-- **إيد الشيف** (`ChefHand`): كل مكوّن بيتضاف (ضغطة/سحب/كيبورد/وصفة) بيدخل طابور، والإيد بتحطه بنفسها واحد ورا
-  التاني: مغرفة للصوص (بتميل والصوص يتفرد)، رشّة للجبنة (3 هزّات)، ومسكة بقطعة للباقي (`public/hand/anchors.json`)
-  على أول مكان للقطعة وبعدين الباقي ينزل. الشكل بيظهر لحظة ما الإيد تسيب (`placed` / `handled` في الـreducer).
-  طابور متراكم (وصفة) = حركة سريعة ~400ms. الشيل والتفضية فوريين من غير إيد. reduced-motion = من غير إيد.
-  الصور الكُم بتاعها على اليمين؛ في الإنجليزي بتتعكس.
-- **slicing** ("قطّعها بنفسك"): البيتزا بتترسم مرة واحدة على canvas (`lib/rasterizePizza.js`، 2× المقاس، WebP)
-  و`SlicedPizza` = f(snapshot, cuts): كل شريحة نفس الصورة جوه clip-path. سحبة عرض البيتزا (ماوس/لمس) = قطع
-  (`SliceLayer`): لازم تعدّي في الدايرة وطولها ≥ 60% من القطر، والقطع الأقرب من 20° لقطع موجود مابيتحسبش.
-  4 قطع بحد أقصى (8 شرايح). زرار "اقطع" بيقطع 0° ثم 90° ثم 45° ثم 135°. "عبّيها في العلبة" / "تخطي" → done.
-  الهندسة كلها في `lib/slices.js` (دوال صافية — جاهزة لإعادة بيتزا متشاركة).
-- **done**: العلبة + "في الطريق" (الشرايح بتقع في العلبة واحدة ورا التانية قبل ما الغطا يتقفل). **الطلب على الموقع تجريبي**: الإيصال بيقول "طلب تجريبي —"، وفيه "عشان تطلبها فعلًا":
-  اتصل 19277 أو "ابعت الطلب واتساب" برسالة جاهزة (البيتزا، المقاس، العجينة، المكونات، الإجمالي، لينك الصفحة).
-- **الأسعار** (`computeTotals`، كلها derived):
-  - من غير صوص: مفيش أي سعر (لا أساس ولا إضافات) والطلب مقفول.
-  - الأساس = سعر البيتزا (tier × عجينة × مقاس من `priceTiers.js`). مكوناتها داخلة في سعرها؛ الصوص والموزاريلا مجانًا دايمًا.
-  - 3 تشيز 2X (الأساس الافتراضي) بتيجي بتوبينجين مجانًا؛ غير كده 25 ج.م لكل مكوّن برّه مكونات الأساس.
-  - لو المكونات بقت بالظبط بيتزا حقيقية الأساس بيتحول لها (مارجريتا + بيبروني = بيبروني 251).
-- `generation` بيزيد مع كل تفضية (ابدأ من جديد / وصفة / اطلب تاني)؛ الطبقات والبنود ليها key بيه.
+- الأسعار derived (`computeTotals`): من غير صوص مفيش سعر؛ الأساس = tier × عجينة × مقاس؛ مكونات الأساس + الصوص والموزاريلا مجانًا؛ 3 تشيز 2X بتوبينجين مجانًا؛ غير كده 25 ج.م للمكوّن؛ مكونات = بيتزا حقيقية → الأساس بيتحول لها.
+- المقاس والعجينة بيتغيروا في البناء بس. `generation` بيزيد مع كل تفضية.
+- **العرض (`replaying`):** أي action من المستخدم بيتتجاهل في الـreducer؛ خطوات العرض بتيجي بـ`auto`.
 
-### Accessibility
-- حلقة فوكس خضرا 3px على كل عنصر تفاعلي (`:focus-visible` في `base.css`، اللون `--focus-ring`).
-- `hooks/useFocusTrap.js`: الـLightbox وتذكرة الفروع ومنيو الموبايل — Tab بيلف جوّاه، Esc بيقفل، الفوكس بيرجع للي فتحه.
-  الـLightbox وشيت الفروع على الموبايل بيقفلوا الـscroll (`html[data-scroll-locked]`).
-- الكيرسر (ماوس بس، جوه المشهد): جوانتي الشيف `--cursor-point` / `--cursor-open`، و"grab" وقت السحب = `CursorFollower`.
-
-## Sharing — "ابعت بيتزاك"
-بعد التقطيع تقدر تسمّي البيتزا (24 حرف، بيظهر في الإيصال وكستيكر "بيتزا {الاسم}" على غطا العلبة)، وفي الإيصال
-"ابعت بيتزاك لصاحبك" (wa.me، أو `navigator.share` على الموبايل) و"انسخ اللينك". اللينك:
-
+### لينك المشاركة (`lib/share.js`)
 ```
 {VITE_SITE_URL}/?p=v1.<pizzaIdx>.<size s|m|l>.<crustIdx>.<toppingIdx-…>.<cutAngle-…>.<name>
-مثال: /?p=v1.13.m.0.0-5-9-19-21.0-90-45.%D9%86%D9%88%D8%B1
 ```
+- الأجزاء الفاضية في الآخر مابتتكتبش (واتساب بيشيل "." في الآخر)؛ الفك بيتحمّل "."/"/" زيادة وencode مرتين؛ الأرقام المجهولة بتتشال؛ 12 مكوّن / 4 قطعات بالكتير.
+- الاسم: 24 حرف (code points — الإيموجي مابيتقسمش)، من غير `<>`/حروف تحكم. اسم بيبدأ بـ"بيتزا"/"pizza" = اسم بيتزا (بيتكتب زي ما هو)، غير كده اسم شخص ("{الاسم} بعتلك بيتزا").
+- `?p=` مش مظبوط → toast "اللينك مش مظبوط". الـOG ثابت.
 
-- الأرقام = ترتيب العناصر في `pizzas.js` / `crusts.js` / `toppings.js` — **ترتيب الملفات دي جزء من الفورمات**: أي
-  إضافة تبقى في الآخر، وأي تغيير في الترتيب = `v2`. الزوايا أعداد صحيحة، الاسم `encodeURIComponent`، وأي جزء ممكن يبقى فاضي.
-- **مفيش "." في آخر اللينك**: الأجزاء الفاضية في الآخر مابتتكتبش (بيتزا من غير اسم بتخلص بالقطعات) — واتساب/تليجرام
-  بيشيلوا أي علامة في آخر اللينك. وفي الرسالة اللينك آخر حاجة. الفك بيعتبر الناقص فاضي، بيتحمّل "."/"/" زيادة واللينك
-  المتعمله encode مرتين، ولو `?p=` مش بيتفك بيظهر toast "اللينك مش مظبوط".
-- فك اللينك (`lib/share.js` → `decodePizza`) حذر: الأرقام المجهولة بتتشال، 12 مكوّن و4 قطعات بالكتير، الاسم من غير
-  `<>` وحروف تحكم، وأي شكل غلط → `null` (اللينك بيتجاهل).
-- لما الموقع يفتح بـ`?p=`: الـparam بيتشال من العنوان (`replaceState`، `?lang=` بيفضل) وتظهر كارت كرافت
-  "{الاسم} بعتلك بيتزا 🍕" — **شوفها بتتعمل** بيعيد البيتزا بنفس الماكينة (العجينة، الوصفة بإيد الشيف، الفرن بتايمر
-  ثانية، القطّاعة على كل قطع، العلبة) والتحكم متقفل مع شريط تقدم و"تخطي" (على طول للعلبة المقفولة)؛
-  **اعمل بيتزاك إنت** بيرجع للبداية العادية. العرض كله ~11 ثانية، واتجاهه ثابت لو اللغة اتغيرت في النص.
-- الـOG ثابت (صورة الموقع العامة) — اللينك مش بيولّد صورة لكل بيتزا.
+### رحلة التوصيل (`DeliveryJourney`)
+- 170dvh تحت المشهد (150 موبايل)، التقدم = scroll من أول الصفحة + spring (90/20)؛ reduced-motion من غير spring.
+- الطريق والمعالم طباشير أبيض 3px فوق حافة غامقة 7px (≥ 3:1 على الرخامة)؛ المقاس مع الشاشة (`k`)؛ "وصلت!" فوق السقف + شخابيط طباشير (مفيش إيموجي في المطبخ).
+- الإيصال بيختفي أول ما العلبة تتحرك ويرجع مع "اطلب تاني". اتجاه الطريق = اتجاه المشهد المتجمّد.
 
-## رحلة التوصيل (`DeliveryJourney`)
-بعد ما العلبة تتقفل (phase `done` بس، وبعد عرض بيتزا متشاركة كمان) بيظهر تحت المشهد قسم 170dvh (150 على الموبايل):
-طريق طباشير متقطع (3px، 10/8، برعشة إيد) على الرخامة من مكان العلبة لحد بيت، بمنحنيين، والفرن في الأول وكوبري على
-"النيل" في النص. البيت مكتوب عليه المنطقة اللي اتختارت على الفوطة (`useSelectedArea`) أو "عندك".
-- **الـpager**: آخر صفحة المشهد = أول العروض (`lib/pager` → `pageBottoms`)، فالـhero + الرحلة صفحة واحدة بتعمل scroll عادي؛
-  بعد آخرها خطوة العجلة بتقلب للعروض، ولفوق من العروض بنرجع لآخر الرحلة (`goToPage(i, { fromBelow })`).
-- **التقدم** = `scrollY / (آخر الرحلة − ارتفاع الشاشة)` من أول الصفحة (العلبة بتتحرك من مكانها على طول والكاميرا ماشية معاها)،
-  عليه spring (90/20) — reduced-motion من غير spring. مفيش scroll-jacking.
-- العلبة المقفولة (`PizzaBox sealed`) على موتوسيكل طباشير (بيظهر من 2% لـ98%، العجل بيلف مع التقدم) بتمشي بـ`getPointAtLength`
-  وبتميل مع الطريق؛ الطريق بيترسم قدامها بـ8% (mask بـ`stroke-dashoffset`). المشهد بيخفي علبته أول ما تتحرك (نفس المكان بالظبط).
-- عند 98%: العلبة بتقعد قدام باب البيت (نطة صغيرة)، "وصلت! 🎉"، وتاج كرافت فيه "اطلب تاني" + اتصل / واتساب.
-  "تخطي التوصيل" لازق فوق طول الرحلة. "اطلب تاني" (هنا أو في الإيصال) بيرجع لأول الصفحة والرحلة بتتشال.
-- الطباشير الأبيض على الرخامة الفاتحة: كل خط مرسوم مرتين (ظل غامق 6px تحت + أبيض 3px فوق — `--route-chalk` / `--route-halo`).
+### الإضاءة (`useDaylight` + `Daylight`)
+`morning` 6–11 / `day` 11–17 / `evening` 17–21 / `night` 21–6 على `<html data-daylight>`؛ الطبقات والألوان في `--daylight-*`؛ الاختيار اليدوي في `sessionStorage`. التباين AA متحسب لكل وضع.
 
-## الإضاءة حسب وقت اليوم (`useDaylight` + `Daylight`)
-`hooks/useDaylight.js` بيحسب الوضع من ساعة الجهاز كل 10 دقايق — `morning` (6–11) / `day` (11–17) / `evening` (17–21) / `night` (21–6) —
-وبيحطه على `<html data-daylight>`. `Daylight` = طبقات ثابتة (opacity 1.2s، الألوان في `--daylight-*`):
-- morning: تدرّج بارد من فوق 35% (multiply، فوق الرخامة وتحت المحتوى).
-- evening: شمس واطية من ناحية الـstart 28% + الظلال أدفى وأطول 20% بطبقة تانية مايلة (`--shadow-md/lg/object`)، و`--pj-ink-soft` أغمق شوية.
-- night: لمبة دافية (screen) فوق الترابيزة + كحلي 22% فوق كل حاجة؛ الورق (`--paper`) دافي والسبورة بتنوّر (`--chalkboard-glow`).
-- زرار "جرّب الإضاءة" في السبورة بيلف: تلقائي → الصبح → الضهر → المغرب → بالليل، والاختيار في `sessionStorage` للـsession.
-- التباين (WCAG AA ≥ 4.5:1) متحسب لكل وضع: عنوان/وصف الـhero، الإيصال، التذاكر، الزراير، السبورة — أقل قيمة 4.69.
+### الأداء
+- **العجينة (LCP) في `index.html`** كنسخة ثابتة من المشهد (نفس الكلاسات، من غير كلام) — بتترسم قبل الـJS؛ `main.jsx` بيستنى لحد ما المتصفح يسجّلها LCP (≤ 1.2 ثانية) وبعدين React بيستبدلها في نفس المكان. الخطوط مابتوقفش الرسم.
+- **أول تحميل** 119 KB gzip JS: framer-motion بـ`LazyMotion` + `m.*` (`domMax` async)، والإيصال/الإيد/التقطيع/الرحلة/الـLightbox/الخريطة chunks لوحدها مع prefetch (`lib/lazyChunks.js`). `lib/share.js` لازم يفضل في أول تحميل.
+- Lighthouse (vite preview): ديسكتوب 100/100/100/100 (LCP 0.6s)، موبايل 90+/97/100/100 (LCP ≈ 2.6s).
 
-## الأداء (REVIEW-2 #7, #11)
-- **العجينة (LCP) في الـHTML:** `index.html` فيه نسخة ثابتة من المشهد في idle (نفس الكلاسات، من غير كلام) بالعجينة،
-  فبتترسم قبل الـJS. `main.jsx` بيستنى لحد ما المتصفح يسجّلها LCP (1.2 ثانية بالكتير) وبعدين React بيستبدلها في نفس المكان.
-  نسخة الـHTML أعرض 3px من كل ناحية عشان عجينة React مايتحسبش LCP جديد.
-- **أول تحميل:** framer-motion عن طريق `LazyMotion` + `m.*` (features بتتحمّل async — `domMax` عشان الـdrag والـlayout).
-  الإيصال وإيد الشيف (prefetch وقت الـidle ومع hover على "ابدأ طلبك")، التقطيع (من أول الفرن)، رحلة التوصيل (من أول التقطيع)،
-  الـLightbox (hover على بوستر) وخريطة الفروع (idle) — كلهم chunks لوحدهم (`lib/lazyChunks.js`).
-- `lib/share.js` لازم يفضل في أول تحميل: `takeIncomingPizza()` بيقرا `?p=` أول ما الموقع يفتح.
+### Accessibility
+فوكس أخضر 3px (`:focus-visible`)؛ `useFocusTrap` (Lightbox، تذكرة الفروع، منيو الموبايل)؛ بعد تغيير المرحلة الفوكس بيروح للخطوة الجاية لو كان وقع؛ أهداف اللمس ≥ 44px على الموبايل؛ `ErrorBoundary` حوالين المشهد.
 
 ## التنظيم
 ```
+index.html                  الـmeta + نسخة العجينة الثابتة (LCP)
 src/
-  App.jsx                   الصفحة كلها (LangProvider + MotionConfig reducedMotion="user" + useSectionPager)
-  routes.js                 sectionLinks (anchors) + menuCategories
-  lib/
-    pager.js                التنقل بين الصفحات + مزامنة العنوان
-    piecePositions.js       أماكن القطع على البيتزا — مشترك مع scripts/optimize-images.mjs
-    share.js                "ابعت بيتزاك": encodePizza / decodePizza / shareUrl / takeIncomingPizza
-    lazyChunks.js           الـchunks اللي مش في أول رسمة + الـprefetch (REVIEW-2 #11)
-    motionFeatures.js       features بتوع framer-motion (domMax) بتتحمّل async مع LazyMotion
-    whatsappOrder.js        رسالة واتساب جاهزة بالطلب (الإيصال + تاج "وصلت")
-    img.js                  responsive() → src/srcSet/sizes للصور اللي ليها نسختين (600/1200)
-  hooks/
-    usePizzaOrder.js        reducer الـbuilder + computeTotals()
-    useSectionPager.js      العجلة/الكيبورد/الـhash
-    useHorizontalScroller.js  الشرايط الأفقية (أسهم + فيد + سحب + كيبورد، RTL)
-    useFocusTrap.js
-    useDaylight.js          الإضاءة حسب الساعة + DaylightContext (زرار الفوتر)
-    useSelectedArea.js      المنطقة اللي اتختارت على الفوطة (البيت في آخر الرحلة)
-  data/
-    pizzas.js crusts.js priceTiers.js   المنيو والأسعار الحقيقية
-    toppings.js             المكونات + الصور (chip / layer / piece) + available
-    menu.js                 المنيو غير البيتزا — أصناف وأسعار حقيقية (remote = مصدر الصورة الأصلي)
-    offers.js               العروض + البوسترات
-    branches.js             المناطق والفروع بالعناوين + mapsUrl
-    contact.js              الخط الساخن 19277، واتساب، السوشيال، اللوجو لكل لغة
-  i18n/                     strings.js (كل النصوص + meta title/description) + LangContext
-  styles/                   tokens.css (الألوان/الخطوط/المسافات/الكيرسر/الفوكس) + base.css
+  main.jsx                  بيستنى LCP العجينة وبعدين React
+  App.jsx                   LangProvider + LazyMotion + MotionConfig + Daylight/SelectedArea contexts + useSectionPager
+  routes.js                 sectionLinks + menuCategories
+  lib/      pager share slices rasterizePizza piecePositions drop img whatsappOrder lazyChunks motionFeatures
+  hooks/    usePizzaOrder useSectionPager useHorizontalScroller useFocusTrap useMediaQuery useDaylight useSelectedArea
+  data/     pizzas crusts priceTiers toppings menu offers branches contact
+  i18n/     strings.js (كل النصوص) + LangContext
+  styles/   tokens.css (ألوان/خطوط/مسافات/كيرسر/فوكس/إضاءة) + base.css
   components/<Name>/<Name>.jsx + <Name>.css
     Header LangToggle Scene Pizza ToppingsPanel ToppingChip PresetsBar OrderCard AnimatedNumber BakingTimer
-    SlicedPizza SliceLayer CutterIcon ChefHand DeliveryJourney Daylight ErrorBoundary
-    Peel PizzaBox FlourDust CursorFollower StackPage SectionHeading ScrollArrows Lightbox
-    Offers MenuSection Quality Branches BranchesMap BranchTicket Footer
+    Peel PizzaBox FlourDust CursorFollower SlicedPizza SliceLayer CutterIcon ChefHand DeliveryJourney Daylight ErrorBoundary
+    StackPage SectionHeading ScrollArrows Lightbox Offers MenuSection Quality Branches BranchesMap BranchTicket Footer
 scripts/
-  optimize-images.mjs       assets-src/ → public/ (WebP/JPG، thumbnails الوصفات، الأيقونات، og-image، robots، sitemap)
-  fetch-menu-images.mjs     بينزل صور المنيو الأصلية من الموقع الرسمي لـassets-src/menu/
+  optimize-images.mjs       assets-src/ → public/
+  fetch-menu-images.mjs     صور المنيو الأصلية → assets-src/menu/
   pricing-assertions.mjs    npm run test:pricing
 ```
 
 ### قواعد
-- كل component في فولدر باسمه، CSS عادي، الكلاسات BEM بادئتها اسم الـcomponent.
-- الألوان والمسافات من `tokens.css` بس (الاستثناء: الألوان جوه data-URI الكيرسر، ودي في `tokens.css` نفسه).
-- كل النصوص من `strings.js` عن طريق `t()`. خصائص CSS منطقية؛ الفيزيائية المقصودة: الخريطة، التايمر، CursorFollower.
-- الحركة على `transform`/`opacity` بس، و`prefers-reduced-motion` محترم.
-- الـbundle مافيهوش dependencies جديدة؛ `sharp` devDependency للسكريبتات بس.
-
-## الصور
-**الأصول** (PNG/JPG كبيرة) في `assets-src/` — برّه الـbuild ومش في git (`.gitignore`). **الموقع** بيستخدم اللي في
-`public/` واللي بيطلّعه `npm run images`:
-
-| المكان | النسخ | بيستخدم في |
-|---|---|---|
-| `pizza/*`, `box/*`, `toppings/*-layer` | WebP 1200 + 600 (`-1200.webp`, `-600.webp`) | العجينة، طبقات الصوص/الجبنة، العلبة — `srcset` |
-| `toppings/*-piece`, `toppings/*-chip` | WebP 256 | القطع على البيتزا، أطباق البانل |
-| `bg/*` | JPG q80 1920 + 1280 (`-1920.jpg`, `-1280.jpg`) | خلفية الرخامة (1920 للشاشات الكبيرة/الـ2x) |
-| `menu/**`, `offers/*` | WebP 800 (q72) | كروت المنيو، بوسترات العروض |
-| `hand/*` | WebP 900 | إيد الشيف (sauce / cheese / pinch) + `anchors.json` (مكان القطعة في المسكة) |
-| `ui/timer` | WebP 400 | تايمر المطبخ |
-| `Logo/*` | WebP 420 | اللوجو (أبيض على شفاف) — على بادج أحمر |
-| `presets/<id>.webp` | 96px | thumbnails الوصفات — بتترسم مرة واحدة بنفس أماكن القطع (`lib/piecePositions.js`) |
-
-وكمان: `favicon.ico` / `favicon.svg` / `apple-touch-icon.png` / `icon-192/512(-maskable).png` / `site.webmanifest`
-(اللوجو على بادج أحمر)، `og/og-image.jpg` (1200×630)، `robots.txt`، `sitemap.xml`.
-
-الدومين (canonical / og:image / sitemap) في `.env` → `VITE_SITE_URL`.
-
-الـ`<id>` = نفس الـid في `src/data/toppings.js`. مضرب البيتزا (Peel) CSS بس. `thyme` مالوش صورة → رشّة نقط بلونه.
-وصفة **تشيز برجر** مخفية (`available: false` في `pizzas.js`) لحد ما صورة طبقة برجر صوص تيجي.
+- كل component في فولدر باسمه (JSX + CSS جنب بعض)، CSS عادي، كلاسات BEM بادئتها اسم الـcomponent.
+- الألوان والخطوط والمسافات من `tokens.css` بس (الاستثناء: ألوان data-URI الكيرسر والطباشير جوه `tokens.css` نفسه).
+- كل النصوص من `strings.js` عن طريق `t()` (الاستثناء: نسخة العجينة الثابتة في `index.html` — كلام مخفي بنفس النص).
+- خصائص CSS منطقية. **الفيزيائية المقصودة:** الخريطة وتذكرتها (`BranchesMap.css`)، التايمر، `CursorFollower`، طبقة القطع
+  (`SliceLayer` — إحداثيات الشاشة)، إحداثيات `ChefHand` و`DeliveryJourney` (بكسل)، `transform-origin` بتاع شريط العرض (`:dir()`)، وفيد `useHorizontalScroller`.
+- الحركة على `transform`/`opacity` بس، و`prefers-reduced-motion` محترم. **استثناءات مقصودة:** رسم طريق التوصيل (`stroke-dashoffset`)، خط القطع (`pathLength`)،
+  مسح "الجودة" (`clip-path`)، وتغيير ألوان الـhover (transitions على color/background/border).
+- مفيش dependencies جديدة في الـbundle (react، react-dom، framer-motion بس)؛ `sharp` devDependency للسكريبتات.

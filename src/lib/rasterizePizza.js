@@ -20,7 +20,10 @@ function load(src) {
         const img = new Image();
         img.decoding = "async";
         img.onload = () => resolve(img);
-        img.onerror = reject;
+        img.onerror = (e) => {
+          cache.delete(src); // الفشل مايتخزنش — المحاولة الجاية تحمّل تاني (REVIEW-2 B-6)
+          reject(e);
+        };
         img.src = src;
       }),
     );
@@ -37,8 +40,12 @@ function fit(img, x, y, s, mode) {
   return [x + (s - w) / 2, y + (s - h) / 2, w, h];
 }
 
+const MAX_SNAPSHOT = 1024;
+
 export async function rasterizePizza(toppingIds, size, { rtl = false } = {}) {
-  const S = Math.round(size * 2);
+  // دقة الرسمة = المقاس الظاهر × max(2, DPR) (موبايل DPR 3 كانت بتطلع باهتة شوية)، بحد أقصى 1024 (REVIEW-2 L-50)
+  const scale = Math.max(2, Math.min(3, window.devicePixelRatio || 1));
+  const S = Math.min(MAX_SNAPSHOT, Math.round(size * scale));
   const variant = S > 600 ? 1200 : 600;
   const layers = toppingIds
     .map((id) => toppingById[id])

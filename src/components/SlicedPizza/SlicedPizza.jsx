@@ -1,4 +1,5 @@
 import { m } from "framer-motion";
+import { useLang } from "../../i18n/LangContext";
 import { parentSector, sectorPolygon, sectorsOf, unit } from "../../lib/slices";
 import "./SlicedPizza.css";
 
@@ -28,9 +29,14 @@ export default function SlicedPizza({ snapshot, cuts, boxing = false, boxDelay =
   const sectors = sectorsOf(cuts);
   const whole = sectors.length === 1;
   const last = cuts[cuts.length - 1];
+  const { t } = useLang();
 
   return (
-    <div className={`sliced-pizza ${whole ? "sliced-pizza--whole" : ""}`} aria-hidden>
+    <div
+      className={`sliced-pizza ${whole ? "sliced-pizza--whole" : ""}`}
+      role="img"
+      aria-label={whole ? t("builder.pizzaLabelStatic") : t("builder.slicedLabel").replace("{n}", sectors.length)}
+    >
       {sectors.map((s, i) => {
         const sep = offset(s.mid, whole ? 0 : GAP_PX);
         const boxed = offset(s.mid, whole ? 0 : BOXED_GAP_PX);

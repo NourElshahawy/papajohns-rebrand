@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLang } from "../../i18n/LangContext";
 import { toppingCategories, toppings } from "../../data/toppings";
 import ToppingChip from "../ToppingChip/ToppingChip";
@@ -6,6 +6,23 @@ import "./ToppingsPanel.css";
 
 export default function ToppingsPanel({ selected, onToggle, onDrop, onDragState }) {
   const { t, lang } = useLang();
+  // الموبايل: صف التابات بيعمل scroll بالعرض — فيد على ناحية الـend لما فيه تابات لسه (REVIEW E3)
+  const tabsRef = useRef(null);
+  const [tabsMore, setTabsMore] = useState(false);
+  const checkTabs = () => {
+    const el = tabsRef.current;
+    if (!el) return;
+    const left = Math.abs(el.scrollLeft); // RTL: scrollLeft سالب
+    setTabsMore(el.scrollWidth - el.clientWidth - left > 4);
+  };
+  // عرض التابات بيتغير مع اللغة → نقيس تاني
+  useEffect(() => {
+    checkTabs();
+    window.addEventListener("resize", checkTabs);
+    return () => window.removeEventListener("resize", checkTabs);
+    // checkTabs بتقرا الـref بس
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
   const [cat, setCat] = useState("sauce");
   const list = toppings.filter((x) => x.category === cat && x.available !== false);
 
@@ -15,7 +32,13 @@ export default function ToppingsPanel({ selected, onToggle, onDrop, onDragState 
       <p className="toppings-panel__hint toppings-panel__hint--drag">{t("builder.dragHint")}</p>
       <p className="toppings-panel__hint toppings-panel__hint--tap">{t("builder.tapHint")}</p>
 
-      <div className="toppings-panel__tabs" role="tablist" aria-label={t("builder.ingredients")}>
+      <div
+        ref={tabsRef}
+        className={`toppings-panel__tabs ${tabsMore ? "has-more" : ""}`}
+        role="tablist"
+        aria-label={t("builder.ingredients")}
+        onScroll={checkTabs}
+      >
         {toppingCategories.map((c) => (
           <button
             key={c.id}

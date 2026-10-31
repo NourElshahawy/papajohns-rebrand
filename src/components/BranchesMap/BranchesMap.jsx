@@ -116,11 +116,13 @@ export default function BranchesMap() {
     setTicket(a.id);
     setAreaId(a.id);
   };
-  const count = allAreas.length.toLocaleString(lang === "ar" ? "ar-EG" : "en-US");
+  // أرقام لاتيني في الاتنين (زي الأسعار والإجماليات) — REVIEW D1
+  const count = allAreas.length.toLocaleString(lang === "ar" ? "ar-EG-u-nu-latn" : "en-US");
 
   const open = (id) => {
     setActive(id);
     setActiveArea(null);
+    setTicket(null); // تذكرة المنطقة القديمة بتتقفل مع تغيير المحافظة (REVIEW B5)
   };
 
   return (

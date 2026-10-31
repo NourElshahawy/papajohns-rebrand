@@ -161,6 +161,57 @@
     0 4px 12px var(--route-halo);
 }
 
+/* شخابيط طباشير حوالين "وصلت!" — أبيض 2px فوق حافة غامقة، بتطلع واحدة واحدة (transform/opacity) */
+.delivery-journey__confetti {
+  position: absolute;
+  inset-block-start: -30%;
+  inset-inline-start: -14%;
+  width: 128%;
+  height: 160%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.delivery-journey__confetti path {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.delivery-journey__confetti-halo {
+  stroke: var(--route-halo);
+  stroke-width: 5;
+}
+
+.delivery-journey__confetti-chalk {
+  stroke: var(--route-chalk);
+  stroke-width: 2;
+}
+
+.delivery-journey__confetti g {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: delivery-journey-confetti 0.35s var(--ease-out) forwards;
+}
+
+@keyframes delivery-journey-confetti {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .delivery-journey__confetti {
+    display: none;
+  }
+}
+
 /* تاج كرافت: اطلب تاني + الطلب الحقيقي */
 .delivery-journey__tag {
   position: absolute;
@@ -225,5 +276,14 @@
   .delivery-journey__tag {
     bottom: var(--sp-4);
     padding: var(--sp-3) var(--sp-4);
+  }
+}
+
+/* لمس: "تخطي التوصيل" ≥ 44px (REVIEW-2 G-23) — sticky أصلًا فهو containing block */
+@media (max-width: 960px) {
+  .delivery-journey__skip::before {
+    content: "";
+    position: absolute;
+    inset: -10px 0;
   }
 }

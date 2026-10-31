@@ -88,6 +88,17 @@
     flex: 0 0 auto;
   }
 
+  /* فيه تابات لسه ناحية الـend → فيد 28px (REVIEW E3) */
+  .toppings-panel__tabs.has-more {
+    -webkit-mask-image: linear-gradient(to right, var(--pj-ink) calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, var(--pj-ink) calc(100% - 28px), transparent);
+  }
+
+  .toppings-panel__tabs.has-more:dir(rtl) {
+    -webkit-mask-image: linear-gradient(to left, var(--pj-ink) calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to left, var(--pj-ink) calc(100% - 28px), transparent);
+  }
+
   .toppings-panel__grid {
     display: flex;
     gap: var(--sp-1);
@@ -101,4 +112,18 @@
     flex: 0 0 72px;
     scroll-snap-align: start;
   }
+}
+
+/* لمس: تابات المكونات ≥ 44px (REVIEW-2 G-23) */
+@media (max-width: 960px) {
+  .toppings-panel__tab {
+    position: relative;
+  }
+
+  .toppings-panel__tab::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+  }
+
 }

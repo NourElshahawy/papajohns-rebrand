@@ -19,6 +19,15 @@ const DOOR_FROM_BOTTOM = 0.34; // باب البيت = 66% من آخر شاشة
 const sceneScale = (W, vh, mobile) => (mobile ? 0.62 : Math.min(1.5, Math.max(0.62, Math.min(W / 1366, vh / 657))));
 /** فوق السقف: السقف عند 150·k والمنطقة فوقه لحد ~200·k */
 const DELIVERED_ABOVE = 212;
+/** شخابيط احتفال بالطباشير حوالين "وصلت!" (بدل الإيموجي) — viewBox 100×60 حوالين الكلمة */
+const CONFETTI = [
+  "M3 14 L10 7",
+  "M90 6 L97 13",
+  "M1 44 L8 50",
+  "M93 47 L99 40",
+  "M46 2 L51 -3",
+  "M20 58 L27 54",
+];
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smoothstep = (a, b, x) => {
   const t = clamp01((x - a) / (b - a));
@@ -145,8 +154,10 @@ function Scooter({ wheelSpin }) {
  * الطريق بيبدأ من نص العلبة في المشهد (بنقيسه) وبيترسم قدامها بـ8%.
  * onDepart(true) أول ما العلبة تتحرك → المشهد بيخفي علبته (نفس المكان بالظبط، فمفيش قفزة).
  */
-export default function DeliveryJourney({ sceneRef, name, totals, size, crust, onDepart, onAgain }) {
-  const { t, lang, isRtl } = useLang();
+export default function DeliveryJourney({ sceneRef, name, totals, size, crust, rtl, againLabel, onDepart, onAgain }) {
+  const { t, lang } = useLang();
+  // اتجاه الطريق = اتجاه المشهد المتجمّد (من لحظة الطلب) — تغيير اللغة بعد الطلب مايقلبش الطريق تحت العلبة (REVIEW-2 D-11)
+  const isRtl = rtl;
   const { areaId } = useSelectedArea();
   const reduce = useReducedMotion();
   const mobile = useMediaQuery("(max-width: 960px)");
@@ -376,10 +387,18 @@ export default function DeliveryJourney({ sceneRef, name, totals, size, crust, o
               style={{ left: deliveredX, top: geo.top + route.endY - DELIVERED_ABOVE * route.k }}
             >
               {t("journey.delivered")}
+              <svg className="delivery-journey__confetti" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                {CONFETTI.map((d, i) => (
+                  <g key={d} style={{ animationDelay: `${0.15 + i * 0.06}s` }}>
+                    <path d={d} className="delivery-journey__confetti-halo" />
+                    <path d={d} className="delivery-journey__confetti-chalk" />
+                  </g>
+                ))}
+              </svg>
             </p>
             <div className="delivery-journey__tag">
               <button type="button" className="btn btn--primary delivery-journey__again" onClick={onAgain}>
-                {t("builder.orderAgain")}
+                {againLabel ?? t("builder.orderAgain")}
               </button>
               <div className="delivery-journey__real">
                 <a className="btn btn--ghost delivery-journey__real-btn" href={`tel:${contact.hotline}`}>

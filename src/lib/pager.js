@@ -59,7 +59,12 @@ function urlFor(i) {
 
 /** رقم الصفحة من الـhash الحالي (0 لو مفيش) */
 export function pageFromHash() {
-  const id = decodeURIComponent(window.location.hash.slice(1));
+  let id = "";
+  try {
+    id = decodeURIComponent(window.location.hash.slice(1));
+  } catch {
+    return 0; // hash مش مظبوط (/#%) → أول الصفحة (REVIEW-2 Other-52)
+  }
   const i = id ? getPages().findIndex((p) => p.id === id) : 0;
   return Math.max(i, 0);
 }

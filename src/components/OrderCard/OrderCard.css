@@ -510,6 +510,25 @@
   text-underline-offset: 3px;
 }
 
+/* "طلب تجريبي" — في شريط الموبايل المقفول بس (الديسكتوب فيه سطر الوصول) */
+.order-card__demo-badge {
+  display: none;
+  font-style: normal;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--pj-green);
+}
+
+/* "ابدأ بالصوص الأول": مقفول بس مقروء — شكل تعليمة مش زرار ميت (REVIEW G7) */
+.order-card__cta--hint[disabled] {
+  border: 1.5px dashed var(--pj-line);
+  background: transparent;
+  box-shadow: none;
+  color: var(--pj-ink-soft);
+  opacity: 1;
+  cursor: default;
+}
+
 /* وصفة لسه بتنزل: شكله مقفول، والضغطة بتخلّص الوصفة */
 .order-card__cta.is-busy {
   opacity: 0.6;
@@ -852,6 +871,10 @@
     border-top: 0;
   }
 
+  .order-card--done:not(.is-expanded) .order-card__demo-badge {
+    display: inline-block;
+  }
+
   .order-card--done:not(.is-expanded) .order-card__arriving {
     display: none;
   }
@@ -880,5 +903,67 @@
     padding-inline: var(--sp-4);
     background: var(--glass-strong);
     mix-blend-mode: normal;
+  }
+}
+
+/* ---------- لمس (≤ 960): كل حاجة بتتداس ≥ 44px (REVIEW-2 G-23) — مساحة ضغط مخفية، الشكل زي ما هو ---------- */
+@media (max-width: 960px) {
+  .order-card__remove {
+    position: relative;
+  }
+
+  .order-card__remove::before {
+    content: "";
+    position: absolute;
+    inset: -12px 0;
+  }
+
+  .order-card__size {
+    position: relative;
+  }
+
+  .order-card__size::before {
+    content: "";
+    position: absolute;
+    inset: -11px 0;
+  }
+
+  .order-card__skip {
+    position: relative;
+  }
+
+  .order-card__skip::before {
+    content: "";
+    position: absolute;
+    inset: -12px -8px;
+  }
+
+  .order-card__clear {
+    position: relative;
+  }
+
+  .order-card__clear::before {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+
+  .order-card--done .order-card__cta,
+  .order-card--done .order-card__share-btn,
+  .order-card--done .order-card__real-btn {
+    min-height: 44px;
+  }
+
+  /* المقبض: 44px من غير ما يتحرك مكان الخط */
+  .order-card__handle {
+    top: -30px;
+    height: 44px;
+  }
+}
+
+/* موبايل بالعرض: الـsheet المقفول = الشريط بس (الإجمالي + الزرار) عشان العلبة تبان؛ الباقي في الـsheet المفتوح (REVIEW-2 E-14) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .order-card--done:not(.is-expanded) .order-card__done {
+    display: none;
   }
 }

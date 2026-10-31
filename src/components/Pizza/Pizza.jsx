@@ -130,7 +130,7 @@ export default function Pizza({ toppings, baked = false, interactive = false, on
     <div
       className={`pizza ${baked ? "pizza--baked" : ""} ${interactive ? "pizza--interactive" : ""}`}
       role="img"
-      aria-label={t("builder.pizzaLabel")}
+      aria-label={t(interactive ? "builder.pizzaLabel" : "builder.pizzaLabelStatic")}
     >
       <img
         className="pizza__dough"

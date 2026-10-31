@@ -50,7 +50,7 @@ export const strings = {
     title: { ar: "الجودة", en: "Quality" },
     year: { ar: "1984", en: "1984" }, // الدودل اللي جنب أول سطر في الدقيق
     lines: [
-      { ar: "من ١٩٨٤ وإحنا ماشيين على مبدأ واحد: مكونات أفضل، بيتزا أفضل.", en: "Since 1984 we've followed one idea: better ingredients, better pizza." },
+      { ar: "من 1984 وإحنا ماشيين على مبدأ واحد: مكونات أفضل، بيتزا أفضل.", en: "Since 1984 we've followed one idea: better ingredients, better pizza." },
       {
         ar: "بنهتم بفريقنا وبنديهم أحسن خامات، لأن ده اللي بيطلع بيتزا أحسن.",
         en: "We take care of our people and give them the best to work with — that's what makes a better pizza.",
@@ -99,6 +99,7 @@ export const strings = {
     presetBusy: { ar: "لحظة… الوصفة بتتحط", en: "One sec… adding the recipe" },
     // الطلب على الموقع تجريبي — الطلب الحقيقي بالتليفون أو واتساب (REVIEW J1)
     demoOrder: { ar: "طلب تجريبي —", en: "Demo order —" },
+    demoBadge: { ar: "طلب تجريبي", en: "Demo order" }, // شريط الموبايل المقفول (REVIEW J1)
     realOrderTitle: { ar: "عشان تطلبها فعلًا", en: "To actually order it" },
     callToOrder: { ar: "اتصل {n}", en: "Call {n}" },
     whatsappOrder: { ar: "ابعت الطلب واتساب", en: "Send the order on WhatsApp" },
@@ -120,11 +121,15 @@ export const strings = {
     boxIt: { ar: "عبّيها في العلبة", en: "Box it" },
     skip: { ar: "تخطي", en: "Skip" },
     slices: { ar: "{n} شرايح", en: "{n} slices" },
+    slicesTwo: { ar: "شريحتين", en: "2 slices" }, // قطع واحد
     scrollHint: { ar: "انزل للعروض", en: "Scroll to offers" },
     timerLeft: { ar: "الوقت الباقي", en: "Time left" },
     presetsPrev: { ar: "الوصفات اللي قبل", en: "Previous recipes" },
     presetsNext: { ar: "وصفات تانية", en: "More recipes" },
     pizzaLabel: { ar: "البيتزا — اضغط على مكوّن عشان تشيله", en: "Your pizza — click an ingredient to remove it" },
+    // الاسم المقروء برّه البناء (مفيش حاجة تتشال) + البيتزا المتقطعة (REVIEW-2 G-24/G-25)
+    pizzaLabelStatic: { ar: "البيتزا", en: "Your pizza" },
+    slicedLabel: { ar: "البيتزا متقطعة {n} شرايح", en: "Your pizza, cut into {n} slices" },
   },
 
   // "ابعت بيتزاك" + عرض البيتزا المتشاركة
@@ -140,10 +145,10 @@ export const strings = {
       ar: "{name} من بابا جونز 🍕 اتفرج عليها وهي بتتعمل: {url}",
       en: "{name} from Papa John's 🍕 watch it being made: {url}",
     },
-    sentFrom: { ar: "{name} بعتلك بيتزا 🍕", en: "{name} sent you a pizza 🍕" },
+    sentFrom: { ar: "{name} بعتلك بيتزا", en: "{name} sent you a pizza" },
     // الاسم اسم بيتزا ("بيتزا الجمعة" / "Pizza night") مش اسم شخص → "حد بعتلك {الاسم}" (REVIEW-2 #3)
-    sentPizza: { ar: "حد بعتلك {name} 🍕", en: "Someone sent you {name} 🍕" },
-    sentAnon: { ar: "حد بعتلك بيتزا 🍕", en: "Someone sent you a pizza 🍕" },
+    sentPizza: { ar: "حد بعتلك {name}", en: "Someone sent you {name}" },
+    sentAnon: { ar: "حد بعتلك بيتزا", en: "Someone sent you a pizza" },
     watch: { ar: "شوفها بتتعمل", en: "Watch it being made" },
     makeYours: { ar: "اعمل بيتزاك إنت", en: "Make your own" },
     skip: { ar: "تخطي", en: "Skip" },
@@ -159,7 +164,8 @@ export const strings = {
     oven: { ar: "الفرن", en: "Oven" },
     nile: { ar: "النيل", en: "The Nile" },
     home: { ar: "عندك", en: "Your place" },
-    delivered: { ar: "وصلت! 🎉", en: "Delivered! 🎉" },
+    // من غير إيموجي في المطبخ — الاحتفال = شخابيط طباشير (DeliveryJourney)
+    delivered: { ar: "وصلت!", en: "Delivered!" },
   },
 
   // الإضاءة حسب وقت اليوم (زرار في السبورة)

@@ -28,6 +28,8 @@ const INCOMING_LINK = takeIncomingPizza();
 const INCOMING = INCOMING_LINK?.pizza ?? null;
 const LINK_BROKEN = Boolean(INCOMING_LINK) && !INCOMING;
 const BROKEN_TOAST_MS = 3500;
+/** القطّاعة بتعدّي على البيتزا في ~350ms (SliceLayer TRAVEL_S) وبعدها القطع بيتسجل */
+const CUT_TRAVEL_MS = 450;
 const SITE_URL = import.meta.env.VITE_SITE_URL || window.location.origin;
 /** العرض: تايمر أقصر، والقطع بفرق 300ms بعد حركة القطّاعة (350ms) */
 const REPLAY_BAKE_SECONDS = 1;
@@ -107,6 +109,8 @@ export default function Scene() {
     return () => clearTimeout(id);
   }, [linkBroken]);
   const replaying = Boolean(replay) && phase !== "done";
+  const replayingRef = useRef(replaying);
+  replayingRef.current = replaying;
   // رحلة التوصيل: العلبة اتحركت من مكانها → علبة المشهد بتستخبى (الرحلة بترسم نفس العلبة في نفس المكان)
   const [departed, setDeparted] = useState(false);
   // الإيصال بيختفي أول ما العلبة تتحرك على الطريق وبيرجع مع "اطلب تاني" بس (REVIEW-2 #9) —
@@ -115,6 +119,26 @@ export default function Scene() {
   useEffect(() => {
     if (departed) setReceiptGone(true);
   }, [departed]);
+
+  // تغيير المرحلة بيشيل الزرار اللي عليه الفوكس (ابدأ طلبك، اطلب دلوقتي، عبّيها…) — الفوكس كان بيقع على <body>.
+  // لو حصل ده بس: نوديه على الخطوة الجاية (REVIEW-2 G-21). مابناخدش الفوكس من حاجة لسه عليها
+  const FOCUS_NEXT = { building: ".toppings-panel__tab.is-active", slicing: ".order-card__cta", done: ".order-card__cta" };
+  const firstPhase = useRef(true);
+  useEffect(() => {
+    if (firstPhase.current) {
+      firstPhase.current = false;
+      return undefined;
+    }
+    const target = FOCUS_NEXT[phase];
+    if (!target || replaying) return undefined;
+    const id = setTimeout(() => {
+      const lost = !document.activeElement || document.activeElement === document.body;
+      if (lost) sceneRef.current?.querySelector(target)?.focus({ preventScroll: true });
+    }, 450);
+    return () => clearTimeout(id);
+    // بيشتغل مع تغيير المرحلة بس
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
 
   // الـchunks بتتحمّل قبل ما تتطلب بمرحلة: الإيصال والإيد من أول ما فيه طلب جاي (لينك متشارك) —
   // ومع hover/focus على "ابدأ طلبك" — التقطيع من أول الفرن (أو العرض)، الرحلة من أول التقطيع
@@ -175,18 +199,29 @@ export default function Scene() {
       .then(([{ rasterizePizza }]) => rasterizePizza(state.toppings, el.getBoundingClientRect().width, { rtl }))
       .then((url) => alive && setSnapshot(url))
       .catch(() => {
-        /* لو الرسم فشل: البيتزا تفضل DOM والقطع بيتسجل بس */
+        // لو الرسم فشل: البيتزا تفضل DOM والقطع بيتسجل بس — والعرض مايقفش في التقطيع: يكمّل للعلبة (REVIEW-2 B-6)
+        if (alive && replayingRef.current) order.replayFinishSlicing();
       });
     return () => {
       alive = false;
     };
+    // order.replayFinishSlicing = dispatch ثابت؛ replaying بيتقري من ref
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needSnapshot, snapshot, state.toppings]);
 
   /** زرار "اقطع": القطع الجاي بالترتيب (0°، 90°، 45°…) بنفس حركة السحب */
+  // قطعات لسه القطّاعة ماشية بيها (~350ms قبل ما تتسجل) — ضغطة تانية بسرعة بتاخد الزاوية اللي بعدها مش نفس الزاوية (REVIEW-2 B-5)
+  const pendingCuts = useRef([]);
   const keyboardCut = () => {
     if (replaying) return; // العرض بيقطع لوحده
-    const angle = nextKeyboardCut(cuts);
+    const planned = [...cuts, ...pendingCuts.current];
+    if (planned.length >= MAX_CUTS) return;
+    const angle = nextKeyboardCut(planned);
     if (angle === null) return;
+    pendingCuts.current.push(angle);
+    setTimeout(() => {
+      pendingCuts.current = pendingCuts.current.filter((a) => a !== angle);
+    }, CUT_TRAVEL_MS);
     if (sliceApi.current) sliceApi.current.cut(angle);
     else order.addCut(angle);
   };
@@ -624,6 +659,8 @@ export default function Scene() {
           size={state.size}
           crust={state.crust}
           onDepart={setDeparted}
+          rtl={startSign === 1}
+          againLabel={replay ? t("share.makeYours") : undefined}
           onAgain={reset}
         />
         </Suspense>

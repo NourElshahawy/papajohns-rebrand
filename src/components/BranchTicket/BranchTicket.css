@@ -160,3 +160,25 @@
 .branch-ticket--sheet::after {
   display: none;
 }
+
+/* لمس: زرار القفل ≥ 44px (REVIEW-2 G-23) */
+@media (max-width: 960px) {
+  .branch-ticket__close {
+    position: relative;
+  }
+
+  .branch-ticket__close::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+}
+
+/* سهم "افتح في الخرايط" بيتعكس في العربي (REVIEW D3) */
+.branch-ticket__ext {
+  display: inline-block;
+}
+
+.branch-ticket__ext:dir(rtl) {
+  transform: scaleX(-1);
+}

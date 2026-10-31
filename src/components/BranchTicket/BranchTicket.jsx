@@ -79,7 +79,10 @@ export default function BranchTicket({ area, sheet, onClose }) {
                   {b.address}
                 </p>
                 <a className="branch-ticket__maps" href={mapsUrl(b.address)} target="_blank" rel="noreferrer">
-                  {t("branches.openMaps")} ↗
+                  {t("branches.openMaps")}{" "}
+                  <span className="branch-ticket__ext" aria-hidden>
+                    ↗
+                  </span>
                 </a>
               </div>
             </li>
