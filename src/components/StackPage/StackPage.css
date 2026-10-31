@@ -1,15 +1,13 @@
+/*
+ * قسم = مساحة شفافة على الرخامة (ارتفاع الشاشة). مفيش كارت ولا حواف — الحاجات اللي جوّاه هي اللي "محطوطة".
+ * data-page = محطة الـpager.
+ */
 .stack-page {
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 100dvh;
   /* الهيدر ثابت فوق كل حاجة */
-  padding-block: calc(var(--header-h) + var(--sp-6)) var(--sp-12);
-  background: var(--page-bg);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  box-shadow: var(--shadow-page);
+  padding-block: calc(var(--header-h) + var(--sp-4)) var(--sp-8);
 }

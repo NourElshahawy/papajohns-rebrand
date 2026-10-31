@@ -1,135 +1,209 @@
+.menu-section {
+  /* الطبق: صفين (طبق + تاج) لازم يتلمّوا في الشاشة تحت العنوان والتابات */
+  --plate-size: clamp(100px, calc((100dvh - var(--header-h) - 210px) / 2 - 95px), 170px);
+}
+
+/* ---------- التابات: تذاكر طلب متشبّكة ---------- */
 .menu-section__tabs {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-6);
+  gap: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-4);
 }
 
 .menu-section__tab {
-  padding: var(--sp-2) var(--sp-4);
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-weight: 700;
-  transition: background var(--dur-fast), color var(--dur-fast);
+  position: relative;
+  padding: var(--sp-2) var(--sp-4) var(--sp-1);
+  background:
+    repeating-linear-gradient(115deg, var(--kraft-fiber) 0 2px, transparent 2px 7px),
+    var(--box-kraft);
+  color: var(--kraft-ink);
+  font-weight: 800;
+  font-size: var(--fs-sm);
+  /* حافة تحت متقطّعة زي ورقة متقطّعة من دفتر */
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 92% 100%, 80% 90%, 66% 100%, 52% 90%, 38% 100%, 24% 90%, 10% 100%, 0 90%);
+  filter: drop-shadow(0 3px 4px var(--scene-shadow));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.menu-section__tab:nth-child(odd) {
+  transform: rotate(-1.5deg);
+}
+
+.menu-section__tab:nth-child(even) {
+  transform: rotate(1.2deg);
 }
 
 .menu-section__tab:hover {
-  color: var(--pj-red);
+  transform: translateY(-2px) rotate(0deg);
 }
 
+/* المشبك المعدن فوق التذكرة */
+.menu-section__clip {
+  position: absolute;
+  top: 0;
+  inset-inline-start: calc(50% - 9px);
+  width: 18px;
+  height: 7px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(180deg, var(--pj-ink-soft), var(--pj-line));
+}
+
+/* التذكرة النشطة: ورقة بيضا بختم أحمر */
 .menu-section__tab.is-active {
-  background: var(--pj-ink);
-  color: var(--pj-white);
-}
-
-/* الكروت في شريط أفقي (الفيد/السحب/الأسهم من ScrollArrows + useHorizontalScroller) */
-.menu-section__track {
-  gap: var(--sp-4);
-  padding: var(--sp-2) var(--sp-2) var(--sp-4);
-  scroll-snap-type: x proximity;
-  scroll-padding-inline: var(--sp-2);
-}
-
-.menu-section__card {
-  flex: 0 0 240px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid var(--glass-line);
-  border-radius: var(--radius-lg);
   background: var(--pj-white);
-  box-shadow: var(--shadow-sm);
-  scroll-snap-align: start;
-  transition: transform var(--dur-base) var(--ease-out);
+  color: var(--pj-red);
+  box-shadow:
+    inset 0 0 0 2px var(--pj-red),
+    inset 0 0 0 4px var(--pj-white),
+    inset 0 0 0 5px var(--pj-red);
 }
 
-.menu-section__card:hover {
-  transform: translateY(-4px);
-}
-
-/* صور الموقع الرسمي 3:2 على خلفية بيضا */
-.menu-section__img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  user-select: none;
-}
-
-.menu-section__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  flex: 1;
+/* ---------- الأطباق ---------- */
+.menu-section__table {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  grid-auto-columns: calc(var(--plate-size) + 64px);
+  justify-content: safe center;
+  gap: var(--sp-3) var(--sp-4);
   padding: var(--sp-3) var(--sp-4) var(--sp-4);
 }
 
+.menu-section__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-block-start: var(--jitter-y, 0);
+  user-select: none;
+}
+
+/* طبق سيراميك أبيض: حافة + حلقتين جوه + ظل على الرخامة */
+.menu-section__plate {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--plate-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--plate) 0 58%, var(--plate-rim) 58.5% 60%, var(--plate) 60.5% 76%, var(--plate-rim) 76.5% 78%, var(--plate) 78.5%);
+  box-shadow:
+    inset 0 0 0 1px var(--plate-ring),
+    inset 0 -4px 10px var(--plate-ring),
+    var(--shadow-object);
+}
+
+/* الصورة جوه قاع الطبق، مقصوصة دايرة */
+.menu-section__img {
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ---------- تاج الكرافت المتعلق تحت الطبق ---------- */
+.menu-section__tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: calc(var(--plate-size) + 40px);
+  margin-top: var(--sp-3);
+  padding: var(--sp-1) var(--sp-2) var(--sp-2);
+  background:
+    repeating-linear-gradient(115deg, var(--kraft-fiber) 0 2px, transparent 2px 7px),
+    var(--box-kraft);
+  color: var(--kraft-ink);
+  text-align: center;
+  clip-path: polygon(8% 0, 92% 0, 100% 14%, 100% 100%, 0 100%, 0 14%);
+  filter: drop-shadow(0 3px 4px var(--scene-shadow));
+}
+
+/* الخيط اللي ماسك التاج بالطبق */
+.menu-section__item::before {
+  content: "";
+  order: 1;
+  width: 2px;
+  height: var(--sp-3);
+  margin-bottom: calc(-1 * var(--sp-3));
+  background: var(--pj-red);
+}
+
+.menu-section__tag {
+  order: 2;
+}
+
 .menu-section__name {
-  font-size: var(--fs-md);
-  line-height: 1.3;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .menu-section__desc {
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  line-height: 1.1;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: var(--fs-xs);
-  line-height: 1.5;
-  color: var(--pj-ink-soft);
 }
 
 .menu-section__price {
-  margin-top: auto;
-  font-family: var(--font-en);
-  font-size: var(--fs-lg);
   font-weight: 800;
+  font-size: var(--fs-md);
   font-variant-numeric: tabular-nums;
   color: var(--pj-red);
 }
 
 .menu-section__price small {
-  font-family: var(--font-ar);
   font-size: var(--fs-xs);
-  color: var(--pj-ink-soft);
+  color: var(--kraft-ink);
 }
 
 .menu-section__sizes {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-1);
-  margin-top: auto;
+  justify-content: center;
+  gap: 2px;
 }
 
 .menu-section__size {
-  padding: 1px var(--sp-2);
-  border: 1.5px solid var(--pj-red-soft);
+  padding: 0 var(--sp-1);
+  border: 1px solid var(--kraft-ink);
   border-radius: var(--radius-pill);
   font-size: var(--fs-xs);
   font-weight: 700;
 }
 
 .menu-section__size strong {
-  font-family: var(--font-en);
   font-variant-numeric: tabular-nums;
   color: var(--pj-red);
 }
 
 @media (max-width: 760px) {
+  .menu-section {
+    --plate-size: clamp(96px, 30vw, 130px);
+  }
+
   .menu-section__tabs {
     flex-wrap: nowrap;
     justify-content: flex-start;
     overflow-x: auto;
+    padding: var(--sp-1) var(--sp-1) var(--sp-2);
     scrollbar-width: none;
   }
 
   .menu-section__tab {
     flex: 0 0 auto;
-  }
-
-  .menu-section__card {
-    flex-basis: 66vw;
+    white-space: nowrap;
   }
 }

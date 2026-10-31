@@ -203,23 +203,26 @@ export default function BranchesMap() {
         </AnimatePresence>
       </div>
 
-      <p className="branches-map__count">{t("branches.count").replace("{n}", count)}</p>
-      <ul className="branches-map__areas">
-        {allAreas.map((a) => (
-          <li key={a.id}>
-            <button
-              type="button"
-              data-area-trigger
-              className={`branches-map__chip ${active === a.regionId ? "is-region" : ""} ${activeArea === a.id ? "is-current" : ""}`}
-              aria-pressed={activeArea === a.id}
-              aria-haspopup="dialog"
-              onClick={() => showArea(a, a.regionId)}
-            >
-              {t(a.name)}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {/* فوطة تانية أصغر متطبّقة تحت الكبيرة: عليها كل المناطق كـchips (مش طايرة على الرخامة) */}
+      <div className="branches-map__strip">
+        <p className="branches-map__count">{t("branches.count").replace("{n}", count)}</p>
+        <ul className="branches-map__areas">
+          {allAreas.map((a) => (
+            <li key={a.id}>
+              <button
+                type="button"
+                data-area-trigger
+                className={`branches-map__chip ${active === a.regionId ? "is-region" : ""} ${activeArea === a.id ? "is-current" : ""}`}
+                aria-pressed={activeArea === a.id}
+                aria-haspopup="dialog"
+                onClick={() => showArea(a, a.regionId)}
+              >
+                {t(a.name)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

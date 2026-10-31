@@ -205,11 +205,41 @@
 }
 
 /* ---------- السطر وكل المناطق ---------- */
+/* ---------- الفوطة الصغيرة المتطبّقة (المناطق) ---------- */
+.branches-map__strip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+  width: min(100%, 780px);
+  padding: var(--sp-6) var(--sp-4) var(--sp-4);
+  background:
+    repeating-linear-gradient(45deg, var(--towel-weave) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, var(--towel-red-soft) 0 18px, transparent 18px 36px),
+    repeating-linear-gradient(90deg, var(--towel-red-soft) 0 18px, transparent 18px 36px),
+    var(--towel-white);
+  box-shadow: var(--shadow-object);
+  transform: rotate(1deg);
+}
+
+/* الطبقة: حافة متطبّقة فوق (ظل خفيف كأن القماش متني) */
+.branches-map__strip::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: var(--sp-3);
+  background: linear-gradient(180deg, var(--scene-shadow), transparent);
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 .branches-map__count {
-  padding: var(--sp-1) var(--sp-4);
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  font-weight: 800;
+  font-family: var(--font-hand);
+  font-size: var(--fs-lg);
+  line-height: 1.2;
+  color: var(--kraft-ink);
 }
 
 .branches-map__areas {

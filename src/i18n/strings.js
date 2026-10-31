@@ -42,12 +42,11 @@ export const strings = {
   offers: {
     title: { ar: "العروض", en: "Offers" },
     subtitle: { ar: "عروض بابا جونز للّمة والعزومات", en: "Papa John's deals for every get-together" },
-    eyebrow: { ar: "عرض", en: "Deal" },
   },
 
   quality: {
     title: { ar: "الجودة", en: "Quality" },
-    imageAlt: { ar: "بيتزا بابا جونز", en: "Papa John's pizza" },
+    year: { ar: "1984", en: "1984" }, // الدودل اللي جنب أول سطر في الدقيق
     lines: [
       { ar: "من ١٩٨٤ وإحنا ماشيين على مبدأ واحد: مكونات أفضل، بيتزا أفضل.", en: "Since 1984 we've followed one idea: better ingredients, better pizza." },
       {

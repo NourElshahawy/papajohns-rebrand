@@ -1,7 +1,7 @@
 import "./StackPage.css";
 
 /**
- * "صفحة" بتطلع فوق المشهد الثابت وقت الـscroll: ارتفاع الشاشة، حواف مدورة وظل لفوق.
+ * قسم على الترابيزة: مساحة شفافة بارتفاع الشاشة فوق الرخامة الثابتة.
  * data-page = واحدة من محطات useSectionPager.
  */
 export default function StackPage({ id, labelledBy, className = "", children }) {

@@ -1,24 +1,65 @@
 .section-heading {
-  margin-bottom: var(--sp-6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-1);
+  margin-bottom: var(--sp-4);
   text-align: center;
 }
 
-.section-heading__title {
-  display: inline-block;
-  padding: var(--sp-1) var(--sp-6);
-  border-radius: var(--radius-pill);
-  background: var(--pj-red);
-  color: var(--pj-white);
-  font-size: clamp(var(--fs-lg), 3vw, var(--fs-xl));
-  box-shadow: var(--shadow-sm);
+/* تاج كرافت: حواف مقطّعة بالإيد (clip-path)، ألياف خفيفة، ومايل −2° */
+.section-heading__tag {
+  position: relative;
+  padding: var(--sp-2) var(--sp-8) var(--sp-2) var(--sp-6);
+  background:
+    repeating-linear-gradient(115deg, var(--kraft-fiber) 0 2px, transparent 2px 7px),
+    var(--box-kraft);
+  color: var(--kraft-ink);
+  clip-path: polygon(
+    0 6%, 3% 0, 22% 3%, 41% 0, 63% 4%, 82% 0, 97% 3%, 100% 10%,
+    98% 34%, 100% 58%, 98% 82%, 100% 96%, 84% 100%, 61% 97%, 40% 100%, 19% 97%, 3% 100%, 0 90%,
+    2% 66%, 0 42%, 2% 20%
+  );
+  filter: drop-shadow(0 4px 6px var(--scene-shadow));
+  transform: rotate(-2deg);
 }
 
+/* خرم التاج + لفّة خيط أحمر (ناحية الـstart) */
+.section-heading__string {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: var(--sp-2);
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--scene-bg); /* لون الرخامة — كأن الخرم مخرّم */
+  box-shadow: inset 0 1px 2px var(--scene-shadow-strong);
+}
+
+.section-heading__string::after {
+  content: "";
+  position: absolute;
+  top: -9px;
+  inset-inline-start: -14px;
+  width: 22px;
+  height: 26px;
+  border: 2px solid var(--pj-red);
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  transform: rotate(-20deg);
+}
+
+.section-heading__title {
+  font-size: clamp(var(--fs-lg), 2.6vw, var(--fs-xl));
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+/* الوصف بخط اليد، كأنه مكتوب بالقلم على الرخامة */
 .section-heading__subtitle {
-  display: table;
-  margin: var(--sp-2) auto 0;
-  padding: var(--sp-1) var(--sp-4);
-  border-radius: var(--radius-pill);
-  background: var(--glass);
-  font-weight: 600;
+  font-family: var(--font-hand);
+  font-size: clamp(var(--fs-lg), 2.2vw, 1.6rem);
+  line-height: 1.3;
   color: var(--pj-ink-soft);
 }

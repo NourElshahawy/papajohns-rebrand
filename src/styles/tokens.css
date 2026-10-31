@@ -30,15 +30,13 @@
 
   /* فوطة المطبخ (خريطة الفروع) — نفس أحمر الفوطة اللي في bg/table */
   --towel-red: rgba(196, 30, 45, 0.55);
+  --towel-red-soft: rgba(196, 30, 45, 0.3); /* الفوطة الصغيرة اللي تحت */
   --towel-white: #f7f3ee;
   --towel-weave: rgba(30, 27, 27, 0.04);
   --towel-map-fill: rgba(255, 255, 255, 0.16);
 
   /* خلفية الـLightbox */
   --lightbox-scrim: rgba(18, 12, 12, 0.88);
-
-  /* gradient تحت اسم العرض على البوستر */
-  --offer-shade: rgba(20, 12, 12, 0.78);
 
   /* WhatsApp pill */
   --wa-green: #25d366; /* أخضر واتساب الأصلي — للزينة بس، مش ورا نص أبيض (1.98:1) */
@@ -52,21 +50,53 @@
   --glass: rgba(255, 255, 255, 0.78);
   --glass-strong: rgba(255, 255, 255, 0.92);
   --glass-line: rgba(255, 255, 255, 0.7);
-  --sheen: rgba(255, 255, 255, 0.28);
   --ink-veil: rgba(30, 27, 27, 0.06);
 
-  /* On dark (الفوتر) */
+  /* On dark (Lightbox) */
   --on-dark: rgba(255, 255, 255, 0.85);
   --on-dark-muted: rgba(255, 255, 255, 0.55);
-  --on-dark-line: rgba(255, 255, 255, 0.12);
-  --on-dark-chip: rgba(255, 255, 255, 0.1);
 
   /* Receipt */
   --paper-grain: rgba(30, 27, 27, 0.03);
 
   /* Stacked pages فوق المشهد */
-  --page-bg: rgba(250, 248, 245, 0.94);
-  --shadow-page: 0 -14px 36px rgba(30, 27, 27, 0.18);
+  /* ---------- الترابيزة الواحدة: كل قسم = حاجات محطوطة على الرخامة ---------- */
+  /* ظل حاجة قاعدة على الترابيزة (ورق، صحن، صورة) */
+  --shadow-object: 0 2px 3px rgba(30, 27, 27, 0.18), 0 12px 22px rgba(30, 27, 27, 0.2);
+  --shadow-object-lift: 0 4px 6px rgba(30, 27, 27, 0.16), 0 20px 32px rgba(30, 27, 27, 0.24);
+
+  /* تاج الكرافت (عناوين الأقسام) */
+  --kraft-ink: #3b2a17;
+  --kraft-fiber: rgba(90, 60, 25, 0.08);
+
+  /* باب التلاجة (العروض) */
+  --magnet-white: #f2f2ef;
+  --magnet-shine: rgba(255, 255, 255, 0.75);
+  --magnet-shade: rgba(0, 0, 0, 0.28);
+
+  /* الأطباق (المنيو) */
+  --plate: #fdfdfb;
+  --plate-rim: #efece6;
+  --plate-ring: rgba(30, 27, 27, 0.07);
+
+  /* الدقيق (الجودة) */
+  --flour: rgba(255, 255, 255, 0.9);
+  --flour-edge: rgba(255, 255, 255, 0);
+  --flour-ink: #9b9087; /* الرخامة تحت الدقيق — بيتعمل multiply */
+  /* حبيبات الدقيق: feTurbulence (من غير ألوان — alpha بس) */
+  --flour-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.1 -0.35'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* السبورة (الفوتر) */
+  --slate: #2a2f2d;
+  --slate-light: #3a403d;
+  --chalk: rgba(255, 255, 255, 0.9);
+  --chalk-dim: rgba(255, 255, 255, 0.6);
+  --chalk-dust: rgba(255, 255, 255, 0.06);
+  --wood-ledge: #7c5631;
+  --eraser-felt: #4a4a4a;
+
+  /* خلفية الهيدر بعد الـscroll — كريمي يبان جزء من الترابيزة */
+  --header-cream: rgba(255, 248, 239, 0.8);
 
   /* Idle stage */
   --spotlight: rgba(255, 255, 255, 0.18);
@@ -89,6 +119,8 @@
   --font-ar: "Cairo", "Segoe UI", Tahoma, sans-serif;
   --font-en: "Poppins", "Segoe UI", Helvetica, Arial, sans-serif;
   --font-display: var(--font-ar);
+  /* خط اليد (العناوين الفرعية، الدقيق، السبورة، الوصف على التاج) */
+  --font-hand: "Aref Ruqaa", "Caveat", cursive;
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
   --fs-md: 1rem;
@@ -132,6 +164,7 @@
 
 [lang="en"] {
   --font-display: var(--font-en);
+  --font-hand: "Caveat", "Aref Ruqaa", cursive;
 }
 
 /* موبايل: هيدر مضغوط 56px (الشريط السادة في الصورة أقصر من كده على شاشة ضيقة — الهيدر ليه خلفية) */

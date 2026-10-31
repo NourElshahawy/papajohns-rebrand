@@ -1,5 +1,5 @@
 /**
- * التنقل بين "الصفحات": المشهد (sticky) + كل StackPage — أي عنصر عليه data-page.
+ * التنقل بين "الصفحات": المشهد + كل StackPage — أي عنصر عليه data-page.
  * الأنيميشن بإيدينا (requestAnimationFrame + ease-in-out-cubic) عشان behavior: "smooth"
  * مختلف من متصفح للتاني. useSectionPager بيستخدم ده للعجلة والكيبورد على الديسكتوب،
  * واللينكات (الهيدر/الفوتر/سهم "انزل") بتنادي goToSection / goToPage في كل الأجهزة.
@@ -18,7 +18,7 @@ const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 /
 
 export const getPages = () => [...document.querySelectorAll("[data-page]")];
 
-/** بداية كل صفحة في الـdocument. الأولى (المشهد) sticky فمكانها دايمًا 0. */
+/** بداية كل صفحة في الـdocument. الأولى (المشهد) في أول الصفحة. */
 export function pageTops() {
   const y = window.scrollY;
   return getPages().map((p, i) => (i === 0 ? 0 : Math.round(p.getBoundingClientRect().top + y)));

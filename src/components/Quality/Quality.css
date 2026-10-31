@@ -1,70 +1,77 @@
-.quality__block {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-  align-items: center;
-  gap: var(--sp-8);
-  padding: var(--sp-8);
-  border: 1px solid var(--glass-line);
-  border-radius: var(--radius-lg);
-  background: var(--glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-md);
-}
-
-.quality__media {
+/* ---------- رقعة دقيق على الرخامة ---------- */
+.quality__flour {
+  position: relative;
   display: grid;
   place-items: center;
-  aspect-ratio: 1;
-  max-width: 360px;
-  width: 100%;
+  width: min(70vw, 100%);
+  min-height: 50dvh;
   margin-inline: auto;
+  padding: var(--sp-8) var(--sp-12);
+  /* حبيبات دقيق فوق طبقة بيضا بتخف للحواف */
+  background:
+    var(--flour-noise),
+    radial-gradient(ellipse at 50% 50%, var(--flour) 35%, var(--flour-edge) 72%);
+  /* حواف مش منتظمة زي دقيق اتنشر بالإيد */
+  -webkit-mask-image: radial-gradient(ellipse 56% 58% at 50% 50%, var(--pj-ink) 70%, transparent 100%);
+  mask-image: radial-gradient(ellipse 56% 58% at 50% 50%, var(--pj-ink) 70%, transparent 100%);
 }
 
-.quality__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 16px 20px var(--scene-shadow));
-}
-
+/* السطور جوه الجزء اللي الدقيق فيه تقيل (الحواف بتبهت بالـmask) */
 .quality__lines {
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
+  max-width: min(36ch, 72%);
 }
 
+/* مكتوب بالصباع: الدقيق اتزاح فبانت الرخامة (multiply على لون رمادي دافي) */
 .quality__line {
   display: flex;
   align-items: center;
   gap: var(--sp-4);
-  font-size: var(--fs-lg);
-  font-weight: 700;
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 2.3vw, 2.25rem);
+  line-height: 1.3;
+  color: var(--flour-ink);
+  mix-blend-mode: multiply;
 }
 
-.quality__num {
-  flex: 0 0 44px;
-  display: grid;
-  place-items: center;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--pj-green);
-  color: var(--pj-white);
-  font-family: var(--font-en);
-  font-weight: 800;
+/* "1984" جوه دايرة مرسومة بالإيد */
+.quality__year {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 0 var(--sp-3);
+  font-size: 0.8em;
+}
+
+.quality__doodle {
+  position: absolute;
+  inset: -18% -12%;
+  width: 124%;
+  height: 136%;
+  overflow: visible;
+}
+
+.quality__doodle path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
 }
 
 @media (max-width: 760px) {
-  .quality__block {
-    grid-template-columns: 1fr;
-    padding: var(--sp-6);
+  .quality__flour {
+    width: 100%;
+    min-height: 56dvh;
+    padding: var(--sp-8) var(--sp-6);
   }
 
-  .quality__media {
-    max-width: 240px;
+  .quality__lines {
+    max-width: 88%;
   }
 
   .quality__line {
-    font-size: var(--fs-md);
+    font-size: 1.45rem;
   }
 }

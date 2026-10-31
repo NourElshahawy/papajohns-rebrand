@@ -12,7 +12,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--glass-strong);
+  background: var(--header-cream);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: var(--shadow-sm);
@@ -236,7 +236,6 @@
 @media (max-width: 900px) {
   .header::before {
     opacity: 1;
-    background: var(--glass);
   }
 
   .header__inner {

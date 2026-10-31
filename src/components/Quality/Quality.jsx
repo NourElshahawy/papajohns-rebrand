@@ -1,37 +1,59 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { useLang } from "../../i18n/LangContext";
 import { strings } from "../../i18n/strings";
+import { DROP } from "../../lib/drop";
 import SectionHeading from "../SectionHeading/SectionHeading";
 import StackPage from "../StackPage/StackPage";
-import { responsive } from "../../lib/img";
 import "./Quality.css";
 
-/** الجودة — صورة (placeholder: البيتزا المستوية) + 3 سطور */
+const WRITE_S = 0.7; // كل سطر بيتكتب في 700ms، ورا بعض
+
+/**
+ * الجودة = مكتوبة بالصباع في الدقيق: مساحة من الرخامة متغطية دقيق، والتلات سطور بخط اليد
+ * بلون الرخامة اللي بانت تحت (multiply). كل سطر بيظهر بمسحة clip-path من الـstart للـend كأنه بيتكتب،
+ * و"1984" جنب أول سطر جوه دايرة مرسومة.
+ */
 export default function Quality() {
-  const { t } = useLang();
+  const { t, isRtl } = useLang();
+  const reduce = useReducedMotion();
+  // المسحة من ناحية الـstart: يمين في العربي، شمال في الإنجليزي
+  const hidden = isRtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+
   return (
     <StackPage id="quality" className="quality" labelledBy="quality-title">
       <div className="container">
-        <SectionHeading id="quality-title" title={t("quality.title")} subtitle={t("tagline")} />
-        <div className="quality__block">
-          <div className="quality__media">
-            <img
-              {...responsive("/pizza/dough-baked", "(max-width: 760px) 240px, 360px")}
-              alt={t("quality.imageAlt")}
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-          <ol className="quality__lines">
+        <SectionHeading id="quality-title" title={t("quality.title")} />
+        <motion.div className="quality__flour" {...DROP}>
+          <motion.ol className="quality__lines" initial="hidden" whileInView="written" viewport={{ once: true, amount: 0.5 }}>
             {strings.quality.lines.map((line, i) => (
-              <li key={i} className="quality__line">
-                <span className="quality__num" aria-hidden>
-                  {i + 1}
-                </span>
-                <p>{t(line)}</p>
-              </li>
+              <motion.li
+                key={i}
+                className="quality__line"
+                variants={
+                  reduce
+                    ? {}
+                    : {
+                        hidden: { clipPath: hidden },
+                        written: {
+                          clipPath: "inset(0 0 0 0)",
+                          transition: { duration: WRITE_S, ease: "linear", delay: 0.4 + i * WRITE_S },
+                        },
+                      }
+                }
+              >
+                <span>{t(line)}</span>
+                {i === 0 && (
+                  <span className="quality__year" aria-hidden>
+                    {t("quality.year")}
+                    <svg className="quality__doodle" viewBox="0 0 100 60" preserveAspectRatio="none">
+                      <path d="M52 6C26 3 6 14 7 31s24 25 47 23 40-11 39-26C92 12 73 4 48 8" />
+                    </svg>
+                  </span>
+                )}
+              </motion.li>
             ))}
-          </ol>
-        </div>
+          </motion.ol>
+        </motion.div>
       </div>
     </StackPage>
   );
