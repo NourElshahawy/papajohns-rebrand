@@ -7,6 +7,7 @@ import "./PizzaBox.css";
 const SLIDE_TRANSITION = { duration: 0.9, ease: [0.22, 1, 0.36, 1] };
 const LID_CLOSE_DELAY = 1.5;
 const STICKER_DELAY = 2.5;
+const NAME_STICKER_LAG = 0.12; // ستيكر الاسم بيتلزق بعد "في الطريق" بـ120ms
 
 /**
  * علبة البيتزا المفتوحة (من فوق) — طبقتين منفصلتين عشان البيتزا تقعد بينهم:
@@ -50,24 +51,27 @@ export default function PizzaBox({ offscreen, fillDelay = 0, name = "", sealed =
             <span className="pizza-box__logo">
               <img src={logoByLang[lang]} alt={t("brand")} draggable={false} />
             </span>
-            <motion.span
-              className="pizza-box__sticker"
-              initial={sealed ? false : { opacity: 0, scale: 1.6, rotate: -8 }}
-              animate={{ opacity: 1, scale: 1, rotate: -8 }}
-              transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay }}
-            >
-              {t("builder.onItsWay")}
-            </motion.span>
-            {name && (
+            {/* الستيكرين عمود واحد متثبّت في نقطة واحدة ومايل كله −8° (لازقين في بعض)، مقاسهم من الغطا (cqi) */}
+            <div className="pizza-box__stickers">
               <motion.span
-                className="pizza-box__name"
-                initial={sealed ? false : { opacity: 0, scale: 1.5, rotate: 4 }}
-                animate={{ opacity: 1, scale: 1, rotate: 4 }}
-                transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay + 0.35 }}
+                className="pizza-box__sticker"
+                initial={sealed ? false : { opacity: 0, scale: 1.6 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay }}
               >
-                {t("share.boxName").replace("{name}", name)}
+                {t("builder.onItsWay")}
               </motion.span>
-            )}
+              {name && (
+                <motion.span
+                  className="pizza-box__name"
+                  initial={sealed ? false : { opacity: 0, scale: 1.5 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 15, delay: STICKER_DELAY + fillDelay + NAME_STICKER_LAG }}
+                >
+                  {t("share.boxName").replace("{name}", name)}
+                </motion.span>
+              )}
+            </div>
           </div>
           <div className="pizza-box__face pizza-box__face--inner" aria-hidden>
             <img className="pizza-box__img" {...responsive("/box/lid-inner", BOX_SIZES)} alt="" draggable={false} />

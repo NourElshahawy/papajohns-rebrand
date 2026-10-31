@@ -34,6 +34,8 @@
 .pizza-box__lid {
   position: absolute;
   inset: 0;
+  /* الستيكرات مقاسها من الغطا (cqi) */
+  container-type: inline-size;
   transform-origin: 50% 0%;
   transform-style: preserve-3d;
   will-change: transform;
@@ -84,35 +86,49 @@
   height: auto;
 }
 
-.pizza-box__sticker {
+/* ---------- ستيكرات الغطا ----------
+   عمود واحد متثبّت في نقطة على الغطا (14% من فوق، 10% من ناحية الـend) ومايل −8° كله.
+   كل المقاسات بالـcqi من الغطا (container) — مش من الشاشة — فمهما العلبة صغرت أو كبرت
+   الستيكرين جوه الغطا ومش فوق بعض. */
+.pizza-box__stickers {
   position: absolute;
-  inset-block-start: 12%;
-  inset-inline-start: 58%;
-  padding: var(--sp-2) var(--sp-4);
+  inset-block-start: 14%;
+  inset-inline-end: 10%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: 76%;
+  transform: rotate(-8deg);
+}
+
+.pizza-box__sticker,
+.pizza-box__name {
+  max-width: 100%;
   background: var(--pj-white);
-  border: 3px solid var(--pj-red);
-  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pizza-box__sticker {
+  padding: 1.2cqi 3.2cqi;
+  border: max(2px, 1.1cqi) solid var(--pj-red);
+  border-radius: 2.2cqi;
   color: var(--pj-red);
   font-weight: 900;
-  font-size: clamp(var(--fs-sm), 2.2vw, var(--fs-lg));
-  white-space: nowrap;
+  font-size: max(11px, 6cqi);
+  line-height: 1.5;
   box-shadow: var(--shadow-md);
 }
 
 /* "بيتزا {اسم}" — ستيكر أبيض بخط اليد تحت "في الطريق" */
 .pizza-box__name {
-  position: absolute;
-  inset-block-start: 25%;
-  inset-inline-start: 56%;
-  max-width: 42%;
-  padding: 2px var(--sp-3);
-  background: var(--pj-white);
-  border-radius: var(--radius-sm);
+  padding: 0.6cqi 2.6cqi;
+  border-radius: 1.6cqi;
   box-shadow: var(--shadow-sm);
   font-family: var(--font-hand);
-  font-size: clamp(var(--fs-sm), 1.8vw, var(--fs-lg));
+  font-size: max(11px, 4.5cqi);
+  line-height: 1.4;
   color: var(--pj-ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
